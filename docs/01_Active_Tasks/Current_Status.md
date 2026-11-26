@@ -1,6 +1,8 @@
 ---
 title: "Project Status Overview"
-updated: 2026-09-28
+type: "moc"
+status: "active"
+updated: 2026-11-26
 tags: [status, overview]
 ---
 
@@ -51,10 +53,16 @@ tags: [status, overview]
 - [x] **Faculty Validation:** ตรวจสอบระบบเพิ่มข่าวของคณะ (Validation, Slug generation, Error parsing) และเช็คความครบถ้วนข้อมูลอาจารย์ 20 ท่าน 6 สาขาวิชา (เสร็จสมบูรณ์ 2026-09-21)
 - [x] **Researcher Profiles & Webometrics Linking:** ปรับปรุงหน้ารายละเอียดอาจารย์ (Researcher Profile) เชื่อมโยง Google Scholar, ORCID, Scopus ID, เชื่อมโยงโครงการวิจัยจริงจากฐานข้อมูล, อัปเกรด Schema.org JSON-LD และปรับ UI สู่ Sharp Theme (เสร็จสมบูรณ์ 2026-09-21)
 
+### 🔄 แผนงานที่เปิดอยู่ (Active & Planned)
+- `[[01_Active_Tasks/audit-database-admin-gap-analysis|🔍 Audit: Database & Admin Dashboard Content Gap Analysis]]`
+- `[[01_Active_Tasks/plan-program-tracks-first-class-entity|📋 Plan: Decoupled Academic Program Tracks & Concentrations]]`
+- `[[01_Active_Tasks/plan-staff-profile-data-minimization|📋 Plan: Staff Profile Data Minimization]]`
+- `[[01_Active_Tasks/plan-short-courses-strategy|📋 Plan: Short Courses Strategy]]`
+
 ### 💤 Low Priority (รอให้ระบบนิ่งก่อน)
 - [ ] **Full-text search:** ปรับปรุงระบบค้นหาให้ไวขึ้น
 - [ ] **Performance Testing:** ทดสอบความเร็วในการโหลด
-- [ ] **Deployment Plan:** เตรียมย้ายขึ้น Server จริง (Production) — *อย่าลืมทำ Production Deploy Checklist ของ OpenAlex ใน `[[plan-openalex-integration]]`*
+- [ ] **Deployment Plan:** เตรียมย้ายขึ้น Server จริง (Production) — *ดูคู่มือใน `[[02_Architecture/WINDOWS_DEPLOYMENT]]` และ OpenAlex Production Deploy Checklist ใน `[[99_Archive/plan-openalex-integration]]`*
 
 ---
-*👉 อ้างอิงจากไฟล์เดิม: `[[../99_Archive/WORKFLOW-project-status]]`*
+*👉 อ้างอิงจากไฟล์เดิม: `[[99_Archive/WORKFLOW-project-status]]`*

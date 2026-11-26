@@ -1,6 +1,8 @@
 ---
 title: Plan - Staff Profile Data Minimization (Latest 3 Projects/Services & Locked Full Bio)
+type: plan
 status: planned
+updated: 2026-10-19
 created_at: 2026-10-19
 tags:
   - staff

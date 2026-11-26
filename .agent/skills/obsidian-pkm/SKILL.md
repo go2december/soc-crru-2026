@@ -30,7 +30,12 @@ Skill นี้ออกแบบมาเพื่อให้ AI และผ�
 ## ✍️ 4. ฟอร์แมตการสร้าง Note ใหม่ของ Obsidian
 
 ทุกครั้งที่มีคำสั่งให้ AI สร้างไฟล์ Markdown เอกสารใหม่ใน `docs/` ไฟล์เหล่านั้นบังคับต้องมีคุณสมบัติ:
-1. **Frontmatter:** หัวไฟล์มี YAML (`---`) ระบุ Title, ขั้นตอน และ Tags (ค่าพื้นฐาน: `tags`, `aliases`, `cssclasses`)
+1. **Frontmatter (มาตรฐานสำหรับ `.base`):** หัวไฟล์มี YAML (`---`) ใช้คีย์มาตรฐานเดียวกัน:
+   - `title`: ชื่อเอกสาร
+   - `type`: `plan` | `audit` | `moc` | `architecture` | `guide`
+   - `status`: `planned` | `active` | `completed`
+   - `updated`: `YYYY-MM-DD`
+   - `tags`: `[tag1, tag2]`
 2. **Callouts:** ใช้ GitHub Callouts (`> [!info]`, `> [!warning]`, `> [!faq]-`) ในการเน้นย้ำข้อความ
 3. **Checklist:** หากมีสิ่งที่ต้องทำ ใช้รูปแบบ `- [ ]` เสมอ
 
@@ -55,3 +60,9 @@ AI จะต้องใช้ Syntax เฉพาะของ Obsidian เม�
 - `obsidian create name="New Note" content="..." silent` เพื่อสร้างไฟล์ใหม่
 - `obsidian search query="..."` เพื่อค้นหาข้อมูลใน Vault
 - **Plugin Development:** `obsidian plugin:reload id="..."`, `obsidian dev:errors` สำหรับทดสอบปลั๊กอิน
+
+## 🧩 8. การทำงานร่วมกันของ Skills (Low-Token Boundary)
+- **`obsidian-pkm` (ไฟล์นี้):** โครงสร้าง `docs/`, Atomic Notes (<= 150-200 บรรทัด), Frontmatter มาตรฐาน, Wikilinks, JSON Canvas
+- **`obsidian-bases`:** อ่านเฉพาะเมื่อสร้าง/แก้ไขไฟล์ `.base` (เช่น [Project_Tracker.base](file:///e:/web2026/soc-crru-web/docs/Project_Tracker.base))
+- **`defuddle`:** ใช้ดึงเนื้อหาเว็บเป็น Markdown แบบคลีนก่อนสรุปเก็บเข้า `docs/`
+- **`soc-crru-docs-governance`:** ขั้นตอนอัปเดต `Current_Status.md` และย้ายงานที่เสร็จไป `99_Archive/`

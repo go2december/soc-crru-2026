@@ -1,8 +1,8 @@
 ---
 title: "Audit: Database & Admin Dashboard Content Gap Analysis"
 type: "audit"
-date: "2026-10-20"
 status: "active"
+updated: 2026-10-20
 tags: ["audit", "database", "admin-dashboard", "gap-analysis"]
 ---
 

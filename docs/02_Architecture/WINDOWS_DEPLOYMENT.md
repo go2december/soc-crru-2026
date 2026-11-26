@@ -1,3 +1,11 @@
+---
+title: "Windows Server 2022 Deployment Guide (Native / No Docker)"
+type: "guide"
+status: "active"
+updated: 2026-11-26
+tags: [deployment, windows, pm2, ops]
+---
+
 # คู่มือการติดตั้งระบบบน Windows Server 2022 (Native / No Docker)
 
 คู่มือนี้แนะนำขั้นตอนการติดตั้งและรันระบบ Microservices ทั้งหมดและหน้าบ้าน Next.js แบบ Native บน Windows Server 2022 (VPS) โดยตรงเพื่อประสิทธิภาพสูงสุดและไม่ติดข้อจำกัดเรื่อง Virtualization (Nested Virtualization) ของผู้ให้บริการ VPS

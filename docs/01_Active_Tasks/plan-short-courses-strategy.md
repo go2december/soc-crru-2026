@@ -1,6 +1,8 @@
 ---
 title: Strategic Plan - Short Courses & Credit Bank Future Direction
+type: plan
 status: planning
+updated: 2026-10-05
 created_at: 2026-10-05
 tags:
   - strategy

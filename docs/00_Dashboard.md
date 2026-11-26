@@ -13,19 +13,14 @@ aliases: ["Index", "Home"]
 
 ## 🚀 1. Active Space (พื้นที่ทำงานปัจจุบัน)
 โฟลเดอร์นี้ใช้เป็นจุดพักไฟล์สำหรับฟีเจอร์หรือบัคที่เรากำลังแก้อยู่ **(ห้ามเก็บของเก่าไว้เด็ดขาด)**
-- `[[01_Active_Tasks/plan-redesign-research-journal.md|📋 Plan: Redesign /research/journal Module (Editorial Lanna Modernist)]]`
-- `[[01_Active_Tasks/plan-separate-program-tracks-forms.md|📋 Plan: Separate Forms & Tables for Programs and Tracks/Majors]]`
-- `[[01_Active_Tasks/plan-site-settings-and-about-cms.md|📋 Plan: Centralized Site Settings & About/Home CMS Module]]`
-- `[[01_Active_Tasks/audit-database-admin-gap-analysis.md|🔍 Audit: Database & Admin Dashboard Content Gap Analysis]]`
-- `[[01_Active_Tasks/plan-redesign-about-executive-module|📋 Plan: Redesign /about/executive Module (Editorial Lanna Modernist)]]`
-- `[[01_Active_Tasks/plan-redesign-about-structure-module|📋 Plan: Redesign /about/structure Module (Editorial Lanna Modernist)]]`
-- `[[01_Active_Tasks/plan-redesign-about-strategy-module|📋 Plan: Redesign /about/strategy Module (Editorial Lanna Modernist)]]`
-- `[[01_Active_Tasks/plan-redesign-about-module|📋 Plan: Redesign /about Page with Modern Stack (Prompt & Lucide)]]`
-- `[[01_Active_Tasks/plan-redesign-css-uxui-modern-stack|🎨 Plan: Redesign CSS & UX/UI (Tailwind v4 + shadcn + Motion + GSAP)]]`
+- `[[Project_Tracker.base|📊 Project Tracker (.base — Tasks & Architecture)]]` (ตาราง/Kanban ติดตามสถานะงานอัตโนมัติ)
 - `[[Project_Map.canvas|🗺️ Project Visual Map]]` (แผนที่เชื่อมโยงโปรเจกต์เชิงภาพ)
-- `[[01_Active_Tasks/Phase_2_Polish_Population.md]]` (งานปัจจุบัน: ขัดเกลา UI และเพิ่มเนื้อหา Phase 2)
 - `[[01_Active_Tasks/Current_Status.md]]` (ภาพรวมสถานะล่าสุด)
-- **วิธีสั่ง AI:** "เข้าไปอ่านรายละเอียดที่ 01_Active_Tasks/Phase_2_Polish_Population.md แล้วเริ่มทำงานได้เลย"
+- `[[01_Active_Tasks/audit-database-admin-gap-analysis.md|🔍 Audit: Database & Admin Dashboard Content Gap Analysis]]`
+- `[[01_Active_Tasks/plan-program-tracks-first-class-entity.md|📋 Plan: Decoupled Academic Program Tracks & Concentrations]]`
+- `[[01_Active_Tasks/plan-short-courses-strategy.md|📋 Plan: Short Courses Strategy]]`
+- `[[01_Active_Tasks/plan-staff-profile-data-minimization.md|📋 Plan: Staff Profile Data Minimization]]`
+- **วิธีสั่ง AI:** "เข้าไปอ่านรายละเอียดที่ `01_Active_Tasks/<ชื่อไฟล์>.md` แล้วเริ่มทำงานได้เลย"
 
 ---
 
@@ -43,8 +38,8 @@ aliases: ["Index", "Home"]
 ## 🏛️ 3. Architecture & Systems (โครงสร้างระบบ)
 เอกสารอธิบายสถาปัตยกรรม ฐานข้อมูล และโครงสร้างของโค้ดที่มีความซับซ้อนสูง:
 - `[[02_Architecture/design|🎨 SOC-CRRU Design System & Color Architecture (Tailwind v4, shadcn, Motion, GSAP)]]`
-- `[[02_Architecture/CR-STD-Structure.pdf]]`
-- `[[02_Architecture/CR-STD-Structure.txt]]`
+- `[[02_Architecture/CR-STD-Structure.txt|📄 โครงสร้างมาตรฐาน CR-STD]]`
+- `[[02_Architecture/WINDOWS_DEPLOYMENT|🪟 คู่มือติดตั้งระบบบน Windows Server 2022]]`
 *(หมายเหตุ: แตกไฟล์ใหญ่ๆ เป็นไฟล์เล็กๆ จะช่วย AI ได้มาก)*
 
 ---
@@ -52,7 +47,8 @@ aliases: ["Index", "Home"]
 ## 🧩 4. AI Prompts & Rules (ชุดคำสั่งและกฎ)
 โฟลเดอร์สำหรับก็อปปี้คำสั่ง หรือเปิดให้ AI เข้ามาอ่านเงื่อนไขที่เราบันทึกไว้ใน Obsidian
 - เข้าไปดูเทมเพลต: `[[03_Prompts_Rules/AI_Task_Template.md]]`
-- `[[GEMINI.md]]` (ระบบ Antigravity)
+- สารานุกรมทักษะ AI: `[[03_Prompts_Rules/Available_AI_Skills.md]]`
+- กฎหลักของระบบ: `[[.agent/rules/GEMINI.md|GEMINI.md (Antigravity Rules)]]`
 
 ---
 
@@ -63,7 +59,7 @@ aliases: ["Index", "Home"]
 - `[[99_Archive/skills-creation.md]]` (การสร้างชุด Skills พื้นฐาน SOC-CRRU - ✅ เสร็จสมบูรณ์เมื่อ July 07, 2026)
 - `[[99_Archive/admin-rbac-workflow-plan.md]]` (ระบบกำหนดสิทธิ์ RBAC & Approval Workflow - ✅ เสร็จสมบูรณ์เมื่อ October 12, 2026)
 - `[[99_Archive/eservice-calendar-plan.md]]` (ระบบปฏิทินกิจกรรมคณะสังคมศาสตร์ Google Calendar iCal - ✅ เสร็จสมบูรณ์)
-- เข้าไปดูไฟล์เก่า: `[[99_Archive/]]`
+- `[[99_Archive/plan-openalex-integration.md]]` (เชื่อมต่อ OpenAlex Publications Sync - ✅ เสร็จสมบูรณ์)
 
 ---
 > **💡 Tip for AI:** เมื่อหลงทาง ให้ AI กลับมาตั้งหลักอ่านไฟล์นี้เพื่อทำความเข้าใจเป้าหมายของโปรเจกต์

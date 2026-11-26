@@ -53,7 +53,7 @@ updated_at: "2026-08-17"
 
 ## 🛠️ เครื่องมือประเมินสดสำหรับโปรเจกต์ SOC-CRRU
 
-- แบบตรวจสอบสถานะจริงของเว็บไซต์: `[[01_Active_Tasks/Webometrics_Audit_SOC_CRRU|🔍 SOC-CRRU Webometrics Audit Sheet]]`
+- แบบตรวจสอบสถานะจริงของเว็บไซต์ (Archived): `[[99_Archive/Webometrics_Audit_SOC_CRRU|🔍 SOC-CRRU Webometrics Audit Sheet]]`
 
 ---
 > [!tip] **กลับสู่หน้าหลัก**

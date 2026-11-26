@@ -1,6 +1,8 @@
 ---
 title: System Architecture Plan - Decoupled Academic Program Tracks & Concentrations
+type: plan
 status: planning
+updated: 2026-10-20
 created_at: 2026-10-20
 tags:
   - architecture
