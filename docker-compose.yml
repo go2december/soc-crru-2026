@@ -57,6 +57,7 @@ services:
     ports:
       - "${BACKEND_PORT:-4001}:3000"
     environment:
+      - NODE_ENV=${NODE_ENV:-development}
       - PORT=3000
       - DATABASE_URL=postgresql://${DB_USER:-soc_admin}:${DB_PASSWORD:-Soc0903297444}@db:5432/${DB_NAME:-soc_db}
       - JWT_SECRET=${JWT_SECRET:-super-secret-key-change-this-in-production}

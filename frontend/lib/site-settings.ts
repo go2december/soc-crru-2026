@@ -413,7 +413,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   try {
     const baseUrl = getApiBaseUrl();
     const res = await fetch(`${baseUrl}/api/site-settings`, {
-      next: { tags: ['site-settings'], revalidate: 60 },
+      cache: 'no-store',
     });
 
     if (!res.ok) {

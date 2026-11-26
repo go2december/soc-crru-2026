@@ -45,7 +45,7 @@ export default function AdminFacultySettingsPage() {
   const fetchSettings = async () => {
     try {
       setLoading(true);
-      const res = await fetch('/api/site-settings');
+      const res = await fetch('/api/site-settings', { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
         setSettings({
