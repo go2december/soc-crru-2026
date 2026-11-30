@@ -61,22 +61,11 @@ export default function ChiangRaiAdminLayout({ children }: { children: ReactNode
         }
 
         const checkAuth = async (retries = 3) => {
-            const token = localStorage.getItem('admin_token');
-
-            if (!token) {
-                // Redirect if no token found on protected route
-                router.push(`/chiang-rai-studies/admin/login?redirect=${encodeURIComponent(pathname)}`);
-                setLoading(false);
-                return;
-            }
-
             try {
                 // Use relative path '/api/auth/profile' to prevent localhost/container network issues
                 // Add AbortSignal for timeout safety
                 const res = await fetch('/api/auth/profile', {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                    },
+                    credentials: 'include',
                     signal: AbortSignal.timeout(5000)
                 });
 
@@ -113,7 +102,12 @@ export default function ChiangRaiAdminLayout({ children }: { children: ReactNode
         checkAuth();
     }, [pathname, router]);
 
-    const handleLogout = () => {
+    const handleLogout = async () => {
+        try {
+            await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+        } catch {
+            // Ignore network errors
+        }
         localStorage.removeItem('admin_token');
         router.push('/chiang-rai-studies/admin/login');
     };

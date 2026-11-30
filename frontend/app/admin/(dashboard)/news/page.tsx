@@ -45,11 +45,9 @@ export default function AdminNewsPage() {
     }, [currentPage]);
 
     const fetchUserProfile = async () => {
-        const token = localStorage.getItem('admin_token');
-        if (!token) return;
         try {
             const res = await fetch(`${API_URL}/api/auth/profile`, {
-                headers: { Authorization: `Bearer ${token}` },
+                credentials: 'include',
             });
             if (res.ok) {
                 const data = await res.json();
@@ -64,10 +62,9 @@ export default function AdminNewsPage() {
     };
 
     const fetchNews = async () => {
-        const token = localStorage.getItem('admin_token');
         try {
             const res = await fetch(`${API_URL}/api/news/admin/all?page=${currentPage}&limit=10`, {
-                headers: { Authorization: `Bearer ${token}` },
+                credentials: 'include',
             });
             if (res.ok) {
                 const data = await res.json();
@@ -86,12 +83,11 @@ export default function AdminNewsPage() {
     };
 
     const handleApprove = async (id: string) => {
-        const token = localStorage.getItem('admin_token');
         setActionLoading(true);
         try {
             const res = await fetch(`${API_URL}/api/news/${id}/approve`, {
                 method: 'PATCH',
-                headers: { Authorization: `Bearer ${token}` },
+                credentials: 'include',
             });
             if (res.ok) {
                 await fetchNews();
@@ -107,14 +103,12 @@ export default function AdminNewsPage() {
 
     const handleReject = async () => {
         if (!rejectTarget) return;
-        const token = localStorage.getItem('admin_token');
         setActionLoading(true);
         try {
             const res = await fetch(`${API_URL}/api/news/${rejectTarget.id}/reject`, {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`
                 },
                 body: JSON.stringify({ reason: rejectReason }),
             });
@@ -133,12 +127,11 @@ export default function AdminNewsPage() {
     };
 
     const handleSubmitReview = async (id: string) => {
-        const token = localStorage.getItem('admin_token');
         setActionLoading(true);
         try {
             const res = await fetch(`${API_URL}/api/news/${id}/submit-review`, {
                 method: 'PATCH',
-                headers: { Authorization: `Bearer ${token}` },
+                credentials: 'include',
             });
             if (res.ok) {
                 await fetchNews();
@@ -154,12 +147,11 @@ export default function AdminNewsPage() {
 
     const deleteNews = async () => {
         if (!deleteTarget) return;
-        const token = localStorage.getItem('admin_token');
 
         try {
             const res = await fetch(`${API_URL}/api/news/${deleteTarget.id}`, {
                 method: 'DELETE',
-                headers: { Authorization: `Bearer ${token}` },
+                credentials: 'include',
             });
             if (res.ok) {
                 await fetchNews();

@@ -87,11 +87,8 @@ export default function AdminBannersPage() {
   const fetchBanners = async () => {
     try {
       setLoading(true);
-      const token = localStorage.getItem('admin_token');
       const res = await fetch('/api/banners/admin', {
-        headers: {
-          Authorization: token ? `Bearer ${token}` : '',
-        },
+        credentials: 'include',
       });
       if (res.ok) {
         const data = await res.json();
@@ -115,15 +112,12 @@ export default function AdminBannersPage() {
 
     try {
       setUploading(true);
-      const token = localStorage.getItem('admin_token');
       const formData = new FormData();
       formData.append('file', file);
 
       const res = await fetch('/api/upload/banner', {
         method: 'POST',
-        headers: {
-          Authorization: token ? `Bearer ${token}` : '',
-        },
+        credentials: 'include',
         body: formData,
       });
 
@@ -176,7 +170,6 @@ export default function AdminBannersPage() {
 
     try {
       setSaving(true);
-      const token = localStorage.getItem('admin_token');
       const payload = {
         title: form.title.trim() || undefined,
         subtitle: form.subtitle.trim() || undefined,
@@ -194,9 +187,9 @@ export default function AdminBannersPage() {
 
       const res = await fetch(url, {
         method,
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: token ? `Bearer ${token}` : '',
         },
         body: JSON.stringify(payload),
       });
@@ -220,12 +213,11 @@ export default function AdminBannersPage() {
 
   const handleToggleActive = async (banner: BannerItem) => {
     try {
-      const token = localStorage.getItem('admin_token');
       const res = await fetch(`/api/banners/${banner.id}`, {
         method: 'PATCH',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: token ? `Bearer ${token}` : '',
         },
         body: JSON.stringify({ isActive: !banner.isActive }),
       });
@@ -250,12 +242,11 @@ export default function AdminBannersPage() {
     setBanners(reordered.map((b, idx) => ({ ...b, order: idx + 1 })));
 
     try {
-      const token = localStorage.getItem('admin_token');
       const res = await fetch('/api/banners/reorder', {
         method: 'PATCH',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: token ? `Bearer ${token}` : '',
         },
         body: JSON.stringify(payload),
       });
@@ -272,12 +263,9 @@ export default function AdminBannersPage() {
     if (!confirm(`ยืนยันการลบแบนเนอร์ "${banner.title || `#${banner.id}`}"?`)) return;
 
     try {
-      const token = localStorage.getItem('admin_token');
       const res = await fetch(`/api/banners/${banner.id}`, {
         method: 'DELETE',
-        headers: {
-          Authorization: token ? `Bearer ${token}` : '',
-        },
+        credentials: 'include',
       });
       if (!res.ok) throw new Error('ลบแบนเนอร์ไม่สำเร็จ');
       await triggerRevalidate();

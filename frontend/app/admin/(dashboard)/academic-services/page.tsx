@@ -55,10 +55,9 @@ export default function AdminAcademicServicesPage() {
 
   const fetchItems = async () => {
     setLoading(true);
-    const token = localStorage.getItem('admin_token');
     try {
       const res = await fetch(`${API_URL}/api/academic-services/admin`, {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
       });
       if (res.ok) {
         const data = await res.json();
@@ -127,11 +126,10 @@ export default function AdminAcademicServicesPage() {
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
-    const token = localStorage.getItem('admin_token');
     try {
       const res = await fetch(`${API_URL}/api/academic-services/${deleteTarget.id}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
       });
       if (res.ok) {
         // Cleanup associated files on server
@@ -142,7 +140,6 @@ export default function AdminAcademicServicesPage() {
               method: 'DELETE',
               headers: {
                 'Content-Type': 'application/json',
-                Authorization: `Bearer ${token}`,
               },
               body: JSON.stringify({ url }),
             });

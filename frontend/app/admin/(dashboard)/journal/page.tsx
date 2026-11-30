@@ -94,12 +94,9 @@ export default function AdminJournalEditorialPage() {
 
   const fetchMembers = useCallback(async () => {
     setLoading(true);
-    const token = typeof window !== 'undefined' ? localStorage.getItem('admin_token') : null;
     try {
       const res = await fetch(`${API_URL}/api/journal/editorial-board/admin/all`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'include',
       });
 
       if (!res.ok) {
@@ -126,12 +123,9 @@ export default function AdminJournalEditorialPage() {
   useEffect(() => {
     let ignore = false;
     const loadData = async () => {
-      const token = typeof window !== 'undefined' ? localStorage.getItem('admin_token') : null;
       try {
         const res = await fetch(`${API_URL}/api/journal/editorial-board/admin/all`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          credentials: 'include',
         });
 
         if (!res.ok) {
@@ -208,7 +202,6 @@ export default function AdminJournalEditorialPage() {
     }
 
     setActionLoading(true);
-    const token = localStorage.getItem('admin_token');
 
     try {
       const url = editingMember
@@ -221,7 +214,6 @@ export default function AdminJournalEditorialPage() {
         method,
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(formData),
       });
@@ -244,14 +236,11 @@ export default function AdminJournalEditorialPage() {
   const handleDelete = async () => {
     if (!deleteTarget) return;
     setActionLoading(true);
-    const token = localStorage.getItem('admin_token');
 
     try {
       const res = await fetch(`${API_URL}/api/journal/editorial-board/${deleteTarget.id}`, {
         method: 'DELETE',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'include',
       });
 
       if (!res.ok) throw new Error('Delete failed');
@@ -270,14 +259,11 @@ export default function AdminJournalEditorialPage() {
   const handleSeedOfficialData = async () => {
     if (!confirm('ต้องการดึงและติดตั้งข้อมูลกองบรรณาธิการทางการจากระบบ ThaiJO หรือไม่?')) return;
     setActionLoading(true);
-    const token = localStorage.getItem('admin_token');
 
     try {
       const res = await fetch(`${API_URL}/api/journal/editorial-board/seed`, {
         method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'include',
       });
 
       if (!res.ok) throw new Error('Seed failed');

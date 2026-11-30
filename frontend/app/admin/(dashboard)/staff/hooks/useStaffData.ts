@@ -76,14 +76,13 @@ export function useStaffData() {
         setLoading(true);
         setError(null);
         try {
-            const token = localStorage.getItem('admin_token');
             const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
             const [staffRes, deptRes, usersRes, academicRes, adminRes] = await Promise.all([
                 fetch(`${apiUrl}/api/staff?page=${page}&limit=${ITEMS_PER_PAGE}`),
                 fetch(`${apiUrl}/api/departments`),
                 fetch(`${apiUrl}/api/auth/users`, {
-                    headers: { Authorization: `Bearer ${token}` }
+                    credentials: 'include'
                 }),
                 fetch(`${apiUrl}/api/staff/academic-positions`),
                 fetch(`${apiUrl}/api/staff/admin-positions`)

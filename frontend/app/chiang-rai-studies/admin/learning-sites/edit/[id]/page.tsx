@@ -45,11 +45,10 @@ export default function EditLearningSitePage() {
 
     const deleteImageFromServer = async (imageUrl: string) => {
         if (!imageUrl || !imageUrl.startsWith('/uploads/chiang-rai/')) return;
-        const token = localStorage.getItem('admin_token');
         try {
             await fetch(`${API_URL}/api/upload/chiang-rai`, {
                 method: 'DELETE',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ url: imageUrl }),
             });
         } catch (err) {
@@ -112,13 +111,12 @@ export default function EditLearningSitePage() {
     };
 
     const uploadImage = async (file: File): Promise<string | null> => {
-        const token = localStorage.getItem('admin_token');
         const uploadForm = new FormData();
         uploadForm.append('file', file);
         try {
             const res = await fetch(`${API_URL}/api/upload/chiang-rai`, {
                 method: 'POST',
-                headers: { Authorization: `Bearer ${token}` },
+                credentials: 'include',
                 body: uploadForm,
             });
             if (res.ok) { const data = await res.json(); return data.url || data.path; }
@@ -182,7 +180,6 @@ export default function EditLearningSitePage() {
         if (!formData.content) { alert('กรุณากรอกเนื้อหา'); return; }
         setSubmitting(true);
         try {
-            const token = localStorage.getItem('admin_token');
             const allMediaUrls = [...formData.mediaUrls, ...formData.externalLinks];
             const payload = {
                 title: formData.title,
@@ -202,9 +199,9 @@ export default function EditLearningSitePage() {
 
             const res = await fetch(`${API_URL}/api/chiang-rai/learning-sites/${id}`, {
                 method: 'PUT',
+                credentials: 'include',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': token ? `Bearer ${token}` : '',
                 },
                 body: JSON.stringify(payload),
             });
@@ -259,13 +256,12 @@ export default function EditLearningSitePage() {
                         input.onchange = async () => {
                             const file = input.files?.[0];
                             if (!file) return;
-                            const token = localStorage.getItem('admin_token');
                             const fd = new FormData();
                             fd.append('file', file);
                             try {
                                 const res = await fetch(uploadUrl, {
                                     method: 'POST',
-                                    headers: { Authorization: `Bearer ${token}` },
+                                    credentials: 'include',
                                     body: fd,
                                 });
                                 if (res.ok) {

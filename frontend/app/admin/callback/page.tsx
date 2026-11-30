@@ -3,34 +3,41 @@
 
 import { useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { safeRedirectPath } from '@/lib/admin-auth';
 
 function CallbackContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
 
     useEffect(() => {
-        const token = searchParams.get('token');
-        const redirectParam = searchParams.get('redirect');
+        const verifyAndRedirect = async () => {
+            const redirectParam = searchParams.get('redirect');
+            const storedRedirect = localStorage.getItem('redirect_after_login');
+            const destination = safeRedirectPath(
+                redirectParam || storedRedirect,
+                '/admin/dashboard',
+            );
 
-        // Check LocalStorage for redirect intent (set by login pages)
-        const storedRedirect = localStorage.getItem('redirect_after_login');
+            // Clean up any legacy token in localStorage
+            localStorage.removeItem('admin_token');
 
-        // Determine destination: Param > Storage > Default
-        const destination = redirectParam || storedRedirect || '/admin/dashboard';
+            try {
+                const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
+                const res = await fetch(`${apiUrl}/api/auth/profile`, {
+                    credentials: 'include',
+                });
+                if (res.ok) {
+                    localStorage.removeItem('redirect_after_login');
+                    router.push(destination);
+                } else {
+                    router.push('/admin/login?error=Authentication%20failed');
+                }
+            } catch {
+                router.push('/admin/login?error=Authentication%20failed');
+            }
+        };
 
-        if (token) {
-            // เก็บ token ใน localStorage
-            localStorage.setItem('admin_token', token);
-
-            // Clear stored redirect intent
-            localStorage.removeItem('redirect_after_login');
-
-            // Redirect ไปยังหน้าที่ต้องการ
-            router.push(destination);
-        } else {
-            // ถ้าไม่มี token redirect กลับ login
-            router.push('/admin/login?error=Token not found');
-        }
+        verifyAndRedirect();
     }, [searchParams, router]);
 
     return (

@@ -73,21 +73,11 @@ export default function AdminFacultySettingsPage() {
       setSaving(true);
       setStatusMessage(null);
 
-      const token = localStorage.getItem('admin_token');
       const payload = {
         announcementText: settings.announcementText,
         announcementLink: settings.announcementLink,
         isAnnouncementActive: settings.isAnnouncementActive,
-        heroHeadlineTh: settings.heroHeadlineTh,
-        heroSubtextTh: settings.heroSubtextTh,
         manualProgramsCount: settings.manualProgramsCount ?? null,
-        employabilityRate: settings.employabilityRate,
-        manualPartnershipsCount: settings.manualPartnershipsCount ?? null,
-        lecturersRate: settings.lecturersRate,
-        communitiesCount: settings.communitiesCount,
-        manualInnovationsCount: settings.manualInnovationsCount ?? null,
-        manualMousCount: settings.manualMousCount ?? null,
-        employerSatisfactionRate: settings.employerSatisfactionRate,
         historyFoundedYear: settings.historyFoundedYear,
         historyContentTh: settings.historyContentTh,
         philosophyTh: settings.philosophyTh,
@@ -102,9 +92,9 @@ export default function AdminFacultySettingsPage() {
 
       const res = await fetch('/api/site-settings', {
         method: 'PATCH',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: token ? `Bearer ${token}` : '',
         },
         body: JSON.stringify(payload),
       });
@@ -274,44 +264,19 @@ export default function AdminFacultySettingsPage() {
                   />
                 </div>
               </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="heroHeadlineTh" className="text-xs font-semibold text-slate-700">
-                  พาดหัวหลัก Hero (เว้นว่างเพื่อใช้ค่าเริ่มต้นของระบบ)
-                </Label>
-                <Input
-                  id="heroHeadlineTh"
-                  value={settings.heroHeadlineTh || ''}
-                  onChange={(e) => setSettings({ ...settings, heroHeadlineTh: e.target.value })}
-                  placeholder="ศาสตร์แห่งมนุษย์และสังคม เพื่อการพัฒนาล้านนาสู่สากล"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="heroSubtextTh" className="text-xs font-semibold text-slate-700">
-                  คำโปรยรอง Hero
-                </Label>
-                <Textarea
-                  id="heroSubtextTh"
-                  rows={3}
-                  value={settings.heroSubtextTh || ''}
-                  onChange={(e) => setSettings({ ...settings, heroSubtextTh: e.target.value })}
-                  placeholder="คณะสังคมศาสตร์ มหาวิทยาลัยราชภัฏเชียงราย มุ่งสร้างบัณฑิตนักปฏิบัติ..."
-                />
-              </div>
             </CardContent>
           </Card>
 
           <Card className="border-slate-200 shadow-xs">
             <CardHeader>
               <CardTitle className="text-base font-bold text-slate-900">
-                ตัวเลขสถิติหน้าแรก (Hybrid Metrics & Social Impact)
+                จำนวนหลักสูตรที่แสดงผล (หน้าเกี่ยวกับคณะ)
               </CardTitle>
               <CardDescription>
-                ช่องที่เป็นตัวเลข Override หากเว้นว่าง ระบบจะดึงจำนวนจริงจากฐานข้อมูลให้อัตโนมัติ
+                หากเว้นว่าง ระบบจะดึงจำนวนหลักสูตรที่เปิดใช้งานจริงจากฐานข้อมูลให้อัตโนมัติ
               </CardDescription>
             </CardHeader>
-            <CardContent className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <CardContent className="max-w-sm">
               <div className="space-y-1.5">
                 <Label htmlFor="manualProgramsCount" className="text-xs font-semibold text-slate-700">
                   จำนวนหลักสูตร (ใน DB: {settings.liveDbCounts?.programs ?? '-'})
@@ -327,108 +292,6 @@ export default function AdminFacultySettingsPage() {
                     })
                   }
                   placeholder="เว้นว่าง = ใช้ค่าจาก DB"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="employabilityRate" className="text-xs font-semibold text-slate-700">
-                  อัตราการได้งานทำของบัณฑิต
-                </Label>
-                <Input
-                  id="employabilityRate"
-                  value={settings.employabilityRate || ''}
-                  onChange={(e) => setSettings({ ...settings, employabilityRate: e.target.value })}
-                  placeholder="94.8%"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="manualPartnershipsCount" className="text-xs font-semibold text-slate-700">
-                  เครือข่ายความร่วมมือ Hero (ใน DB: {settings.liveDbCounts?.mous ?? '-'})
-                </Label>
-                <Input
-                  id="manualPartnershipsCount"
-                  type="number"
-                  value={settings.manualPartnershipsCount ?? ''}
-                  onChange={(e) =>
-                    setSettings({
-                      ...settings,
-                      manualPartnershipsCount: e.target.value === '' ? null : Number(e.target.value),
-                    })
-                  }
-                  placeholder="เว้นว่าง = ใช้ค่าจาก DB"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="lecturersRate" className="text-xs font-semibold text-slate-700">
-                  สัดส่วนอาจารย์ผู้ทรงคุณวุฒิ
-                </Label>
-                <Input
-                  id="lecturersRate"
-                  value={settings.lecturersRate || ''}
-                  onChange={(e) => setSettings({ ...settings, lecturersRate: e.target.value })}
-                  placeholder="100%"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="communitiesCount" className="text-xs font-semibold text-slate-700">
-                  ชุมชนเครือข่ายที่ร่วมพัฒนา
-                </Label>
-                <Input
-                  id="communitiesCount"
-                  value={settings.communitiesCount || ''}
-                  onChange={(e) => setSettings({ ...settings, communitiesCount: e.target.value })}
-                  placeholder="150+"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="manualInnovationsCount" className="text-xs font-semibold text-slate-700">
-                  โครงการนวัตกรรม/วิจัย (ใน DB: {settings.liveDbCounts?.research ?? '-'})
-                </Label>
-                <Input
-                  id="manualInnovationsCount"
-                  type="number"
-                  value={settings.manualInnovationsCount ?? ''}
-                  onChange={(e) =>
-                    setSettings({
-                      ...settings,
-                      manualInnovationsCount: e.target.value === '' ? null : Number(e.target.value),
-                    })
-                  }
-                  placeholder="เว้นว่าง = ใช้ค่าจาก DB"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="manualMousCount" className="text-xs font-semibold text-slate-700">
-                  จำนวน MOU องค์กรภาคี (ใน DB: {settings.liveDbCounts?.mous ?? '-'})
-                </Label>
-                <Input
-                  id="manualMousCount"
-                  type="number"
-                  value={settings.manualMousCount ?? ''}
-                  onChange={(e) =>
-                    setSettings({
-                      ...settings,
-                      manualMousCount: e.target.value === '' ? null : Number(e.target.value),
-                    })
-                  }
-                  placeholder="เว้นว่าง = ใช้ค่าจาก DB"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="employerSatisfactionRate" className="text-xs font-semibold text-slate-700">
-                  ความพึงพอใจผู้ใช้บัณฑิต
-                </Label>
-                <Input
-                  id="employerSatisfactionRate"
-                  value={settings.employerSatisfactionRate || ''}
-                  onChange={(e) => setSettings({ ...settings, employerSatisfactionRate: e.target.value })}
-                  placeholder="98%"
                 />
               </div>
             </CardContent>

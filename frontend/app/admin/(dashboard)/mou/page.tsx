@@ -53,10 +53,9 @@ export default function AdminMousPage() {
 
   const fetchItems = async () => {
     setLoading(true);
-    const token = localStorage.getItem('admin_token');
     try {
       const res = await fetch(`${API_URL}/api/mous/admin/all`, {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
       });
       if (res.ok) {
         const data = await res.json();
@@ -106,13 +105,11 @@ export default function AdminMousPage() {
 
   // Toggle publish
   const handleTogglePublish = async (item: MouItem) => {
-    const token = localStorage.getItem('admin_token');
     try {
       const res = await fetch(`${API_URL}/api/mous/${item.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ isPublished: !item.isPublished }),
       });
@@ -138,12 +135,11 @@ export default function AdminMousPage() {
   const handleDelete = async () => {
     if (!deleteTarget) return;
     setIsDeleting(true);
-    const token = localStorage.getItem('admin_token');
 
     try {
       const res = await fetch(`${API_URL}/api/mous/${deleteTarget.id}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
       });
 
       if (res.ok) {

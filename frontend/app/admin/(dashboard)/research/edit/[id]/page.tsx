@@ -18,13 +18,10 @@ export default function EditResearchPage() {
   useEffect(() => {
     const fetchProject = async () => {
       setLoading(true);
-      const token = localStorage.getItem('admin_token');
 
       try {
         const res = await fetch(`${apiUrl}/api/research/admin/projects/${id}`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          credentials: 'include',
         });
 
         if (!res.ok) {
@@ -51,14 +48,12 @@ export default function EditResearchPage() {
 
   const handleSubmit = async (formData: ResearchFormValues) => {
     setSubmitting(true);
-    const token = localStorage.getItem('admin_token');
 
     try {
       const res = await fetch(`${apiUrl}/api/research/projects/${id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(formData),
       });

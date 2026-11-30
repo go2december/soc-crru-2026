@@ -142,13 +142,13 @@ export default async function StaffDetailLayout({
             {personSchema && (
                 <script
                     type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema).replace(/</g, '\\u003c') }}
                 />
             )}
             {publicationsSchema.length > 0 && (
                 <script
                     type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(publicationsSchema) }}
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(publicationsSchema).replace(/</g, '\\u003c') }}
                 />
             )}
             {children}

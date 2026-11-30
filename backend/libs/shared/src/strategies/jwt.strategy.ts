@@ -12,6 +12,29 @@ export interface JwtPayload {
   name: string;
 }
 
+export function extractTokenFromCookie(
+  req: Request,
+  cookieName = 'soc_admin_token',
+): string | null {
+  const cookieHeader = req?.headers?.cookie;
+  if (!cookieHeader) return null;
+  for (const part of cookieHeader.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const key = part.slice(0, idx).trim();
+    if (key === cookieName) {
+      return decodeURIComponent(part.slice(idx + 1).trim());
+    }
+  }
+  return null;
+}
+
+export function extractJwtFromRequest(req: Request): string | null {
+  const bearer = ExtractJwt.fromAuthHeaderAsBearerToken()(req);
+  if (bearer) return bearer;
+  return extractTokenFromCookie(req);
+}
+
 function getJwtSecret(): string {
   const secret = process.env.JWT_SECRET;
   if (!secret) {
@@ -27,7 +50,7 @@ function getJwtSecret(): string {
 export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
   constructor(@Optional() private readonly databaseService?: DatabaseService) {
     super({
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      jwtFromRequest: extractJwtFromRequest,
       ignoreExpiration: false,
       secretOrKey: getJwtSecret(),
       passReqToCallback: true,
@@ -35,7 +58,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
   }
 
   async validate(req: Request, payload: JwtPayload) {
-    const token = req.headers.authorization?.replace(/^Bearer\s+/i, '').trim();
+    const token = extractJwtFromRequest(req);
     if (!token || !this.databaseService) {
       throw new UnauthorizedException('Authentication verification unavailable');
     }

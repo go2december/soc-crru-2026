@@ -100,13 +100,12 @@ export default function NewsForm({ mode, initialData, onSubmit, submitting }: Ne
   }, [initialData]);
 
   const uploadImage = async (file: File) => {
-    const token = localStorage.getItem('admin_token');
     const formData = new FormData();
     formData.append('file', file);
 
     const res = await fetch(`${API_URL}/api/upload/news`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${token}` },
+      credentials: 'include',
       body: formData,
     });
 
@@ -119,13 +118,12 @@ export default function NewsForm({ mode, initialData, onSubmit, submitting }: Ne
   };
 
   const uploadAttachment = async (file: File) => {
-    const token = localStorage.getItem('admin_token');
     const formData = new FormData();
     formData.append('file', file);
 
     const res = await fetch(`${API_URL}/api/upload/news/attachment`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${token}` },
+      credentials: 'include',
       body: formData,
     });
 
@@ -138,12 +136,10 @@ export default function NewsForm({ mode, initialData, onSubmit, submitting }: Ne
 
   const deleteManagedFile = async (url: string) => {
     if (!url?.startsWith('/uploads/news/')) return;
-    const token = localStorage.getItem('admin_token');
     await fetch(`${API_URL}/api/upload/news`, {
       method: 'DELETE',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify({ url }),
     });

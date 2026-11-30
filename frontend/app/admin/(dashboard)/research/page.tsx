@@ -127,10 +127,9 @@ export default function AdminResearchPage() {
 
   const fetchStats = useCallback(async () => {
     setStatsLoading(true);
-    const token = localStorage.getItem('admin_token');
     try {
       const res = await fetch(`${API_URL}/api/research/stats`, {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
       });
       if (res.ok) {
         setStats(await res.json());
@@ -144,11 +143,10 @@ export default function AdminResearchPage() {
 
   const fetchProjects = useCallback(async () => {
     setLoading(true);
-    const token = localStorage.getItem('admin_token');
     try {
       const params = buildParams(filters, currentPage);
       const res = await fetch(`${API_URL}/api/research/admin/projects?${params}`, {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
       });
       if (!res.ok) {
         const errBody = await res.json().catch(() => ({}));
@@ -180,13 +178,12 @@ export default function AdminResearchPage() {
 
   const handleExport = async () => {
     setExporting(true);
-    const token = localStorage.getItem('admin_token');
     try {
       const params = buildParams(filters, 1);
       params.delete('page');
       params.delete('limit');
       const res = await fetch(`${API_URL}/api/research/admin/export?${params}`, {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
       });
       if (!res.ok) throw new Error('Export failed');
       const blob = await res.blob();
@@ -205,11 +202,10 @@ export default function AdminResearchPage() {
 
   const deleteProject = async () => {
     if (!deleteTarget) return;
-    const token = localStorage.getItem('admin_token');
     try {
       const res = await fetch(`${API_URL}/api/research/projects/${deleteTarget.id}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
       });
       if (!res.ok) throw new Error('Delete failed');
       await Promise.all([fetchProjects(), fetchStats()]);

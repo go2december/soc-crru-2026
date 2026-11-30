@@ -128,16 +128,15 @@ export default function AdminStudentServicesPage() {
 
   const fetchData = async () => {
     setLoading(true);
-    const token = localStorage.getItem('admin_token');
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
     try {
       const [svcRes, docRes] = await Promise.all([
         fetch(`${apiUrl}/api/student-services/admin/all`, {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          credentials: 'include',
         }),
         fetch(`${apiUrl}/api/student-services/admin/documents`, {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          credentials: 'include',
         }),
       ]);
 
@@ -249,7 +248,6 @@ export default function AdminStudentServicesPage() {
     }
 
     setSubmitting(true);
-    const token = localStorage.getItem('admin_token');
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
     try {
@@ -259,7 +257,6 @@ export default function AdminStudentServicesPage() {
           method: 'PATCH',
           headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(serviceFormData),
         });
@@ -281,7 +278,6 @@ export default function AdminStudentServicesPage() {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(serviceFormData),
         });
@@ -312,7 +308,6 @@ export default function AdminStudentServicesPage() {
   // Toggle Published for Service
   const handleToggleServicePublish = async (service: StudentServiceItem) => {
     const newStatus = !service.isPublished;
-    const token = localStorage.getItem('admin_token');
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
     setServices((prev) =>
@@ -324,7 +319,6 @@ export default function AdminStudentServicesPage() {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ isPublished: newStatus }),
       });
@@ -368,7 +362,6 @@ export default function AdminStudentServicesPage() {
     }
 
     setSubmitting(true);
-    const token = localStorage.getItem('admin_token');
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
     try {
@@ -378,7 +371,6 @@ export default function AdminStudentServicesPage() {
           method: 'PATCH',
           headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(docFormData),
         });
@@ -399,7 +391,6 @@ export default function AdminStudentServicesPage() {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(docFormData),
         });
@@ -429,7 +420,6 @@ export default function AdminStudentServicesPage() {
   // Toggle Published for Document
   const handleToggleDocPublish = async (doc: StudentDocumentItem) => {
     const newStatus = !doc.isPublished;
-    const token = localStorage.getItem('admin_token');
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
     setDocuments((prev) =>
@@ -441,7 +431,6 @@ export default function AdminStudentServicesPage() {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ isPublished: newStatus }),
       });
@@ -460,16 +449,13 @@ export default function AdminStudentServicesPage() {
     const uploadData = new FormData();
     uploadData.append('file', file);
 
-    const token = localStorage.getItem('admin_token');
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
     try {
       // Use existing programs or general file upload endpoint
       const res = await fetch(`${apiUrl}/api/upload/programs`, {
         method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'include',
         body: uploadData,
       });
 
@@ -519,21 +505,20 @@ export default function AdminStudentServicesPage() {
     if (!deleteTarget) return;
 
     setSubmitting(true);
-    const token = localStorage.getItem('admin_token');
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
     try {
       if (deleteTarget.type === 'service') {
         await fetch(`${apiUrl}/api/student-services/${deleteTarget.id}`, {
           method: 'DELETE',
-          headers: { Authorization: `Bearer ${token}` },
+          credentials: 'include',
         });
         setServices((prev) => prev.filter((s) => s.id !== deleteTarget.id));
         showNotice('success', `ลบระบบบริการ "${deleteTarget.title}" เรียบร้อยแล้ว`);
       } else {
         await fetch(`${apiUrl}/api/student-services/documents/${deleteTarget.id}`, {
           method: 'DELETE',
-          headers: { Authorization: `Bearer ${token}` },
+          credentials: 'include',
         });
         setDocuments((prev) => prev.filter((d) => d.id !== deleteTarget.id));
         showNotice('success', `ลบแบบฟอร์ม "${deleteTarget.title}" เรียบร้อยแล้ว`);

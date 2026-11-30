@@ -49,18 +49,12 @@ export default function SettingsPage() {
     const handleSave = async () => {
         try {
             const API_URL = process.env.NEXT_PUBLIC_API_URL || '';
-            const adminToken = localStorage.getItem('admin_token');
-
-            if (!adminToken) {
-                toast.error('กรุณาเข้าสู่ระบบก่อนบันทึกข้อมูล');
-                return;
-            }
 
             const res = await fetch(`${API_URL}/api/chiang-rai/config`, {
                 method: 'PUT',
+                credentials: 'include',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${adminToken}`
                 },
                 body: JSON.stringify(config)
             });
@@ -95,22 +89,10 @@ export default function SettingsPage() {
 
         try {
             const API_URL = process.env.NEXT_PUBLIC_API_URL || '';
-            const adminToken = localStorage.getItem('admin_token');
-
-            if (!adminToken) {
-                toast.error('กรุณาเข้าสู่ระบบก่อนอัปโหลด');
-                setUploadingArea(null);
-                return;
-            }
-
-            console.log('Starting upload to:', `${API_URL}/api/upload/chiang-rai`);
-            console.log('Token exists:', !!adminToken);
 
             const res = await fetch(`${API_URL}/api/upload/chiang-rai`, {
                 method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${adminToken}`
-                },
+                credentials: 'include',
                 body: formData
             });
 

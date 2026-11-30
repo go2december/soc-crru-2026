@@ -8,6 +8,9 @@ async function bootstrap() {
   const app =
     await NestFactory.create<NestExpressApplication>(ApiGatewayModule);
 
+  // Trust first reverse proxy (IIS / Caddy / Nginx) for accurate client IP & HTTPS detection
+  app.set('trust proxy', 1);
+
   // Security Headers via Helmet (crossOriginResourcePolicy: cross-origin allows frontend to load images)
   app.use(
     helmet({

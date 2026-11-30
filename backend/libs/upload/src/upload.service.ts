@@ -142,8 +142,11 @@ export class UploadService {
       throw new BadRequestException('No file uploaded');
     }
 
-    if (!file.mimetype.match(/\/(jpg|jpeg|png|gif|webp)$/)) {
-      throw new BadRequestException('Unsupported file type');
+    if (
+      !file.mimetype.match(/\/(jpg|jpeg|png|gif|webp)$/) ||
+      !this.validateMagicBytes(file.buffer, ['image'])
+    ) {
+      throw new BadRequestException('Unsupported or invalid image file');
     }
 
     const filename = `${uuidv4()}.webp`;
@@ -251,8 +254,11 @@ export class UploadService {
       throw new BadRequestException('No file uploaded');
     }
 
-    if (!file.mimetype.match(/\/(jpg|jpeg|png|gif|webp)$/)) {
-      throw new BadRequestException('Unsupported file type');
+    if (
+      !file.mimetype.match(/\/(jpg|jpeg|png|gif|webp)$/) ||
+      !this.validateMagicBytes(file.buffer, ['image'])
+    ) {
+      throw new BadRequestException('Unsupported or invalid image file');
     }
 
     const filename = `${uuidv4()}.webp`;
@@ -298,8 +304,11 @@ export class UploadService {
       throw new BadRequestException('No file uploaded');
     }
 
-    if (!file.mimetype.match(/\/(jpg|jpeg|png|gif|webp)$/)) {
-      throw new BadRequestException('Unsupported file type');
+    if (
+      !file.mimetype.match(/\/(jpg|jpeg|png|gif|webp)$/) ||
+      !this.validateMagicBytes(file.buffer, ['image'])
+    ) {
+      throw new BadRequestException('Unsupported or invalid image file');
     }
 
     const filename = `${uuidv4()}.webp`;
@@ -511,8 +520,11 @@ export class UploadService {
       throw new BadRequestException('No file uploaded');
     }
 
-    if (!file.mimetype.match(/\/(jpg|jpeg|png|gif|webp)$/)) {
-      throw new BadRequestException('Unsupported file type');
+    if (
+      !file.mimetype.match(/\/(jpg|jpeg|png|gif|webp)$/) ||
+      !this.validateMagicBytes(file.buffer, ['image'])
+    ) {
+      throw new BadRequestException('Unsupported or invalid image file');
     }
 
     const filename = `${uuidv4()}.webp`;

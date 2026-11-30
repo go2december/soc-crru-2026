@@ -71,11 +71,9 @@ export default function AdminProcurementPage() {
   }, []);
 
   const fetchUserProfile = async () => {
-    const token = localStorage.getItem('admin_token');
-    if (!token) return;
     try {
       const res = await fetch(`${API_URL}/api/auth/profile`, {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
       });
       if (res.ok) {
         const data = await res.json();
@@ -89,12 +87,11 @@ export default function AdminProcurementPage() {
   };
 
   const handleApprove = async (id: string) => {
-    const token = localStorage.getItem('admin_token');
     setActionLoading(true);
     try {
       const res = await fetch(`${API_URL}/api/procurement/${id}/approve`, {
         method: 'PATCH',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
       });
       if (res.ok) {
         toast.success('อนุมัติเผยแพร่รายการจัดซื้อจัดจ้างสำเร็จ');
@@ -111,14 +108,12 @@ export default function AdminProcurementPage() {
 
   const handleReject = async () => {
     if (!rejectTarget) return;
-    const token = localStorage.getItem('admin_token');
     setActionLoading(true);
     try {
       const res = await fetch(`${API_URL}/api/procurement/${rejectTarget.id}/reject`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ reason: rejectReason }),
       });
@@ -138,12 +133,11 @@ export default function AdminProcurementPage() {
   };
 
   const handleSubmitReview = async (id: string) => {
-    const token = localStorage.getItem('admin_token');
     setActionLoading(true);
     try {
       const res = await fetch(`${API_URL}/api/procurement/${id}/submit-review`, {
         method: 'PATCH',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
       });
       if (res.ok) {
         toast.success('ส่งขออนุมัติเรียบร้อยแล้ว');
@@ -160,7 +154,6 @@ export default function AdminProcurementPage() {
 
   const fetchItems = async () => {
     setLoading(true);
-    const token = localStorage.getItem('admin_token');
 
     const params = new URLSearchParams();
     if (fiscalYear) params.append('fiscalYear', fiscalYear);
@@ -172,9 +165,7 @@ export default function AdminProcurementPage() {
 
     try {
       const res = await fetch(`${API_URL}/api/procurement/admin/all?${params.toString()}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'include',
       });
 
       if (res.ok) {
@@ -205,14 +196,11 @@ export default function AdminProcurementPage() {
     if (!deleteTarget) return;
 
     setDeleting(true);
-    const token = localStorage.getItem('admin_token');
 
     try {
       const res = await fetch(`${API_URL}/api/procurement/${deleteTarget.id}`, {
         method: 'DELETE',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'include',
       });
 
       if (res.ok) {
@@ -231,7 +219,6 @@ export default function AdminProcurementPage() {
   };
 
   const handleTogglePublish = async (item: ProcurementRecord) => {
-    const token = localStorage.getItem('admin_token');
     const newStatus = !item.isPublished;
 
     try {
@@ -239,7 +226,6 @@ export default function AdminProcurementPage() {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ isPublished: newStatus }),
       });

@@ -16,11 +16,39 @@ import { RolesEnum } from './roles.enum';
 import { AuthService } from './auth.service';
 import { GoogleAuthGuard } from './guards/google-auth.guard';
 import { JwtAuthGuard, RolesGuard, Roles } from 'shared/shared';
-import type { Response } from 'express';
+import { extractTokenFromCookie } from 'shared/shared/strategies/jwt.strategy';
+import type { Request, Response } from 'express';
 
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
+
+  private isSecureRequest(req: any): boolean {
+    return Boolean(
+      req?.secure ||
+        req?.headers?.['x-forwarded-proto'] === 'https' ||
+        process.env.COOKIE_SECURE === 'true',
+    );
+  }
+
+  private setAuthCookie(req: any, res: Response, accessToken: string) {
+    res.cookie('soc_admin_token', accessToken, {
+      httpOnly: true,
+      secure: this.isSecureRequest(req),
+      sameSite: 'lax',
+      path: '/',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
+  }
+
+  private clearAuthCookie(req: any, res: Response) {
+    res.clearCookie('soc_admin_token', {
+      httpOnly: true,
+      secure: this.isSecureRequest(req),
+      sameSite: 'lax',
+      path: '/',
+    });
+  }
 
   // เริ่มต้น Google OAuth Login
   @Get('google')
@@ -32,6 +60,7 @@ export class AuthController {
   // Dev Login (Bypass Google)
   @Get('dev/login')
   async devLogin(
+    @Req() req: Request,
     @Res() res: Response,
     @Query('callbackPath') callbackPath?: string,
   ) {
@@ -45,7 +74,8 @@ export class AuthController {
         : '/admin/callback';
     try {
       const token = await this.authService.loginAsDevAdmin();
-      res.redirect(`${frontendUrl}${cbPath}?token=${token.accessToken}`);
+      this.setAuthCookie(req, res, token.accessToken);
+      res.redirect(`${frontendUrl}${cbPath}`);
     } catch (error) {
       console.error('Dev Login Error:', error);
       const loginPath = cbPath.replace('/callback', '/login');
@@ -55,13 +85,17 @@ export class AuthController {
     }
   }
 
-  // Dev Login (JSON response - no redirect)
+  // Dev Login (JSON response + HttpOnly cookie)
   @Post('dev/token')
-  async devLoginToken() {
+  async devLoginToken(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
     if (process.env.NODE_ENV === 'production') {
       throw new ForbiddenException('Dev login is disabled in production');
     }
     const token = await this.authService.loginAsDevAdmin();
+    this.setAuthCookie(req, res, token.accessToken);
     return {
       accessToken: token.accessToken,
       refreshToken: token.refreshToken,
@@ -69,15 +103,29 @@ export class AuthController {
   }
 
   @Post('refresh')
-  async refresh(@Body('refreshToken') refreshToken: string) {
-    return this.authService.refreshAccessToken(refreshToken);
+  async refresh(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+    @Body('refreshToken') refreshToken: string,
+  ) {
+    const result = await this.authService.refreshAccessToken(refreshToken);
+    this.setAuthCookie(req, res, result.accessToken);
+    return result;
   }
 
   @Post('logout')
   @UseGuards(JwtAuthGuard)
-  async logout(@Req() req: any, @Body('refreshToken') refreshToken?: string) {
-    const accessToken = req.headers.authorization;
-    await this.authService.logout(accessToken, refreshToken);
+  async logout(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+    @Body('refreshToken') refreshToken?: string,
+  ) {
+    const accessToken =
+      req.headers.authorization || extractTokenFromCookie(req) || '';
+    if (accessToken) {
+      await this.authService.logout(accessToken, refreshToken);
+    }
+    this.clearAuthCookie(req, res);
     return { message: 'Logged out' };
   }
 
@@ -97,8 +145,9 @@ export class AuthController {
       const user = await this.authService.validateOrCreateUser(req.user);
       const token = await this.authService.generateToken(user);
 
+      this.setAuthCookie(req, res, token.accessToken);
       const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:4000';
-      res.redirect(`${frontendUrl}/admin/callback?token=${token.accessToken}`);
+      res.redirect(`${frontendUrl}/admin/callback`);
     } catch (error) {
       const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:4000';
       res.redirect(

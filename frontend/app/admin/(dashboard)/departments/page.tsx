@@ -82,7 +82,6 @@ export default function AdminDepartmentsPage() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setSubmitting(true);
-        const token = localStorage.getItem('admin_token');
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
         try {
@@ -92,7 +91,6 @@ export default function AdminDepartmentsPage() {
                     method: 'PATCH',
                     headers: {
                         'Content-Type': 'application/json',
-                        Authorization: `Bearer ${token}`
                     },
                     body: JSON.stringify(formData)
                 });
@@ -101,7 +99,6 @@ export default function AdminDepartmentsPage() {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        Authorization: `Bearer ${token}`
                     },
                     body: JSON.stringify(formData)
                 });
@@ -124,13 +121,12 @@ export default function AdminDepartmentsPage() {
     const handleDelete = async () => {
         if (!deleteTarget) return;
         setSubmitting(true);
-        const token = localStorage.getItem('admin_token');
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
         try {
             const res = await fetch(`${apiUrl}/api/departments/${deleteTarget.id}`, {
                 method: 'DELETE',
-                headers: { Authorization: `Bearer ${token}` }
+                credentials: 'include'
             });
 
             if (res.ok) {

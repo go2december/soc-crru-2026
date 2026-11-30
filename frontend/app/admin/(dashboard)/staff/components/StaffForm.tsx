@@ -114,12 +114,11 @@ export default function StaffForm({ initialData, departments, users, academicPos
         setUploading(true);
         const uploadData = new FormData();
         uploadData.append('file', file);
-        const token = localStorage.getItem('admin_token');
 
         try {
             const res = await fetch(`${API_URL}/api/upload/staff`, {
                 method: 'POST',
-                headers: { Authorization: `Bearer ${token}` },
+                credentials: 'include',
                 body: uploadData
             });
             if (res.ok) {

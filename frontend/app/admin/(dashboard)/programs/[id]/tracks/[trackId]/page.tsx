@@ -81,22 +81,19 @@ export default function TrackEditorPage() {
   useEffect(() => {
     const fetchContext = async () => {
       try {
-        const token = localStorage.getItem('admin_token');
 
         // 1. Fetch current user profile for RBAC
         let userObj: any = null;
-        if (token) {
-          try {
-            const profRes = await fetch(`${API_URL}/api/auth/profile`, {
-              headers: { Authorization: `Bearer ${token}` },
-            });
-            if (profRes.ok) {
-              userObj = await profRes.json();
-              setCurrentUser(userObj);
-            }
-          } catch (e) {
-            console.error('Failed to load profile', e);
+        try {
+          const profRes = await fetch(`${API_URL}/api/auth/profile`, {
+            credentials: 'include',
+          });
+          if (profRes.ok) {
+            userObj = await profRes.json();
+            setCurrentUser(userObj);
           }
+        } catch (e) {
+          console.error('Failed to load profile', e);
         }
 
         // 2. Fetch Parent Program
@@ -160,13 +157,11 @@ export default function TrackEditorPage() {
 
   const deleteManagedFile = async (url: string) => {
     if (!url?.startsWith('/uploads/programs/')) return;
-    const token = localStorage.getItem('admin_token');
     try {
       await fetch(`${API_URL}/api/upload/programs`, {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ url }),
       });
@@ -182,14 +177,13 @@ export default function TrackEditorPage() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const token = localStorage.getItem('admin_token');
     const fd = new FormData();
     fd.append('file', file);
 
     try {
       const res = await fetch(`${API_URL}/api/upload/programs`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
         body: fd,
       });
 
@@ -212,7 +206,6 @@ export default function TrackEditorPage() {
     const files = Array.from(e.target.files || []);
     if (files.length === 0) return;
 
-    const token = localStorage.getItem('admin_token');
     const newUrls: string[] = [];
 
     try {
@@ -221,7 +214,7 @@ export default function TrackEditorPage() {
         fd.append('file', file);
         const res = await fetch(`${API_URL}/api/upload/programs`, {
           method: 'POST',
-          headers: { Authorization: `Bearer ${token}` },
+          credentials: 'include',
           body: fd,
         });
         if (res.ok) {
@@ -262,7 +255,6 @@ export default function TrackEditorPage() {
     }
 
     setSaving(true);
-    const token = localStorage.getItem('admin_token');
 
     try {
       const payload = {
@@ -298,7 +290,6 @@ export default function TrackEditorPage() {
         method,
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(payload),
       });
@@ -326,12 +317,11 @@ export default function TrackEditorPage() {
     }
 
     setDeleting(true);
-    const token = localStorage.getItem('admin_token');
 
     try {
       const res = await fetch(`${API_URL}/api/programs/tracks/${trackId}`, {
         method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
       });
 
       if (res.ok) {

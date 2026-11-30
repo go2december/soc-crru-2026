@@ -26,6 +26,9 @@ import { ResearchServiceModule } from '../../research-service/src/research-servi
     ServeStaticModule.forRoot({
       rootPath: join(process.cwd(), 'uploads'),
       serveRoot: '/uploads',
+      serveStaticOptions: {
+        dotfiles: 'deny',
+      },
     }),
     UploadModule,
     ThrottlerModule.forRoot([

@@ -22,13 +22,10 @@ export default function EditProcurementPage(props: Props) {
   useEffect(() => {
     const fetchItem = async () => {
       setLoading(true);
-      const token = localStorage.getItem('admin_token');
 
       try {
         const res = await fetch(`${API_URL}/api/procurement/${resolvedParams.id}`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          credentials: 'include',
         });
 
         if (!res.ok) {

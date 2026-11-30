@@ -18,7 +18,6 @@ export default function CreateNewsPage() {
         isPublished: boolean;
     }) => {
         setLoading(true);
-        const token = localStorage.getItem('admin_token');
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
         try {
@@ -26,7 +25,6 @@ export default function CreateNewsPage() {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`,
                 },
                 body: JSON.stringify(formData),
             });

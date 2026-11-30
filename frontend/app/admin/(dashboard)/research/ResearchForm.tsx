@@ -269,13 +269,11 @@ export default function ResearchForm({ mode, initialData, onSubmit, submitting }
   const deleteResearchCover = async (url?: string | null) => {
     if (!url || !url.startsWith('/uploads/research/')) return;
 
-    const token = localStorage.getItem('admin_token');
     try {
       await fetch(`${apiUrl}/api/upload/research`, {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ url }),
       });
@@ -285,7 +283,6 @@ export default function ResearchForm({ mode, initialData, onSubmit, submitting }
   };
 
   const uploadResearchCover = async (file: File) => {
-    const token = localStorage.getItem('admin_token');
     const formData = new FormData();
     formData.append('file', file);
 
@@ -293,7 +290,7 @@ export default function ResearchForm({ mode, initialData, onSubmit, submitting }
     try {
       const res = await fetch(`${apiUrl}/api/upload/research`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
         body: formData,
       });
 
@@ -324,13 +321,11 @@ export default function ResearchForm({ mode, initialData, onSubmit, submitting }
 
   const deleteResearchAttachment = async (url?: string | null) => {
     if (!url || !url.startsWith('/uploads/research/')) return;
-    const token = localStorage.getItem('admin_token');
     try {
       await fetch(`${apiUrl}/api/upload/research`, {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ url }),
       });
@@ -340,7 +335,6 @@ export default function ResearchForm({ mode, initialData, onSubmit, submitting }
   };
 
   const uploadResearchAttachment = async (file: File, index: number) => {
-    const token = localStorage.getItem('admin_token');
     const formData = new FormData();
     formData.append('file', file);
 
@@ -348,7 +342,7 @@ export default function ResearchForm({ mode, initialData, onSubmit, submitting }
     try {
       const res = await fetch(`${apiUrl}/api/upload/research`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
         body: formData,
       });
 

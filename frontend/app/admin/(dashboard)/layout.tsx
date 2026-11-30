@@ -51,23 +51,14 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
     useEffect(() => {
         const checkAuth = async () => {
-            const token = localStorage.getItem('admin_token');
-
-            if (!token) {
-                router.push('/admin/login');
-                return;
-            }
-
             try {
                 const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
                 const res = await fetch(`${apiUrl}/api/auth/profile`, {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                    },
+                    credentials: 'include',
                 });
 
                 if (!res.ok) {
-                    throw new Error('Invalid token');
+                    throw new Error('Invalid session');
                 }
 
                 const userData = await res.json();
@@ -77,9 +68,9 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                 if (userData?.roles?.includes('ADMIN') || userData?.roles?.includes('EDITOR')) {
                     try {
                         const [newsRes, procRes, reqRes] = await Promise.all([
-                            fetch(`${apiUrl}/api/news/admin/all?limit=100`, { headers: { Authorization: `Bearer ${token}` } }),
-                            fetch(`${apiUrl}/api/procurement/admin/all?limit=100`, { headers: { Authorization: `Bearer ${token}` } }),
-                            fetch(`${apiUrl}/api/staff/resume-requests?status=PENDING&limit=1`, { headers: { Authorization: `Bearer ${token}` } }),
+                            fetch(`${apiUrl}/api/news/admin/all?limit=100`, { credentials: 'include' }),
+                            fetch(`${apiUrl}/api/procurement/admin/all?limit=100`, { credentials: 'include' }),
+                            fetch(`${apiUrl}/api/staff/resume-requests?status=PENDING&limit=1`, { credentials: 'include' }),
                         ]);
                         let newsCount = 0;
                         let procCount = 0;
@@ -112,7 +103,13 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         checkAuth();
     }, [router]);
 
-    const handleLogout = () => {
+    const handleLogout = async () => {
+        const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
+        try {
+            await fetch(`${apiUrl}/api/auth/logout`, { method: 'POST', credentials: 'include' });
+        } catch {
+            // Ignore network errors
+        }
         localStorage.removeItem('admin_token');
         router.push('/admin/login');
     };

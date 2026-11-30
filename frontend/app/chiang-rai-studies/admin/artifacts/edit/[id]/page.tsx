@@ -69,13 +69,11 @@ export default function EditArtifactPage() {
     // Delete image from server
     const deleteImageFromServer = async (imageUrl: string) => {
         if (!imageUrl || !imageUrl.startsWith('/uploads/chiang-rai/')) return;
-        const token = localStorage.getItem('admin_token');
         try {
             await fetch(`${API_URL}/api/upload/chiang-rai`, {
                 method: 'DELETE',
                 headers: {
                     'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`,
                 },
                 body: JSON.stringify({ url: imageUrl }),
             });
@@ -145,7 +143,6 @@ export default function EditArtifactPage() {
 
     // Upload image helper (with client-side resize)
     const uploadImage = async (file: File): Promise<string | null> => {
-        const token = localStorage.getItem('admin_token');
         const resized = await resizeImage(file);
         const fd = new FormData();
         fd.append('file', resized);
@@ -153,7 +150,7 @@ export default function EditArtifactPage() {
         try {
             const res = await fetch(`${API_URL}/api/upload/chiang-rai`, {
                 method: 'POST',
-                headers: { Authorization: `Bearer ${token}` },
+                credentials: 'include',
                 body: fd,
             });
             if (res.ok) {

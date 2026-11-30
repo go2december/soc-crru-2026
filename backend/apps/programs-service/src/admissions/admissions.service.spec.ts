@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { DatabaseService } from 'db/database';
+import { UploadService } from 'upload/upload';
 import { AdmissionsService } from './admissions.service';
 
 class MockDatabaseService {
@@ -19,6 +20,7 @@ describe('AdmissionsService', () => {
       providers: [
         AdmissionsService,
         { provide: DatabaseService, useClass: MockDatabaseService },
+        { provide: UploadService, useValue: {} },
       ],
     }).compile();
 

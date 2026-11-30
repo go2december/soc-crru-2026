@@ -66,13 +66,12 @@ export default function CreateLearningSitePage() {
     }, [user]);
 
     const uploadImage = async (file: File): Promise<string | null> => {
-        const token = localStorage.getItem('admin_token');
         const uploadForm = new FormData();
         uploadForm.append('file', file);
         try {
             const res = await fetch(`${API_URL}/api/upload/chiang-rai`, {
                 method: 'POST',
-                headers: { Authorization: `Bearer ${token}` },
+                credentials: 'include',
                 body: uploadForm,
             });
             if (res.ok) {
@@ -137,7 +136,6 @@ export default function CreateLearningSitePage() {
         }
         setLoading(true);
         try {
-            const token = localStorage.getItem('admin_token');
             const allMediaUrls = [...formData.mediaUrls, ...formData.externalLinks];
             const payload = {
                 title: formData.title,
@@ -154,9 +152,9 @@ export default function CreateLearningSitePage() {
             };
             const res = await fetch(`${API_URL}/api/chiang-rai/learning-sites`, {
                 method: 'POST',
+                credentials: 'include',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': token ? `Bearer ${token}` : '',
                 },
                 body: JSON.stringify(payload),
             });
@@ -198,13 +196,12 @@ export default function CreateLearningSitePage() {
                         input.onchange = async () => {
                             const file = input.files?.[0];
                             if (!file) return;
-                            const token = localStorage.getItem('admin_token');
                             const fd = new FormData();
                             fd.append('file', file);
                             try {
                                 const res = await fetch(uploadUrl, {
                                     method: 'POST',
-                                    headers: { Authorization: `Bearer ${token}` },
+                                    credentials: 'include',
                                     body: fd,
                                 });
                                 if (res.ok) {

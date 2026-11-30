@@ -3,34 +3,39 @@
 import { useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Card, CardContent } from '@/components/ui/card';
+import { safeRedirectPath } from '@/lib/admin-auth';
 
 function CallbackContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
 
     useEffect(() => {
-        const token = searchParams.get('token');
-        const redirectParam = searchParams.get('redirect');
+        const verifyAndRedirect = async () => {
+            const redirectParam = searchParams.get('redirect');
+            const storedRedirect = localStorage.getItem('redirect_after_login');
+            const destination = safeRedirectPath(
+                redirectParam || storedRedirect,
+                '/chiang-rai-studies/admin',
+            );
 
-        // Check LocalStorage for redirect intent (set by login pages)
-        const storedRedirect = localStorage.getItem('redirect_after_login');
+            localStorage.removeItem('admin_token');
 
-        // Determine destination: Param > Storage > Default
-        const destination = redirectParam || storedRedirect || '/chiang-rai-studies/admin';
+            try {
+                const res = await fetch('/api/auth/profile', {
+                    credentials: 'include',
+                });
+                if (res.ok) {
+                    localStorage.removeItem('redirect_after_login');
+                    router.push(destination);
+                } else {
+                    router.push('/chiang-rai-studies/admin/login?error=Authentication%20failed');
+                }
+            } catch {
+                router.push('/chiang-rai-studies/admin/login?error=Authentication%20failed');
+            }
+        };
 
-        if (token) {
-            // เก็บ token ใน localStorage
-            localStorage.setItem('admin_token', token);
-
-            // Clear stored redirect intent
-            localStorage.removeItem('redirect_after_login');
-
-            // Redirect ไปยังหน้าที่ต้องการ
-            router.push(destination);
-        } else {
-            // ถ้าไม่มี token redirect กลับ login
-            router.push('/chiang-rai-studies/admin/login?error=Token not found');
-        }
+        verifyAndRedirect();
     }, [searchParams, router]);
 
     return (

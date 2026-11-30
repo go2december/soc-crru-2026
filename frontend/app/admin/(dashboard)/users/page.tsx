@@ -196,12 +196,11 @@ export default function AdminUsersPage() {
     };
 
     const fetchUsers = async () => {
-        const token = localStorage.getItem('admin_token');
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
         try {
             const res = await fetch(`${apiUrl}/api/auth/users`, {
-                headers: { Authorization: `Bearer ${token}` },
+                credentials: 'include',
             });
 
             if (res.ok) {
@@ -219,13 +218,12 @@ export default function AdminUsersPage() {
     };
 
     const fetchAuditLogs = async () => {
-        const token = localStorage.getItem('admin_token');
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
         setLoadingAudit(true);
 
         try {
             const res = await fetch(`${apiUrl}/api/auth/audit-logs?limit=150`, {
-                headers: { Authorization: `Bearer ${token}` },
+                credentials: 'include',
             });
 
             if (res.ok) {
@@ -242,11 +240,10 @@ export default function AdminUsersPage() {
     };
 
     const fetchRetentionStats = async () => {
-        const token = localStorage.getItem('admin_token');
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
         try {
             const res = await fetch(`${apiUrl}/api/auth/audit-logs/retention`, {
-                headers: { Authorization: `Bearer ${token}` },
+                credentials: 'include',
             });
             if (res.ok) {
                 const data = await res.json();
@@ -259,7 +256,6 @@ export default function AdminUsersPage() {
 
     const handlePruneLogs = async () => {
         if (!confirm('ยืนยันล้างประวัติที่เก่ากว่า 365 วัน (1 ปี) หรือไม่?')) return;
-        const token = localStorage.getItem('admin_token');
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
         setPruning(true);
         try {
@@ -267,7 +263,6 @@ export default function AdminUsersPage() {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`,
                 },
                 body: JSON.stringify({ days: 365 }),
             });
@@ -288,12 +283,11 @@ export default function AdminUsersPage() {
     };
 
     const fetchModulesPermissions = async () => {
-        const token = localStorage.getItem('admin_token');
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
         setLoadingModules(true);
         try {
             const res = await fetch(`${apiUrl}/api/auth/modules-permissions`, {
-                headers: { Authorization: `Bearer ${token}` },
+                credentials: 'include',
             });
             if (res.ok) {
                 const data = await res.json();
@@ -312,7 +306,6 @@ export default function AdminUsersPage() {
         action: 'canCreate' | 'canRead' | 'canUpdate' | 'canDelete' | 'canApprove',
         currentVal: boolean,
     ) => {
-        const token = localStorage.getItem('admin_token');
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
         const opKey = `${moduleKey}-${role}-${action}`;
         setSavingPermission(opKey);
@@ -336,7 +329,6 @@ export default function AdminUsersPage() {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`,
                 },
                 body: JSON.stringify(payload),
             });
@@ -374,7 +366,6 @@ export default function AdminUsersPage() {
         role: 'EDITOR' | 'STAFF',
         scopeType: string,
     ) => {
-        const token = localStorage.getItem('admin_token');
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
         const currentMod = systemModules.find(m => m.key === moduleKey);
         const currentPerm = currentMod?.permissions[role];
@@ -395,7 +386,6 @@ export default function AdminUsersPage() {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`,
                 },
                 body: JSON.stringify(payload),
             });
@@ -428,7 +418,6 @@ export default function AdminUsersPage() {
             return;
         }
 
-        const token = localStorage.getItem('admin_token');
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
         setCreatingModule(true);
 
@@ -437,7 +426,6 @@ export default function AdminUsersPage() {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`,
                 },
                 body: JSON.stringify(newModuleData),
             });
@@ -470,13 +458,12 @@ export default function AdminUsersPage() {
             return;
         }
 
-        const token = localStorage.getItem('admin_token');
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
         try {
             const res = await fetch(`${apiUrl}/api/auth/modules/${key}`, {
                 method: 'DELETE',
-                headers: { Authorization: `Bearer ${token}` },
+                credentials: 'include',
             });
 
             if (res.ok) {
@@ -497,7 +484,6 @@ export default function AdminUsersPage() {
         const userId = selectedUser.id;
         const deptId = selectedDepartmentId ? parseInt(selectedDepartmentId, 10) : null;
 
-        const token = localStorage.getItem('admin_token');
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
         setUpdating(userId);
 
@@ -507,7 +493,6 @@ export default function AdminUsersPage() {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`,
                 },
                 body: JSON.stringify({ roles: newRoles }),
             });
@@ -517,7 +502,6 @@ export default function AdminUsersPage() {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`,
                 },
                 body: JSON.stringify({ departmentId: deptId }),
             });
@@ -538,7 +522,6 @@ export default function AdminUsersPage() {
     };
 
     const toggleUserActive = async (userId: string, isActive: boolean) => {
-        const token = localStorage.getItem('admin_token');
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
         setUpdating(userId);
 
@@ -547,7 +530,6 @@ export default function AdminUsersPage() {
                 method: 'PATCH',
                 headers: {
                     'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`,
                 },
                 body: JSON.stringify({ isActive }),
             });
@@ -569,16 +551,13 @@ export default function AdminUsersPage() {
     const handleDeleteUser = async () => {
         if (!userToDelete) return;
         const userId = userToDelete.id;
-        const token = localStorage.getItem('admin_token');
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
         setUpdating(userId);
 
         try {
             const res = await fetch(`${apiUrl}/api/auth/users/${userId}`, {
                 method: 'DELETE',
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
+                credentials: 'include',
             });
 
             if (res.ok) {

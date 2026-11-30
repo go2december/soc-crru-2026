@@ -23,11 +23,14 @@ function AdminLoginForm() {
             setError(decodeURIComponent(errorParam));
         }
 
-        // ถ้ามี token แล้ว redirect ไป dashboard
-        const token = localStorage.getItem('admin_token');
-        if (token) {
-            router.push('/admin/dashboard');
-        }
+        // ถ้ามี session (HttpOnly cookie) อยู่แล้ว redirect ไป dashboard
+        fetch(`${url}/api/auth/profile`, { credentials: 'include' })
+            .then((res) => {
+                if (res.ok) {
+                    router.push('/admin/dashboard');
+                }
+            })
+            .catch(() => {});
     }, [searchParams, router]);
 
     const handleGoogleLogin = () => {

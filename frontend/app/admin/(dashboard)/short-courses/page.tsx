@@ -100,12 +100,9 @@ export default function AdminShortCoursesPage() {
     const fetchCourses = async () => {
         try {
             setLoading(true);
-            const token = localStorage.getItem('admin_token');
             const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
             const res = await fetch(`${apiUrl}/api/short-courses/admin/all`, {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
+                credentials: 'include'
             });
 
             if (res.ok) {
@@ -157,15 +154,12 @@ export default function AdminShortCoursesPage() {
         const uploadData = new FormData();
         uploadData.append('file', file);
 
-        const token = localStorage.getItem('admin_token');
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
         try {
             const res = await fetch(`${apiUrl}/api/upload/course`, {
                 method: 'POST',
-                headers: {
-                    Authorization: `Bearer ${token}`
-                },
+                credentials: 'include',
                 body: uploadData,
             });
 
@@ -183,7 +177,6 @@ export default function AdminShortCoursesPage() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setSubmitting(true);
-        const token = localStorage.getItem('admin_token');
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
         try {
@@ -201,7 +194,6 @@ export default function AdminShortCoursesPage() {
                     method: 'PATCH',
                     headers: {
                         'Content-Type': 'application/json',
-                        Authorization: `Bearer ${token}`
                     },
                     body: JSON.stringify(payload)
                 });
@@ -210,7 +202,6 @@ export default function AdminShortCoursesPage() {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        Authorization: `Bearer ${token}`
                     },
                     body: JSON.stringify(payload)
                 });
@@ -234,15 +225,12 @@ export default function AdminShortCoursesPage() {
     const handleDelete = async () => {
         if (!deleteTarget) return;
         setSubmitting(true);
-        const token = localStorage.getItem('admin_token');
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
         try {
             const res = await fetch(`${apiUrl}/api/short-courses/${deleteTarget.id}`, {
                 method: 'DELETE',
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
+                credentials: 'include'
             });
 
             if (res.ok) {

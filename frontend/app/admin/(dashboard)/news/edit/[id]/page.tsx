@@ -18,13 +18,10 @@ export default function EditNewsPage() {
   useEffect(() => {
     const fetchNews = async () => {
       setLoading(true);
-      const token = localStorage.getItem('admin_token');
 
       try {
         const res = await fetch(`${apiUrl}/api/news/${id}`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          credentials: 'include',
         });
 
         if (!res.ok) {
@@ -59,14 +56,12 @@ export default function EditNewsPage() {
     isPublished: boolean;
   }) => {
     setSubmitting(true);
-    const token = localStorage.getItem('admin_token');
 
     try {
       const res = await fetch(`${apiUrl}/api/news/${id}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(formData),
       });

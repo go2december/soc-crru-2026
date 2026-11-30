@@ -115,17 +115,10 @@ export default function ResumeRequestsPage() {
 
     const fetchStats = useCallback(async () => {
         setStatsLoading(true);
-        const token = localStorage.getItem('admin_token');
-        if (!token) {
-            setStatsLoading(false);
-            return;
-        }
 
         try {
             const res = await fetch(`${API_URL}/api/staff/resume-requests/stats`, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
+                credentials: 'include',
             });
             if (res.ok) {
                 const data = await res.json();
@@ -140,8 +133,6 @@ export default function ResumeRequestsPage() {
 
     const fetchRequests = useCallback(async () => {
         setLoading(true);
-        const token = localStorage.getItem('admin_token');
-        if (!token) return;
 
         try {
             const queryParams = new URLSearchParams({
@@ -153,9 +144,7 @@ export default function ResumeRequestsPage() {
             }
 
             const res = await fetch(`${API_URL}/api/staff/resume-requests?${queryParams.toString()}`, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
+                credentials: 'include',
             });
 
             if (res.ok) {
@@ -181,18 +170,10 @@ export default function ResumeRequestsPage() {
 
     const handleExport = async (type: 'detailed' | 'summary') => {
         setExporting(type);
-        const token = localStorage.getItem('admin_token');
-        if (!token) {
-            showToast('กรุณาเข้าสู่ระบบก่อนทำการส่งออกข้อมูล', 'error');
-            setExporting(null);
-            return;
-        }
 
         try {
             const res = await fetch(`${API_URL}/api/staff/resume-requests/export?type=${type}`, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
+                credentials: 'include',
             });
 
             if (!res.ok) {
@@ -229,14 +210,11 @@ export default function ResumeRequestsPage() {
     const handleApprove = async () => {
         if (!approveItem) return;
         setProcessing(true);
-        const token = localStorage.getItem('admin_token');
 
         try {
             const res = await fetch(`${API_URL}/api/staff/resume-requests/${approveItem.id}/approve`, {
                 method: 'POST',
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
+                credentials: 'include',
             });
 
             if (res.ok) {
@@ -263,14 +241,12 @@ export default function ResumeRequestsPage() {
         }
 
         setProcessing(true);
-        const token = localStorage.getItem('admin_token');
 
         try {
             const res = await fetch(`${API_URL}/api/staff/resume-requests/${rejectItem.id}/reject`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`,
                 },
                 body: JSON.stringify({ rejectionReason: rejectionReason.trim() }),
             });
@@ -300,12 +276,9 @@ export default function ResumeRequestsPage() {
             setPreviewPdfUrl(null);
         }
 
-        const token = localStorage.getItem('admin_token');
         try {
             const res = await fetch(`${API_URL}/api/staff/${staffId}/resume-preview`, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
+                credentials: 'include',
             });
 
             if (!res.ok) {

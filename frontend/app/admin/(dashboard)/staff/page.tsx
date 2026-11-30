@@ -52,7 +52,6 @@ export default function AdminStaffPage() {
 
     const handleSubmit = async (payload: Record<string, unknown>) => {
         setSubmitting(true);
-        const token = localStorage.getItem('admin_token');
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
         try {
@@ -62,7 +61,6 @@ export default function AdminStaffPage() {
                     method: 'PATCH',
                     headers: {
                         'Content-Type': 'application/json',
-                        Authorization: `Bearer ${token}`
                     },
                     body: JSON.stringify(payload),
                 });
@@ -71,7 +69,6 @@ export default function AdminStaffPage() {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        Authorization: `Bearer ${token}`
                     },
                     body: JSON.stringify(payload),
                 });
@@ -100,13 +97,12 @@ export default function AdminStaffPage() {
         if (!staffToDelete) return;
         setSubmitting(true);
 
-        const token = localStorage.getItem('admin_token');
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
         try {
             const res = await fetch(`${apiUrl}/api/staff/${staffToDelete.id}`, {
                 method: 'DELETE',
-                headers: { Authorization: `Bearer ${token}` },
+                credentials: 'include',
             });
 
             if (res.ok) {
@@ -124,13 +120,12 @@ export default function AdminStaffPage() {
 
     const handleSyncOne = async (staff: Staff) => {
         setSyncingStaffId(staff.id);
-        const token = localStorage.getItem('admin_token');
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
         try {
             const res = await fetch(`${apiUrl}/api/staff/${staff.id}/sync-openalex`, {
                 method: 'POST',
-                headers: { Authorization: `Bearer ${token}` },
+                credentials: 'include',
             });
             if (res.ok) {
                 const data = await res.json();
@@ -150,13 +145,12 @@ export default function AdminStaffPage() {
 
     const handleSyncAll = async () => {
         setSyncingAll(true);
-        const token = localStorage.getItem('admin_token');
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
         try {
             const res = await fetch(`${apiUrl}/api/staff/sync-openalex-all`, {
                 method: 'POST',
-                headers: { Authorization: `Bearer ${token}` },
+                credentials: 'include',
             });
             if (res.ok) {
                 const data = await res.json();

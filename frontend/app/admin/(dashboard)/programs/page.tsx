@@ -108,13 +108,12 @@ export default function AdminProgramsPage() {
     const fetchPrograms = useCallback(async (userObj?: any) => {
         setLoadingPrograms(true);
         try {
-            const token = localStorage.getItem('admin_token');
             const targetUser = userObj || currentUser;
             const isDeptScoped = (targetUser?.roles?.includes('EDITOR') || targetUser?.roles?.includes('STAFF')) && !targetUser?.roles?.includes('ADMIN');
             const deptQuery = (isDeptScoped && targetUser?.departmentId) ? `&departmentId=${targetUser.departmentId}` : '';
 
             const res = await fetch(`${API_URL}/api/programs?page=${page}&limit=${ITEMS_PER_PAGE}${deptQuery}`, {
-                headers: token ? { Authorization: `Bearer ${token}` } : {}
+                credentials: 'include',
             });
             if (res.ok) {
                 const jsonRes = await res.json();
@@ -132,13 +131,12 @@ export default function AdminProgramsPage() {
     const fetchAllTracks = useCallback(async (userObj?: any) => {
         setLoadingTracks(true);
         try {
-            const token = localStorage.getItem('admin_token');
             const targetUser = userObj || currentUser;
             const isDeptScoped = (targetUser?.roles?.includes('EDITOR') || targetUser?.roles?.includes('STAFF')) && !targetUser?.roles?.includes('ADMIN');
             const deptQuery = (isDeptScoped && targetUser?.departmentId) ? `?departmentId=${targetUser.departmentId}` : '';
 
             const res = await fetch(`${API_URL}/api/programs/tracks/all${deptQuery}`, {
-                headers: token ? { Authorization: `Bearer ${token}` } : {}
+                credentials: 'include',
             });
             if (res.ok) {
                 const jsonRes = await res.json();
@@ -154,20 +152,17 @@ export default function AdminProgramsPage() {
     // Initialization
     useEffect(() => {
         const init = async () => {
-            const token = localStorage.getItem('admin_token');
             let uData = null;
-            if (token) {
-                try {
-                    const uRes = await fetch(`${API_URL}/api/auth/profile`, {
-                        headers: { Authorization: `Bearer ${token}` }
-                    });
-                    if (uRes.ok) {
-                        uData = await uRes.json();
-                        setCurrentUser(uData);
-                    }
-                } catch (e) {
-                    console.error('Profile fetch error:', e);
+            try {
+                const uRes = await fetch(`${API_URL}/api/auth/profile`, {
+                    credentials: 'include'
+                });
+                if (uRes.ok) {
+                    uData = await uRes.json();
+                    setCurrentUser(uData);
                 }
+            } catch (e) {
+                console.error('Profile fetch error:', e);
             }
             await fetchPrograms(uData);
             await fetchAllTracks(uData);
@@ -190,11 +185,10 @@ export default function AdminProgramsPage() {
         if (!programToDelete) return;
         setDeletingProgram(true);
 
-        const token = localStorage.getItem('admin_token');
         try {
             const res = await fetch(`${API_URL}/api/programs/${programToDelete.id}`, {
                 method: 'DELETE',
-                headers: { Authorization: `Bearer ${token}` },
+                credentials: 'include',
             });
 
             if (res.ok) {
@@ -216,11 +210,10 @@ export default function AdminProgramsPage() {
         if (!trackToDelete) return;
         setDeletingTrack(true);
 
-        const token = localStorage.getItem('admin_token');
         try {
             const res = await fetch(`${API_URL}/api/programs/tracks/${trackToDelete.id}`, {
                 method: 'DELETE',
-                headers: { Authorization: `Bearer ${token}` },
+                credentials: 'include',
             });
 
             if (res.ok) {

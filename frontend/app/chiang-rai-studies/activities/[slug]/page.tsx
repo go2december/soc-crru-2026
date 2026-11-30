@@ -148,7 +148,7 @@ export default async function ActivityDetailPage(props: { params: Promise<{ slug
 
     return (
         <div className="min-h-screen bg-[#F8F4FF] font-kanit">
-            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
 
             {/* ─── HERO ─── */}
             <section className="relative h-[60vh] min-h-[420px] overflow-hidden">

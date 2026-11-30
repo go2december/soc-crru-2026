@@ -122,16 +122,15 @@ export default function AdminStaffServicesPage() {
 
   const fetchData = async () => {
     setLoading(true);
-    const token = localStorage.getItem('admin_token');
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
     try {
       const [svcRes, docRes] = await Promise.all([
         fetch(`${apiUrl}/api/staff-services/admin/all`, {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          credentials: 'include',
         }),
         fetch(`${apiUrl}/api/staff-services/admin/documents`, {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
+          credentials: 'include',
         }),
       ]);
 
@@ -242,7 +241,6 @@ export default function AdminStaffServicesPage() {
     }
 
     setSubmitting(true);
-    const token = localStorage.getItem('admin_token');
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
     try {
@@ -251,7 +249,6 @@ export default function AdminStaffServicesPage() {
           method: 'PATCH',
           headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(serviceFormData),
         });
@@ -271,7 +268,6 @@ export default function AdminStaffServicesPage() {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(serviceFormData),
         });
@@ -301,7 +297,6 @@ export default function AdminStaffServicesPage() {
   // Toggle Published for Service
   const handleToggleServicePublish = async (service: StaffServiceItem) => {
     const newStatus = !service.isPublished;
-    const token = localStorage.getItem('admin_token');
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
     setServices((prev) =>
@@ -313,7 +308,6 @@ export default function AdminStaffServicesPage() {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ isPublished: newStatus }),
       });
@@ -357,7 +351,6 @@ export default function AdminStaffServicesPage() {
     }
 
     setSubmitting(true);
-    const token = localStorage.getItem('admin_token');
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
     try {
@@ -366,7 +359,6 @@ export default function AdminStaffServicesPage() {
           method: 'PATCH',
           headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(docFormData),
         });
@@ -386,7 +378,6 @@ export default function AdminStaffServicesPage() {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify(docFormData),
         });
@@ -416,7 +407,6 @@ export default function AdminStaffServicesPage() {
   // Toggle Published for Document
   const handleToggleDocPublish = async (doc: StaffDocumentItem) => {
     const newStatus = !doc.isPublished;
-    const token = localStorage.getItem('admin_token');
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
     setDocuments((prev) =>
@@ -428,7 +418,6 @@ export default function AdminStaffServicesPage() {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ isPublished: newStatus }),
       });
@@ -464,7 +453,6 @@ export default function AdminStaffServicesPage() {
   // Delete Action
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
-    const token = localStorage.getItem('admin_token');
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
     if (deleteTarget.type === 'service') {
@@ -473,7 +461,7 @@ export default function AdminStaffServicesPage() {
       try {
         await fetch(`${apiUrl}/api/staff-services/${deleteTarget.id}`, {
           method: 'DELETE',
-          headers: { Authorization: `Bearer ${token}` },
+          credentials: 'include',
         });
       } catch (err) {
         console.warn('Backend delete failed, kept in local state:', err);
@@ -484,7 +472,7 @@ export default function AdminStaffServicesPage() {
       try {
         await fetch(`${apiUrl}/api/staff-services/documents/${deleteTarget.id}`, {
           method: 'DELETE',
-          headers: { Authorization: `Bearer ${token}` },
+          credentials: 'include',
         });
       } catch (err) {
         console.warn('Backend delete failed, kept in local state:', err);

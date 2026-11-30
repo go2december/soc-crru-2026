@@ -3,6 +3,7 @@ import { PassportModule } from '@nestjs/passport';
 import { AdmissionsController } from './admissions.controller';
 import { AdmissionsService } from './admissions.service';
 import { DatabaseService } from 'db/database';
+import { UploadService } from 'upload/upload';
 
 describe('AdmissionsController', () => {
   let controller: AdmissionsController;
@@ -13,6 +14,7 @@ describe('AdmissionsController', () => {
       controllers: [AdmissionsController],
       providers: [
         AdmissionsService,
+        { provide: UploadService, useValue: {} },
         {
           provide: DatabaseService,
           useValue: {

@@ -11,6 +11,8 @@ export interface JwtPayload {
   name: string;
 }
 
+import { extractJwtFromRequest } from 'shared/shared/strategies/jwt.strategy';
+
 function getJwtSecret(): string {
   const secret = process.env.JWT_SECRET;
   if (!secret) {
@@ -26,7 +28,7 @@ function getJwtSecret(): string {
 export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
   constructor(private readonly authService: AuthService) {
     super({
-      jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+      jwtFromRequest: extractJwtFromRequest,
       ignoreExpiration: false,
       secretOrKey: getJwtSecret(),
       passReqToCallback: true,
@@ -34,7 +36,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
   }
 
   async validate(req: Request, payload: JwtPayload) {
-    const token = req.headers.authorization?.replace(/^Bearer\s+/i, '').trim();
+    const token = extractJwtFromRequest(req);
     if (token && (await this.authService.isTokenBlacklisted(token))) {
       throw new UnauthorizedException('Token has been revoked');
     }

@@ -41,13 +41,12 @@ export default function AdminDashboardPage() {
 
     useEffect(() => {
         const fetchData = async () => {
-            const token = localStorage.getItem('admin_token');
             const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
             try {
                 // Fetch user profile
                 const profileRes = await fetch(`${apiUrl}/api/auth/profile`, {
-                    headers: { Authorization: `Bearer ${token}` },
+                    credentials: 'include',
                 });
                 if (profileRes.ok) {
                     setUser(await profileRes.json());

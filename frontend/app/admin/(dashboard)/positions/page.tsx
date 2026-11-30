@@ -70,7 +70,6 @@ export default function ManagePositionsPage() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        const token = localStorage.getItem('admin_token');
         const endpoint = formData.type === 'ACADEMIC' ? '/api/staff/academic-positions' : '/api/staff/admin-positions';
         const url = isEditing ? `${API_URL}${endpoint}/${formData.id}` : `${API_URL}${endpoint}`;
 
@@ -84,7 +83,6 @@ export default function ManagePositionsPage() {
                 method: isEditing ? 'PATCH' : 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`
                 },
                 body: JSON.stringify(payload)
             });
@@ -105,13 +103,12 @@ export default function ManagePositionsPage() {
 
     const handleDelete = async () => {
         if (!deleteTarget) return;
-        const token = localStorage.getItem('admin_token');
         const endpoint = deleteTarget.type === 'ACADEMIC' ? '/api/staff/academic-positions' : '/api/staff/admin-positions';
 
         try {
             const res = await fetch(`${API_URL}${endpoint}/${deleteTarget.id}`, {
                 method: 'DELETE',
-                headers: { Authorization: `Bearer ${token}` }
+                credentials: 'include'
             });
             if (res.ok) {
                 await fetchData();

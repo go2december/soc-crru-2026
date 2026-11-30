@@ -43,14 +43,13 @@ export default function AdminAdmissionsPage() {
     useEffect(() => { fetchData(); }, []);
 
     // Helper requests
-    const getToken = () => localStorage.getItem('admin_token');
 
     // 1. Config mutations
     const handleSaveConfig = async () => {
         try {
             const res = await fetch(`${API_URL}/api/admissions/config`, {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(config)
             });
             if (res.ok) {
@@ -73,7 +72,7 @@ export default function AdminAdmissionsPage() {
         try {
             const res = await fetch(`${API_URL}${endpoint}`, {
                 method: 'POST',
-                headers: { Authorization: `Bearer ${getToken()}` },
+                credentials: 'include',
                 body: fd
             });
             if (res.ok) {
@@ -92,7 +91,7 @@ export default function AdminAdmissionsPage() {
         try {
             await fetch(`${API_URL}/api/upload/news`, {
                 method: 'DELETE',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ url: fileUrl })
             });
         } catch (err) {
@@ -153,7 +152,7 @@ export default function AdminAdmissionsPage() {
         try {
             const res = await fetch(url, {
                 method,
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
             if (res.ok) {
@@ -168,7 +167,7 @@ export default function AdminAdmissionsPage() {
         try {
             const res = await fetch(`${API_URL}/api/admissions/schedules/${id}`, {
                 method: 'DELETE',
-                headers: { Authorization: `Bearer ${getToken()}` }
+                credentials: 'include'
             });
             if (res.ok) fetchData();
         } catch (err) { console.error(err); }
@@ -193,7 +192,7 @@ export default function AdminAdmissionsPage() {
         try {
             const res = await fetch(url, {
                 method,
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(editingDoc)
             });
             if (res.ok) {
@@ -212,7 +211,7 @@ export default function AdminAdmissionsPage() {
         try {
             const res = await fetch(`${API_URL}/api/admissions/documents/${id}`, {
                 method: 'DELETE',
-                headers: { Authorization: `Bearer ${getToken()}` }
+                credentials: 'include'
             });
             if (res.ok) fetchData();
         } catch (err) { console.error(err); }

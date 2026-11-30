@@ -41,11 +41,10 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || '';
 
 const deleteImageFromServer = async (imageUrl: string) => {
     if (!imageUrl || !imageUrl.startsWith('/uploads/chiang-rai/')) return;
-    const token = localStorage.getItem('admin_token');
     try {
         await fetch(`${API_URL}/api/upload/chiang-rai`, {
             method: 'DELETE',
-            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ url: imageUrl }),
         });
     } catch (err) { console.error('Failed to delete image:', err); }
@@ -84,7 +83,6 @@ export default function AdminActivitiesPage() {
 
     const handleDelete = async () => {
         if (!deleteTarget) return;
-        const token = localStorage.getItem('admin_token');
         try {
             const imagesToDelete: string[] = [];
             const dataRes = await fetch(`${API_URL}/api/chiang-rai/activities/by-id/${deleteTarget.id}`);
@@ -99,7 +97,7 @@ export default function AdminActivitiesPage() {
 
             const res = await fetch(`${API_URL}/api/chiang-rai/activities/${deleteTarget.id}`, {
                 method: 'DELETE',
-                headers: { Authorization: `Bearer ${token}` },
+                credentials: 'include',
             });
 
             if (res.ok) {

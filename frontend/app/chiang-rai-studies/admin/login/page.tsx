@@ -8,6 +8,7 @@ import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { safeRedirectPath } from '@/lib/admin-auth';
 
 // Use relative path for Docker environment (Next.js Rewrites will proxy to backend)
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? '';
@@ -23,11 +24,14 @@ function ChiangRaiAdminLoginContent() {
             setError(decodeURIComponent(errorParam));
         }
 
-        // ถ้ามี token แล้ว redirect ไป dashboard
-        const token = localStorage.getItem('admin_token');
-        if (token) {
-            router.push('/chiang-rai-studies/admin');
-        }
+        // ถ้ามี session (HttpOnly cookie) อยู่แล้ว redirect ไป dashboard
+        fetch(`${API_URL}/api/auth/profile`, { credentials: 'include' })
+            .then((res) => {
+                if (res.ok) {
+                    router.push('/chiang-rai-studies/admin');
+                }
+            })
+            .catch(() => {});
     }, [searchParams, router]);
 
     // Get redirect destination from URL query param (set by layout.tsx when auth fails)
@@ -41,11 +45,12 @@ function ChiangRaiAdminLoginContent() {
 
     const handleDevLogin = async () => {
         try {
-            const res = await fetch(`${API_URL}/api/auth/dev/token`, { method: 'POST' });
+            const res = await fetch(`${API_URL}/api/auth/dev/token`, {
+                method: 'POST',
+                credentials: 'include',
+            });
             if (!res.ok) throw new Error('Dev login failed');
-            const data = await res.json();
-            localStorage.setItem('admin_token', data.accessToken);
-            router.push(redirectTarget);
+            router.push(safeRedirectPath(redirectTarget, '/chiang-rai-studies/admin'));
         } catch (err: any) {
             setError(err.message || 'Dev login failed');
         }

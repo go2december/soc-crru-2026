@@ -129,7 +129,6 @@ export default function ProcurementForm({ initialData, isEdit }: ProcurementForm
       return;
     }
 
-    const token = localStorage.getItem('admin_token');
     const formData = new FormData();
     formData.append('file', file);
 
@@ -137,9 +136,7 @@ export default function ProcurementForm({ initialData, isEdit }: ProcurementForm
     try {
       const res = await fetch(`${API_URL}/api/upload/procurement`, {
         method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: 'include',
         body: formData,
       });
 
@@ -199,7 +196,6 @@ export default function ProcurementForm({ initialData, isEdit }: ProcurementForm
     }
 
     setSubmitting(true);
-    const token = localStorage.getItem('admin_token');
 
     const payload = {
       fiscalYear: Number(fiscalYear),
@@ -234,7 +230,6 @@ export default function ProcurementForm({ initialData, isEdit }: ProcurementForm
         method,
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(payload),
       });

@@ -39,7 +39,7 @@ export default function Breadcrumb({ items, className = '' }: BreadcrumbProps) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
       <nav aria-label="Breadcrumb" className={`text-xs text-slate-500 py-1 ${className}`}>
         <ol className="flex items-center flex-wrap gap-1.5">

@@ -10,7 +10,6 @@ export default function CreateResearchPage() {
 
   const handleSubmit = async (formData: ResearchFormValues) => {
     setLoading(true);
-    const token = localStorage.getItem('admin_token');
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
     try {
@@ -18,7 +17,6 @@ export default function CreateResearchPage() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(formData),
       });

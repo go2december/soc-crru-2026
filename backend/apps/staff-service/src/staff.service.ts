@@ -409,12 +409,23 @@ export class StaffService {
 
   // --- Anti-Bot Human Verification ---
 
+  private getCaptchaSecret(): string {
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+      if (process.env.NODE_ENV === 'production') {
+        throw new Error('JWT_SECRET environment variable must be set in production');
+      }
+      return 'dev-only-captcha-secret';
+    }
+    return secret;
+  }
+
   generateCaptchaChallenge() {
     const num1 = Math.floor(Math.random() * 9) + 1;
     const num2 = Math.floor(Math.random() * 9) + 1;
     const answer = (num1 + num2).toString();
     const timestamp = Date.now().toString();
-    const secret = process.env.JWT_SECRET || 'soc-captcha-secret';
+    const secret = this.getCaptchaSecret();
 
     const hmac = crypto
       .createHmac('sha256', secret)
@@ -440,7 +451,7 @@ export class StaffService {
       return false;
     }
 
-    const secret = process.env.JWT_SECRET || 'soc-captcha-secret';
+    const secret = this.getCaptchaSecret();
     const expectedHmac = crypto
       .createHmac('sha256', secret)
       .update(`${answer.trim()}:${timestampStr}`)

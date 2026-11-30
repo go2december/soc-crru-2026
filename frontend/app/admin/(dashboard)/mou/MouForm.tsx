@@ -87,14 +87,13 @@ export default function MouForm({ initialData }: { initialData?: MouItem }) {
     if (!file) return;
 
     setUploading(true);
-    const token = localStorage.getItem('admin_token');
     const uploadData = new FormData();
     uploadData.append('file', file);
 
     try {
       const res = await fetch(`${API_URL}/api/upload/news`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
         body: uploadData,
       });
 
@@ -128,7 +127,6 @@ export default function MouForm({ initialData }: { initialData?: MouItem }) {
     }
 
     setSaving(true);
-    const token = localStorage.getItem('admin_token');
     const isEdit = !!initialData?.id;
     const url = isEdit ? `${API_URL}/api/mous/${initialData.id}` : `${API_URL}/api/mous`;
     const method = isEdit ? 'PUT' : 'POST';
@@ -145,7 +143,6 @@ export default function MouForm({ initialData }: { initialData?: MouItem }) {
         method,
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(payload),
       });

@@ -54,14 +54,13 @@ export default function CreateArticlePage() {
     }, [user]);
 
     const uploadImage = async (file: File): Promise<string | null> => {
-        const token = localStorage.getItem('admin_token');
         const uploadForm = new FormData();
         uploadForm.append('file', file);
 
         try {
             const res = await fetch(`${API_URL}/api/upload/chiang-rai`, {
                 method: 'POST',
-                headers: { Authorization: `Bearer ${token}` },
+                credentials: 'include',
                 body: uploadForm,
             });
 

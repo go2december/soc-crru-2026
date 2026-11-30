@@ -113,13 +113,11 @@ export default function AcademicServiceForm({ initialData }: { initialData?: any
 
   const deleteNewsFileOnServer = async (url: string) => {
     if (!url) return;
-    const token = localStorage.getItem('admin_token');
     try {
       await fetch(`${API_URL}/api/upload/news`, {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ url }),
       });
@@ -133,14 +131,13 @@ export default function AcademicServiceForm({ initialData }: { initialData?: any
     if (!file) return;
 
     setUploading(true);
-    const token = localStorage.getItem('admin_token');
     const uploadData = new FormData();
     uploadData.append('file', file);
 
     try {
       const res = await fetch(`${API_URL}/api/upload/news`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
         body: uploadData,
       });
 
@@ -173,7 +170,6 @@ export default function AcademicServiceForm({ initialData }: { initialData?: any
     if (!files || files.length === 0) return;
 
     setUploading(true);
-    const token = localStorage.getItem('admin_token');
 
     try {
       const newImages: string[] = [];
@@ -184,7 +180,7 @@ export default function AcademicServiceForm({ initialData }: { initialData?: any
 
         const res = await fetch(`${API_URL}/api/upload/news`, {
           method: 'POST',
-          headers: { Authorization: `Bearer ${token}` },
+          credentials: 'include',
           body: uploadData,
         });
 
@@ -224,14 +220,13 @@ export default function AcademicServiceForm({ initialData }: { initialData?: any
     if (!file) return;
 
     setUploading(true);
-    const token = localStorage.getItem('admin_token');
     const uploadData = new FormData();
     uploadData.append('file', file);
 
     try {
       const res = await fetch(`${API_URL}/api/upload/news/attachment`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
         body: uploadData,
       });
 
@@ -285,7 +280,6 @@ export default function AcademicServiceForm({ initialData }: { initialData?: any
     }
 
     setSaving(true);
-    const token = localStorage.getItem('admin_token');
 
     try {
       const url = initialData
@@ -298,7 +292,6 @@ export default function AcademicServiceForm({ initialData }: { initialData?: any
         method: initialData ? 'PUT' : 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           ...formData,

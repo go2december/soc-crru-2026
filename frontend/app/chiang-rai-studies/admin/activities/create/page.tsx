@@ -98,11 +98,10 @@ export default function CreateActivityPage() {
     // Delete image from server
     const deleteImageFromServer = async (imageUrl: string) => {
         if (!imageUrl || !imageUrl.startsWith('/uploads/chiang-rai/')) return;
-        const token = localStorage.getItem('admin_token');
         try {
             await fetch(`${API_URL}/api/upload/chiang-rai`, {
                 method: 'DELETE',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ url: imageUrl }),
             });
         } catch (err) { console.error('Failed to delete image:', err); }
@@ -137,14 +136,13 @@ export default function CreateActivityPage() {
 
     // Upload image helper
     const uploadImage = async (file: File): Promise<string | null> => {
-        const token = localStorage.getItem('admin_token');
         const resized = await resizeImage(file);
         const fd = new FormData();
         fd.append('file', resized);
         try {
             const res = await fetch(`${API_URL}/api/upload/chiang-rai`, {
                 method: 'POST',
-                headers: { Authorization: `Bearer ${token}` },
+                credentials: 'include',
                 body: fd,
             });
             if (res.ok) {

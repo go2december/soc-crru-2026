@@ -68,14 +68,13 @@ export default function AcademicServiceSettingsPage() {
     if (type === 'pdf') setUploadingPdf(true);
     else setUploadingDocx(true);
 
-    const token = localStorage.getItem('admin_token');
     const uploadData = new FormData();
     uploadData.append('file', file);
 
     try {
       const res = await fetch(`${API_URL}/api/upload/news/attachment`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: 'include',
         body: uploadData,
       });
 
@@ -103,14 +102,12 @@ export default function AcademicServiceSettingsPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
-    const token = localStorage.getItem('admin_token');
 
     try {
       const res = await fetch(`${API_URL}/api/academic-services/config`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
           contactEmail: config.contactEmail,

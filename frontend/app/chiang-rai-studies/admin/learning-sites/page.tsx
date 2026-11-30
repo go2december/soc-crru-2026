@@ -30,11 +30,10 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL || '';
 
 const deleteImageFromServer = async (imageUrl: string) => {
     if (!imageUrl || !imageUrl.startsWith('/uploads/chiang-rai/')) return;
-    const token = localStorage.getItem('admin_token');
     try {
         await fetch(`${API_BASE}/api/upload/chiang-rai`, {
             method: 'DELETE',
-            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ url: imageUrl }),
         });
     } catch (err) {
@@ -76,7 +75,6 @@ export default function AdminLearningSitesPage() {
 
     const handleDelete = async () => {
         if (!deleteTarget) return;
-        const token = localStorage.getItem('admin_token');
         try {
             // Fetch full data to collect all image URLs before deleting
             const dataRes = await fetch(`${API_BASE}/api/chiang-rai/learning-sites/by-id/${deleteTarget.id}`);
@@ -92,7 +90,7 @@ export default function AdminLearningSitesPage() {
             // Delete the record
             const res = await fetch(`${API_BASE}/api/chiang-rai/learning-sites/${deleteTarget.id}`, {
                 method: 'DELETE',
-                headers: { Authorization: `Bearer ${token}` },
+                credentials: 'include',
             });
             if (res.ok) {
                 setLearningSites(prev => prev.filter(item => item.id !== deleteTarget.id));
