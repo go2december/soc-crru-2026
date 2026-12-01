@@ -136,6 +136,7 @@ export default async function ProgramTrackSubPage(props: Props) {
     const templateData: ProgramData = {
       id: trackData.id,
       programCode: trackData.program.code,
+      trackCode: trackData.code,
       title: trackData.nameTh,
       degree:
         trackData.degreeTitleTh ||
@@ -227,6 +228,7 @@ export default async function ProgramTrackSubPage(props: Props) {
   const templateData: ProgramData = {
     id: `${parentProgram.id}-${concentration.code}`,
     programCode: parentProgram.code,
+    trackCode: concentration.code,
     title: concentration.title,
     degree: concentration.degreeTitle || parentProgram.degreeTitleTh || parentProgram.nameTh,
     image:

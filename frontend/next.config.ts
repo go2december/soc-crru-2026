@@ -126,7 +126,7 @@ const nextConfig: NextConfig = {
               "style-src 'self' 'unsafe-inline' https:",
               "font-src 'self' data: https:",
               "img-src 'self' data: blob: https: http:",
-              "frame-src 'self' https://www.youtube.com https://player.vimeo.com",
+              "frame-src 'self' https://www.youtube.com https://player.vimeo.com https://www.google.com https://maps.google.com",
               "connect-src 'self' https: http://localhost:*",
               "frame-ancestors 'self'",
               "object-src 'none'",

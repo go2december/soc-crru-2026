@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { MotionSection } from '@/components/MotionReveal';
 import {
   CheckCircle2,
   HelpCircle,
@@ -11,9 +12,10 @@ import {
 
 export default function StudentHelpdeskSection() {
   return (
+    <MotionSection>
     <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
       {/* 1. Login Guidance */}
-      <div className="bg-gradient-to-br from-[#0B132B] via-[#0E1A38] to-[#0B132B] text-white rounded-sm p-6 border border-slate-800 shadow-xs flex flex-col justify-between">
+      <div className="bg-[#0B132B] text-white rounded-sm p-6 border border-[#0B132B] border-t-4 border-t-primary flex flex-col justify-between">
         <div>
           <div className="flex items-center gap-2 mb-3 text-amber-400">
             <CheckCircle2 className="w-5 h-5" />
@@ -84,5 +86,6 @@ export default function StudentHelpdeskSection() {
         </div>
       </div>
     </section>
+    </MotionSection>
   );
 }

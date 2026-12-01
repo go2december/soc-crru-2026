@@ -19,7 +19,6 @@ import {
   Check,
   FileCheck2,
   Clock,
-  Sparkles,
   Scale,
   GraduationCap,
   Building2,
@@ -375,20 +374,8 @@ export default function JournalClient({ customEditorialMembers }: JournalClientP
   return (
     <div className="bg-[#F8FAFC] min-h-screen font-sans text-slate-800 pb-24 selection:bg-[#C2410C]/20 selection:text-[#C2410C]">
       {/* 1. HERO SECTION (EDITORIAL LANNA MODERNIST) */}
-      <section className="relative bg-[#0B132B] text-white pt-24 pb-20 overflow-hidden border-b border-slate-800">
-        {/* Architectural Grid Texture */}
-        <div
-          className="absolute inset-0 opacity-[0.06] bg-[radial-gradient(#C2410C_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none"
-          aria-hidden="true"
-        />
-
-        {/* Ambient Warm Corner Light */}
-        <div
-          className="absolute -top-32 -right-32 w-96 h-96 bg-[#C2410C]/10 rounded-full blur-3xl pointer-events-none"
-          aria-hidden="true"
-        />
-
-        <div className="container mx-auto px-4 sm:px-6 relative z-10 max-w-7xl">
+      <section className="bg-[#0B132B] text-white pt-16 sm:pt-20 pb-16 border-b-4 border-primary">
+        <div className="container mx-auto px-4 sm:px-6 max-w-7xl">
           {/* Breadcrumb */}
           <Breadcrumb
             items={[
@@ -449,12 +436,12 @@ export default function JournalClient({ customEditorialMembers }: JournalClientP
               </p>
 
               {/* Action Buttons */}
-              <div className="flex flex-wrap items-center gap-3.5 pt-2">
+              <div className="flex flex-wrap items-center gap-3 pt-2">
                 <a
                   href={`${THAIJO_URL}/issue/current`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2.5 px-6 py-3 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-white font-semibold text-sm shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#C2410C] focus:ring-offset-2 focus:ring-offset-[#0B132B]"
+                  className="inline-flex items-center gap-2.5 px-6 py-3 rounded-sm bg-primary hover:bg-primary/90 text-white font-semibold text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-[#0B132B]"
                 >
                   <BookOpen className="w-4 h-4" />
                   <span>เข้าสู่วารสารฉบับล่าสุด (Current Issue)</span>
@@ -465,7 +452,7 @@ export default function JournalClient({ customEditorialMembers }: JournalClientP
                   href={THAIJO_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-white/10 hover:bg-white/15 text-white font-medium text-sm border border-white/15 backdrop-blur-xs transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-sm bg-white/10 hover:bg-white/20 text-white font-medium text-sm border border-white/20 transition-colors"
                 >
                   <Send className="w-4 h-4 text-amber-300" />
                   <span>ระบบส่งบทความ ThaiJO</span>
@@ -474,7 +461,7 @@ export default function JournalClient({ customEditorialMembers }: JournalClientP
                 <button
                   type="button"
                   onClick={handleCopyCitation}
-                  className="inline-flex items-center gap-2 px-4 py-3 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white text-xs font-mono border border-white/10 transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-3 rounded-sm bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white text-xs font-mono border border-white/15 transition-colors cursor-pointer"
                   title="คัดลอกรูปแบบการอ้างอิงวารสาร"
                 >
                   {citationCopied ? (
@@ -499,7 +486,7 @@ export default function JournalClient({ customEditorialMembers }: JournalClientP
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.5, delay: 0.1 }}
             >
-              <div className="bg-slate-900/80 border border-slate-700/80 rounded-2xl p-6 backdrop-blur-md shadow-xl text-slate-200">
+              <div className="bg-white/[0.04] border border-white/15 rounded-sm p-6 text-slate-200">
                 <div className="flex items-center justify-between pb-4 border-b border-slate-800">
                   <div className="flex items-center gap-2">
                     <ShieldCheck className="w-5 h-5 text-[#C2410C]" />
@@ -564,45 +551,45 @@ export default function JournalClient({ customEditorialMembers }: JournalClientP
       <main className="container mx-auto px-4 sm:px-6 max-w-7xl pt-10">
         <Tabs defaultValue="current" value={activeTab} onValueChange={setActiveTab} className="space-y-8">
           {/* Tab Navigation Controls */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-4">
-            <TabsList className="bg-slate-100/90 p-1 rounded-xl h-auto flex flex-wrap gap-1 border border-slate-200">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border pb-4">
+            <TabsList className="bg-slate-100 p-1 rounded-sm h-auto flex flex-wrap gap-1 border border-border">
               <TabsTrigger
                 value="current"
-                className="gap-2 py-2 px-3.5 text-xs sm:text-sm font-medium data-[state=active]:bg-white data-[state=active]:text-[#0B132B] data-[state=active]:shadow-xs rounded-lg transition-all"
+                className="gap-2 py-2 px-3.5 text-xs sm:text-sm font-medium data-[state=active]:bg-[#0B132B] data-[state=active]:text-white rounded-sm transition-colors"
               >
-                <BookOpen className="w-4 h-4 text-[#C2410C]" />
+                <BookOpen className="w-4 h-4 text-primary" />
                 <span>ฉบับปัจจุบัน (Current Issue)</span>
               </TabsTrigger>
 
               <TabsTrigger
                 value="scope"
-                className="gap-2 py-2 px-3.5 text-xs sm:text-sm font-medium data-[state=active]:bg-white data-[state=active]:text-[#0B132B] data-[state=active]:shadow-xs rounded-lg transition-all"
+                className="gap-2 py-2 px-3.5 text-xs sm:text-sm font-medium data-[state=active]:bg-[#0B132B] data-[state=active]:text-white rounded-sm transition-colors"
               >
-                <Layers className="w-4 h-4 text-[#0B132B]" />
-                <span>ขอบเขตวารสาร (Aims & Scope)</span>
+                <Layers className="w-4 h-4" />
+                <span>ขอบเขตวารสาร (Aims &amp; Scope)</span>
               </TabsTrigger>
 
               <TabsTrigger
                 value="submission"
-                className="gap-2 py-2 px-3.5 text-xs sm:text-sm font-medium data-[state=active]:bg-white data-[state=active]:text-[#0B132B] data-[state=active]:shadow-xs rounded-lg transition-all"
+                className="gap-2 py-2 px-3.5 text-xs sm:text-sm font-medium data-[state=active]:bg-[#0B132B] data-[state=active]:text-white rounded-sm transition-colors"
               >
-                <FileCheck2 className="w-4 h-4 text-[#C2410C]" />
-                <span>คำแนะนำผู้แต่ง & ขั้นตอน</span>
+                <FileCheck2 className="w-4 h-4 text-primary" />
+                <span>คำแนะนำผู้แต่ง &amp; ขั้นตอน</span>
               </TabsTrigger>
 
               <TabsTrigger
                 value="editorial"
-                className="gap-2 py-2 px-3.5 text-xs sm:text-sm font-medium data-[state=active]:bg-white data-[state=active]:text-[#0B132B] data-[state=active]:shadow-xs rounded-lg transition-all"
+                className="gap-2 py-2 px-3.5 text-xs sm:text-sm font-medium data-[state=active]:bg-[#0B132B] data-[state=active]:text-white rounded-sm transition-colors"
               >
-                <Users className="w-4 h-4 text-[#0B132B]" />
+                <Users className="w-4 h-4" />
                 <span>กองบรรณาธิการ (Editorial Board)</span>
               </TabsTrigger>
 
               <TabsTrigger
                 value="ethics"
-                className="gap-2 py-2 px-3.5 text-xs sm:text-sm font-medium data-[state=active]:bg-white data-[state=active]:text-[#0B132B] data-[state=active]:shadow-xs rounded-lg transition-all"
+                className="gap-2 py-2 px-3.5 text-xs sm:text-sm font-medium data-[state=active]:bg-[#0B132B] data-[state=active]:text-white rounded-sm transition-colors"
               >
-                <Scale className="w-4 h-4 text-[#581C87]" />
+                <Scale className="w-4 h-4" />
                 <span>จริยธรรมการตีพิมพ์ (Ethics)</span>
               </TabsTrigger>
             </TabsList>
@@ -623,11 +610,10 @@ export default function JournalClient({ customEditorialMembers }: JournalClientP
 
           {/* TAB 1: CURRENT ISSUE GATEWAY (ตรงไปยัง ThaiJO โดยไม่ต้องแสดง List บทความ) */}
           <TabsContent value="current" className="space-y-8 focus-visible:outline-none">
-            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
+            <div className="bg-white rounded-sm border border-border overflow-hidden">
               <div className="grid grid-cols-1 lg:grid-cols-12">
                 {/* Visual Cover Spine (Left) */}
-                <div className="lg:col-span-5 bg-gradient-to-br from-[#0B132B] via-slate-900 to-[#1e293b] p-8 sm:p-10 text-white relative flex flex-col justify-between">
-                  <div className="absolute top-0 right-0 w-44 h-44 bg-[#C2410C]/20 rounded-full blur-3xl" />
+                <div className="lg:col-span-5 bg-[#0B132B] p-8 sm:p-10 text-white flex flex-col justify-between border-b-4 lg:border-b-0 lg:border-r-4 border-primary">
                   
                   <div className="relative z-10 space-y-4">
                     <div className="flex items-center justify-between text-xs font-mono text-amber-300">
@@ -675,8 +661,7 @@ export default function JournalClient({ customEditorialMembers }: JournalClientP
                 {/* Gateway Action Details (Right) */}
                 <div className="lg:col-span-7 p-8 sm:p-10 flex flex-col justify-between space-y-6">
                   <div className="space-y-4">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-medium border border-slate-200">
-                      <Sparkles className="w-3.5 h-3.5 text-[#C2410C]" />
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-sm bg-slate-100 text-[#0B132B] text-xs font-mono font-medium border border-border">
                       <span>ฉบับล่าสุด (Current Published Issue)</span>
                     </div>
 
@@ -693,18 +678,18 @@ export default function JournalClient({ customEditorialMembers }: JournalClientP
 
                     {/* Highlights Cards */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                      <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
+                      <div className="p-3.5 rounded-sm bg-slate-50 border border-border space-y-1">
                         <span className="text-xs text-slate-500 font-medium">การเข้าถึงบทความ</span>
-                        <p className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                        <p className="text-sm font-bold text-[#0B132B] flex items-center gap-1.5">
                           <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                           <span>Open Access (ดาวน์โหลดฟรี)</span>
                         </p>
                       </div>
 
-                      <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
+                      <div className="p-3.5 rounded-sm bg-slate-50 border border-border space-y-1">
                         <span className="text-xs text-slate-500 font-medium">มาตรฐานสากล</span>
-                        <p className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                          <ShieldCheck className="w-4 h-4 text-[#C2410C]" />
+                        <p className="text-sm font-bold text-[#0B132B] flex items-center gap-1.5">
+                          <ShieldCheck className="w-4 h-4 text-primary" />
                           <span>มีเลข DOI ประจำทุกบทความ</span>
                         </p>
                       </div>
@@ -712,14 +697,14 @@ export default function JournalClient({ customEditorialMembers }: JournalClientP
                   </div>
 
                   {/* Primary Direct Gateway Links */}
-                  <div className="pt-4 border-t border-slate-100 space-y-3">
+                  <div className="pt-4 border-t border-border space-y-3">
                     <a
                       href={`${THAIJO_URL}/issue/current`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-xl bg-[#C2410C] hover:bg-[#9A3412] text-white font-bold text-sm shadow-md transition-all group"
+                      className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-sm bg-primary hover:bg-primary/90 text-white font-bold text-sm transition-colors group"
                     >
-                      <BookOpen className="w-5 h-5 transition-transform group-hover:scale-110" />
+                      <BookOpen className="w-5 h-5" />
                       <span>เปิดอ่านและดาวน์โหลดวารสารฉบับล่าสุด (Current Issue บน ThaiJO)</span>
                       <ExternalLink className="w-4 h-4 opacity-80" />
                     </a>
@@ -729,7 +714,7 @@ export default function JournalClient({ customEditorialMembers }: JournalClientP
                         href={`${THAIJO_URL}/issue/archive`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs transition-colors"
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-sm bg-slate-100 hover:bg-slate-200 text-slate-800 border border-border font-medium text-xs transition-colors"
                       >
                         <Calendar className="w-4 h-4 text-slate-500" />
                         <span>คลังวารสารย้อนหลังทั้งหมด (Archives)</span>
@@ -801,7 +786,7 @@ export default function JournalClient({ customEditorialMembers }: JournalClientP
                     {SCOPE_ITEMS.map((item, idx) => (
                       <div
                         key={idx}
-                        className="bg-white rounded-xl border border-slate-200 p-5 shadow-2xs hover:shadow-xs hover:border-slate-300 transition-all flex flex-col justify-between"
+                        className="bg-white rounded-sm border border-border p-5 hover:border-primary transition-colors flex flex-col justify-between"
                       >
                         <div className="space-y-2">
                           <span className="text-[11px] font-mono font-bold text-[#C2410C]">
@@ -897,12 +882,12 @@ export default function JournalClient({ customEditorialMembers }: JournalClientP
           {/* TAB 3: SUBMISSION & AUTHOR GUIDELINES */}
           <TabsContent value="submission" className="space-y-8 focus-visible:outline-none">
             {/* Peer Review Stepper */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-8 shadow-2xs">
+            <div className="bg-white rounded-sm border border-border p-8">
               <div className="max-w-3xl mb-8">
-                <span className="text-xs uppercase tracking-wider font-bold text-[#C2410C]">
-                  Workflow & Transparency
+                <span className="text-xs uppercase tracking-wider font-mono font-bold text-primary">
+                  Workflow &amp; Transparency
                 </span>
-                <h3 className="text-2xl font-bold text-slate-900 mt-1">
+                <h3 className="text-2xl font-bold text-[#0B132B] mt-1">
                   ขั้นตอนการประเมินบทความ (Peer Review Process)
                 </h3>
                 <p className="text-sm text-slate-500 mt-1">
@@ -914,18 +899,18 @@ export default function JournalClient({ customEditorialMembers }: JournalClientP
                 {PEER_REVIEW_STEPS.map((step, idx) => (
                   <div
                     key={idx}
-                    className="p-5 rounded-xl border border-slate-200/90 bg-slate-50/50 hover:bg-white hover:shadow-xs transition-all flex flex-col justify-between"
+                    className="p-5 rounded-sm border border-border bg-slate-50/50 hover:bg-white hover:border-primary transition-colors flex flex-col justify-between"
                   >
                     <div>
                       <div className="flex items-center justify-between mb-3">
-                        <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-[#0B132B] text-amber-200">
+                        <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-sm bg-[#0B132B] text-amber-300">
                           STEP {step.step}
                         </span>
                         <span className="text-[11px] font-mono text-slate-400">
                           {step.timeframe}
                         </span>
                       </div>
-                      <h4 className="font-bold text-slate-900 text-sm mb-2 leading-snug">
+                      <h4 className="font-bold text-[#0B132B] text-sm mb-2 leading-snug">
                         {step.title}
                       </h4>
                       <p className="text-xs text-slate-600 leading-relaxed mb-4">
@@ -933,9 +918,9 @@ export default function JournalClient({ customEditorialMembers }: JournalClientP
                       </p>
                     </div>
 
-                    <div className="pt-2 border-t border-slate-200/60">
-                      <span className="text-[11px] font-medium text-[#C2410C] flex items-center gap-1">
-                        <Sparkles className="w-3 h-3" />
+                    <div className="pt-2 border-t border-border">
+                      <span className="text-[11px] font-medium text-primary flex items-center gap-1">
+                        <CheckCircle2 className="w-3 h-3" />
                         {step.highlight}
                       </span>
                     </div>
@@ -1058,7 +1043,7 @@ export default function JournalClient({ customEditorialMembers }: JournalClientP
                 </Card>
 
                 {/* Direct CTA */}
-                <div className="p-5 rounded-xl bg-gradient-to-br from-[#0B132B] to-slate-900 text-white space-y-3">
+                <div className="p-5 rounded-sm bg-[#0B132B] border-t-4 border-t-primary text-white space-y-3">
                   <h4 className="font-bold text-sm text-white">พร้อมส่งบทความแล้วหรือยัง?</h4>
                   <p className="text-xs text-slate-300 leading-relaxed">
                     ส่งผ่านระบบ Online Submission ของ ThaiJO เพื่อรับรหัสติดตามสถานะบทความ
@@ -1067,7 +1052,7 @@ export default function JournalClient({ customEditorialMembers }: JournalClientP
                     href={THAIJO_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-white font-medium text-xs transition-colors"
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-sm bg-primary hover:bg-primary/90 text-white font-medium text-xs transition-colors"
                   >
                     <span>ไปยังระบบส่งบทความ ThaiJO</span>
                     <ExternalLink className="w-3.5 h-3.5" />
@@ -1097,9 +1082,9 @@ export default function JournalClient({ customEditorialMembers }: JournalClientP
                 {editors.map((ed, idx) => (
                   <div
                     key={ed.id || idx}
-                    className="p-5 rounded-xl bg-white border border-slate-200 shadow-2xs hover:border-slate-300 transition-all flex items-start gap-4"
+                    className="p-5 rounded-sm bg-white border border-border hover:border-primary transition-colors flex items-start gap-4"
                   >
-                    <div className="w-12 h-12 rounded-full bg-[#0B132B] text-amber-200 flex items-center justify-center font-bold text-base shrink-0 shadow-xs">
+                    <div className="w-12 h-12 rounded-sm bg-[#0B132B] text-amber-300 flex items-center justify-center font-bold text-base shrink-0">
                       <GraduationCap className="w-6 h-6" />
                     </div>
                     <div className="space-y-1">
@@ -1155,7 +1140,7 @@ export default function JournalClient({ customEditorialMembers }: JournalClientP
                 {boardMembers.map((board, idx) => (
                   <div
                     key={board.id || idx}
-                    className="bg-white rounded-xl border border-slate-200 p-5 shadow-2xs hover:border-slate-300 transition-colors flex flex-col justify-between space-y-2"
+                    className="bg-white rounded-sm border border-border p-5 hover:border-primary transition-colors flex flex-col justify-between space-y-2"
                   >
                     <div className="space-y-1">
                       <div className="flex items-center justify-between">
@@ -1191,12 +1176,12 @@ export default function JournalClient({ customEditorialMembers }: JournalClientP
             </div>
 
             {/* 3. ที่ปรึกษา (Advisors) */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-4">
-              <div className="border-b border-slate-100 pb-3">
-                <span className="text-xs uppercase tracking-wider font-bold text-slate-400">
+            <div className="bg-white rounded-sm border border-border p-6 sm:p-8 space-y-4">
+              <div className="border-b border-border pb-3">
+                <span className="text-xs uppercase tracking-wider font-mono font-bold text-slate-400">
                   Advisory Board
                 </span>
-                <h3 className="text-xl font-bold text-slate-900 mt-0.5">
+                <h3 className="text-xl font-bold text-[#0B132B] mt-0.5">
                   ที่ปรึกษาวารสาร
                 </h3>
               </div>
@@ -1205,7 +1190,7 @@ export default function JournalClient({ customEditorialMembers }: JournalClientP
                 {advisors.map((adv, idx) => (
                   <div
                     key={adv.id || idx}
-                    className="p-4 rounded-xl bg-slate-50 border border-slate-200/90 space-y-1.5"
+                    className="p-4 rounded-sm bg-slate-50 border border-border space-y-1.5"
                   >
                     <span className="text-[11px] font-semibold text-[#C2410C] uppercase tracking-wide">
                       {adv.roleTitle}
@@ -1227,12 +1212,12 @@ export default function JournalClient({ customEditorialMembers }: JournalClientP
 
           {/* TAB 5: PUBLICATION ETHICS & POLICIES */}
           <TabsContent value="ethics" className="space-y-8 focus-visible:outline-none">
-            <div className="bg-white rounded-2xl border border-slate-200 p-8 shadow-2xs space-y-8">
+            <div className="bg-white rounded-sm border border-border p-8 space-y-8">
               <div className="max-w-3xl">
-                <span className="text-xs uppercase tracking-wider font-bold text-[#581C87]">
-                  Integrity & Standards
+                <span className="text-xs uppercase tracking-wider font-mono font-bold text-[#0B132B]">
+                  Integrity &amp; Standards
                 </span>
-                <h3 className="text-2xl font-bold text-slate-900 mt-1">
+                <h3 className="text-2xl font-bold text-[#0B132B] mt-1">
                   จริยธรรมการตีพิมพ์และการตรวจสอบวรรณกรรม (Publication Ethics)
                 </h3>
                 <p className="text-sm text-slate-500 mt-1">
@@ -1242,9 +1227,9 @@ export default function JournalClient({ customEditorialMembers }: JournalClientP
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {/* Author Duties */}
-                <div className="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                  <div className="flex items-center gap-2 text-slate-900 font-bold text-sm">
-                    <CheckCircle2 className="w-4 h-4 text-[#C2410C]" />
+                <div className="p-5 rounded-sm bg-slate-50 border border-border border-t-4 border-t-primary space-y-3">
+                  <div className="flex items-center gap-2 text-[#0B132B] font-bold text-sm">
+                    <CheckCircle2 className="w-4 h-4 text-primary" />
                     <span>หน้าที่ของผู้เขียน (Authors)</span>
                   </div>
                   <ul className="text-xs text-slate-600 space-y-2 leading-relaxed">
@@ -1256,9 +1241,9 @@ export default function JournalClient({ customEditorialMembers }: JournalClientP
                 </div>
 
                 {/* Reviewer Duties */}
-                <div className="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                  <div className="flex items-center gap-2 text-slate-900 font-bold text-sm">
-                    <Scale className="w-4 h-4 text-[#581C87]" />
+                <div className="p-5 rounded-sm bg-slate-50 border border-border border-t-4 border-t-[#0B132B] space-y-3">
+                  <div className="flex items-center gap-2 text-[#0B132B] font-bold text-sm">
+                    <Scale className="w-4 h-4 text-[#0B132B]" />
                     <span>หน้าที่ของผู้ประเมิน (Reviewers)</span>
                   </div>
                   <ul className="text-xs text-slate-600 space-y-2 leading-relaxed">
@@ -1270,9 +1255,9 @@ export default function JournalClient({ customEditorialMembers }: JournalClientP
                 </div>
 
                 {/* Editor Duties */}
-                <div className="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                  <div className="flex items-center gap-2 text-slate-900 font-bold text-sm">
-                    <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                <div className="p-5 rounded-sm bg-slate-50 border border-border border-t-4 border-t-emerald-700 space-y-3">
+                  <div className="flex items-center gap-2 text-[#0B132B] font-bold text-sm">
+                    <ShieldCheck className="w-4 h-4 text-emerald-700" />
                     <span>หน้าที่ของบรรณาธิการ (Editors)</span>
                   </div>
                   <ul className="text-xs text-slate-600 space-y-2 leading-relaxed">
@@ -1285,7 +1270,7 @@ export default function JournalClient({ customEditorialMembers }: JournalClientP
               </div>
 
               {/* Plagiarism Notice Alert */}
-              <div className="p-5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1.5">
+              <div className="p-5 rounded-sm bg-amber-50 border border-amber-200 border-l-4 border-l-amber-600 text-xs text-amber-900 space-y-1.5">
                 <p className="font-bold flex items-center gap-2">
                   <HelpCircle className="w-4 h-4 text-amber-700" />
                   <span>นโยบายการตรวจสอบการคัดลอกวรรณกรรม (Plagiarism Policy):</span>
@@ -1301,7 +1286,7 @@ export default function JournalClient({ customEditorialMembers }: JournalClientP
         </Tabs>
 
         {/* 3. EDITORIAL OFFICE CONTACT CARD */}
-        <div className="mt-12 bg-white rounded-2xl border border-slate-200 p-8 shadow-2xs">
+        <div className="mt-12 bg-white rounded-sm border border-border border-t-4 border-t-[#0B132B] p-8">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
             <div className="md:col-span-8 space-y-2">
               <span className="text-xs uppercase tracking-wider font-bold text-slate-400">

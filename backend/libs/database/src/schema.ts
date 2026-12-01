@@ -1414,7 +1414,7 @@ export interface StructureSection {
 
 export const siteSettings = pgTable('site_settings', {
   id: integer('id').primaryKey().default(1),
-  // Homepage Announcement & Hero
+  // Homepage Announcement
   announcementText: varchar('announcement_text', { length: 500 }).default(
     'เปิดรับสมัครนักศึกษาใหม่ TCAS 2569 รอบ Portfolio',
   ),
@@ -1424,28 +1424,12 @@ export const siteSettings = pgTable('site_settings', {
   isAnnouncementActive: boolean('is_announcement_active')
     .default(true)
     .notNull(),
-  heroHeadlineTh: varchar('hero_headline_th', { length: 500 }),
-  heroSubtextTh: text('hero_subtext_th'),
 
-  // Homepage Hybrid Metrics (Hero Bar)
+  // Programs count override
   manualProgramsCount: integer('manual_programs_count'),
-  employabilityRate: varchar('employability_rate', { length: 50 }).default(
-    '94.8%',
-  ),
-  manualPartnershipsCount: integer('manual_partnerships_count'),
-  lecturersRate: varchar('lecturers_rate', { length: 50 }).default('100%'),
-
-  // Homepage Hybrid Stats (StatsDashboard)
-  communitiesCount: varchar('communities_count', { length: 50 }).default(
-    '150+',
-  ),
-  manualInnovationsCount: integer('manual_innovations_count'),
-  manualMousCount: integer('manual_mous_count'),
-  employerSatisfactionRate: varchar('employer_satisfaction_rate', {
-    length: 50,
-  }).default('98%'),
 
   // Faculty About Info
+  aboutImageUrl: varchar('about_image_url', { length: 500 }),
   historyFoundedYear: varchar('history_founded_year', { length: 50 }).default(
     '2546',
   ),

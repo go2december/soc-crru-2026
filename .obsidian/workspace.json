@@ -4,11 +4,11 @@
     "type": "split",
     "children": [
       {
-        "id": "6ad800854dc1bf2b",
+        "id": "6e45846c2071ee2b",
         "type": "tabs",
         "children": [
           {
-            "id": "84574fc06f4d530e",
+            "id": "e32c8a2184f03270",
             "type": "leaf",
             "state": {
               "type": "graph",
@@ -178,8 +178,11 @@
       "bases:Create new base": false
     }
   },
-  "active": "84574fc06f4d530e",
+  "active": "e32c8a2184f03270",
   "lastOpenFiles": [
+    "docs/01_Active_Tasks/plan-program-tracks-first-class-entity.md",
+    "docs/Project_Tracker.base",
+    "docs/Project_Map.canvas",
     "database/pgdata/18/docker/pg_logical/replorigin_checkpoint.tmp",
     "database/pgdata/18/docker/base/16384/pg_internal.init",
     "database/pgdata/18/docker/global/pg_internal.init.42",
@@ -191,8 +194,6 @@
     "Untitled.canvas",
     "2026-06-18.md",
     "backend/node_modules/drizzle-orm/table.utils.js.map",
-    "backend/node_modules/drizzle-orm/errors.js.map",
-    "backend/node_modules/drizzle-orm/column-builder.d.cts",
     "backend/node_modules/has-tostringtag/README.md",
     "backend/node_modules/body-parser/README.md",
     "backend/node_modules/function-bind/README.md",

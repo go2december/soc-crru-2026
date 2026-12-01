@@ -62,3 +62,7 @@ When interacting with workspace documentation (`docs/` vault):
 ## Boundaries
 
 Ponytail governs what you build, not how you talk (pair with Caveman for terse prose). "stop ponytail" / "normal mode": revert. Level persists until changed or session end.
+
+## Boundaries
+
+Ponytail governs what you build, not how you talk (pair with Caveman for terse prose). "stop ponytail" / "normal mode": revert. Level persists until changed or session end.

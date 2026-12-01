@@ -113,21 +113,20 @@ export default async function AcademicServiceDetailPage(props: {
     : null;
 
   return (
-    <div className="bg-slate-50/50 min-h-screen font-sans text-slate-800 pb-24">
+    <div className="bg-[#F8FAFC] min-h-screen font-sans text-slate-800 pb-24">
       <JsonLd data={serviceSchema} />
 
       {/* 1. HERO HEADER */}
-      <section className="relative bg-gradient-to-b from-scholar-deep to-slate-900 text-white pt-24 pb-20 overflow-hidden">
+      <section className="relative bg-[#0B132B] text-white pt-16 sm:pt-20 pb-16 border-b-4 border-primary overflow-hidden">
         {project.coverImageUrl && (
           <Image
             src={project.coverImageUrl}
             alt={project.title}
             fill
             priority
-            className="object-cover opacity-15"
+            className="object-cover opacity-20"
           />
         )}
-        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#f14627_1px,transparent_1px)] [background-size:16px_16px]" />
 
         <div className="container mx-auto px-4 relative z-10 max-w-5xl">
           <Breadcrumb
@@ -141,12 +140,12 @@ export default async function AcademicServiceDetailPage(props: {
 
           <div className="mt-8 max-w-4xl">
             <div className="flex flex-wrap items-center gap-2.5 mb-4">
-              <span className="px-3 py-1 rounded-md text-xs font-bold uppercase tracking-wide bg-scholar-accent text-white shadow-sm">
+              <span className="px-3 py-1 rounded-sm text-xs font-bold uppercase tracking-wide bg-primary text-white">
                 {typeConfig.label}
               </span>
 
               <span
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-bold shadow-sm backdrop-blur-md border ${statusConfig.badgeClass}`}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-sm text-xs font-bold border ${statusConfig.badgeClass}`}
               >
                 <span className={`w-1.5 h-1.5 rounded-full ${statusConfig.dotClass}`} />
                 {statusConfig.label}
@@ -161,53 +160,53 @@ export default async function AcademicServiceDetailPage(props: {
       </section>
 
       {/* 2. MAIN CONTAINER */}
-      <main className="container mx-auto px-4 max-w-5xl -mt-10 relative z-10">
+      <main className="container mx-auto px-4 max-w-5xl pt-8">
         <div className="space-y-8">
           {/* 2.1 QUICK FACT SHEET (4-Column Clean Matrix) */}
-          <div className="bg-white rounded-xl border border-slate-200/80 p-6 md:p-8 shadow-sm">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4 flex items-center gap-2">
-              <Tag className="w-3.5 h-3.5 text-scholar-accent" /> ข้อมูลสรุปโครงการ (Project Fact Sheet)
+          <div className="bg-white rounded-sm border border-border p-6 md:p-8">
+            <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-500 mb-4 flex items-center gap-2">
+              <Tag className="w-3.5 h-3.5 text-primary" /> ข้อมูลสรุปโครงการ (Project Fact Sheet)
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {/* Area */}
-              <div className="p-4 rounded-lg bg-slate-50 border border-slate-100">
+              <div className="p-4 rounded-sm bg-slate-50 border border-border">
                 <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
                   พื้นที่ดำเนินงาน
                 </span>
-                <p className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                  <MapPin className="w-4 h-4 text-scholar-accent shrink-0" />
+                <p className="text-sm font-bold text-[#0B132B] flex items-center gap-1.5">
+                  <MapPin className="w-4 h-4 text-primary shrink-0" />
                   <span className="line-clamp-2">{project.area || 'ไม่ระบุพื้นที่เฉพาะ'}</span>
                 </p>
               </div>
 
               {/* Service Type */}
-              <div className="p-4 rounded-lg bg-slate-50 border border-slate-100">
+              <div className="p-4 rounded-sm bg-slate-50 border border-border">
                 <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
                   ประเภทบริการ
                 </span>
-                <p className="text-sm font-bold text-slate-900 line-clamp-2">
+                <p className="text-sm font-bold text-[#0B132B] line-clamp-2">
                   {typeConfig.label}
                 </p>
               </div>
 
               {/* Budget / Funding */}
-              <div className="p-4 rounded-lg bg-slate-50 border border-slate-100">
+              <div className="p-4 rounded-sm bg-slate-50 border border-border">
                 <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
                   แหล่งทุน / งบประมาณ
                 </span>
-                <p className="text-sm font-bold text-slate-900 line-clamp-2">
+                <p className="text-sm font-bold text-[#0B132B] line-clamp-2">
                   {project.fundingSource || 'งบประมาณคณะ/มหาวิทยาลัย'}
                   {formattedBudget ? ` (${formattedBudget})` : ''}
                 </p>
               </div>
 
               {/* Status */}
-              <div className="p-4 rounded-lg bg-slate-50 border border-slate-100">
+              <div className="p-4 rounded-sm bg-slate-50 border border-border">
                 <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
                   สถานะโครงการ
                 </span>
-                <p className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                <p className="text-sm font-bold text-[#0B132B] flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                   <span>{statusConfig.label}</span>
                 </p>
@@ -216,8 +215,8 @@ export default async function AcademicServiceDetailPage(props: {
           </div>
 
           {/* 2.2 PROJECT DESCRIPTION CARD */}
-          <div className="bg-white rounded-xl border border-slate-200/80 p-6 md:p-8 shadow-sm">
-            <h2 className="text-lg font-bold text-slate-900 mb-4 border-l-4 border-scholar-accent pl-3">
+          <div className="bg-white rounded-sm border border-border p-6 md:p-8">
+            <h2 className="text-lg font-bold text-[#0B132B] mb-4 border-l-4 border-primary pl-3">
               รายละเอียดโครงการและเป้าหมายการดำเนินงาน
             </h2>
 
@@ -231,17 +230,17 @@ export default async function AcademicServiceDetailPage(props: {
           </div>
 
           {/* 2.3 RESPONSIBLE TEAM & FACULTY MEMBERS CARD (PDPA Compliant) */}
-          <div className="bg-white rounded-xl border border-slate-200/80 p-6 md:p-8 shadow-sm">
+          <div className="bg-white rounded-sm border border-border p-6 md:p-8">
             <div className="flex items-center justify-between mb-6">
               <div>
-                <h2 className="text-lg font-bold text-slate-900 border-l-4 border-scholar-accent pl-3">
+                <h2 className="text-lg font-bold text-[#0B132B] border-l-4 border-primary pl-3">
                   คณะทำงานและอาจารย์ผู้รับผิดชอบโครงการ
                 </h2>
                 <span className="text-xs text-slate-400 pl-4 block mt-0.5">
-                  Project Leadership & Academic Staff
+                  Project Leadership &amp; Academic Staff
                 </span>
               </div>
-              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+              <span className="text-xs font-mono font-semibold px-2.5 py-1 rounded-sm bg-slate-100 border border-border text-slate-700">
                 {members.length} ท่าน
               </span>
             </div>

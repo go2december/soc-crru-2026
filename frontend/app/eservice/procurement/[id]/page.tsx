@@ -9,6 +9,7 @@ import {
   Building,
   Coins,
 } from 'lucide-react';
+import { MotionHero, MotionSection } from '@/components/MotionReveal';
 import {
   fetchProcurementById,
   getProcurementTypeLabel,
@@ -51,10 +52,10 @@ export default async function ProcurementDetailPage(props: Props) {
   const docs = record.documents || [];
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-800 pb-20">
+    <main className="min-h-screen bg-[#F8FAFC] text-slate-800 pb-20">
       {/* Top Breadcrumb & Header */}
-      <section className="bg-gradient-to-r from-scholar-deep via-[#16234B] to-scholar-deep text-white py-10 px-4 border-b-4 border-scholar-accent">
-        <div className="max-w-5xl mx-auto space-y-4">
+      <section className="bg-[#0B132B] text-white py-12 px-4 border-b-4 border-primary">
+        <MotionHero className="max-w-5xl mx-auto space-y-4">
           <nav className="flex items-center gap-2 text-xs text-white/70">
             <Link href="/" className="hover:text-white transition-colors">
               หน้าแรก
@@ -78,18 +79,16 @@ export default async function ProcurementDetailPage(props: Props) {
           </Link>
 
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="px-3 py-1 rounded-full text-xs font-bold bg-white/20 text-white border border-white/20">
+            <span className="px-3 py-1 rounded-sm text-xs font-mono font-bold bg-white/15 text-white border border-white/20">
               ปีงบประมาณ {record.fiscalYear}
             </span>
-            <span className="px-3 py-1 rounded-full text-xs font-medium bg-white/10 text-scholar-gold border border-white/10">
+            <span className="px-3 py-1 rounded-sm text-xs font-medium bg-white/10 text-amber-300 border border-white/15">
               {getProcurementCategoryLabel(record.category)}
             </span>
-            <span className="px-3 py-1 rounded-full text-xs font-medium bg-blue-500/20 text-blue-200 border border-blue-400/30">
+            <span className="px-3 py-1 rounded-sm text-xs font-medium bg-white/10 text-slate-200 border border-white/15">
               {getProcurementTypeLabel(record.procurementType)}
             </span>
-            <span
-              className={`px-3 py-1 rounded-full text-xs font-semibold bg-white text-slate-800 shadow-sm`}
-            >
+            <span className="px-3 py-1 rounded-sm text-xs font-semibold bg-primary text-white">
               {statusInfo.label}
             </span>
           </div>
@@ -97,15 +96,15 @@ export default async function ProcurementDetailPage(props: Props) {
           <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold font-heading text-white leading-tight">
             {record.title}
           </h1>
-        </div>
+        </MotionHero>
       </section>
 
       {/* Main Content Area */}
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+      <MotionSection className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
         {/* Info Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Card 1: Budget Details */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <div className="bg-white rounded-sm border border-border border-t-4 border-t-[#0B132B] p-6 space-y-4">
             <div className="flex items-center gap-2 text-slate-700 font-bold border-b border-slate-100 pb-3">
               <Coins className="w-5 h-5 text-amber-500" />
               <span>ข้อมูลวงเงินงบประมาณ</span>
@@ -136,7 +135,7 @@ export default async function ProcurementDetailPage(props: Props) {
           </div>
 
           {/* Card 2: Vendor & Timeline Details */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <div className="bg-white rounded-sm border border-border border-t-4 border-t-primary p-6 space-y-4">
             <div className="flex items-center gap-2 text-slate-700 font-bold border-b border-slate-100 pb-3">
               <Building className="w-5 h-5 text-blue-500" />
               <span>คู่สัญญาและกำหนดเวลา</span>
@@ -168,14 +167,14 @@ export default async function ProcurementDetailPage(props: Props) {
         </div>
 
         {/* Documents Section */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 md:p-8 shadow-sm space-y-6">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+        <div className="bg-white rounded-sm border border-border p-6 md:p-8 space-y-6">
+          <div className="flex items-center justify-between border-b border-border pb-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-sm bg-orange-50 border border-orange-200 text-primary flex items-center justify-center">
                 <FileText className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-slate-900">
+                <h2 className="text-lg font-bold text-[#0B132B]">
                   เอกสารหลักฐานประกอบการจัดซื้อจัดจ้าง (PDF)
                 </h2>
                 <p className="text-xs text-slate-500">
@@ -183,7 +182,7 @@ export default async function ProcurementDetailPage(props: Props) {
                 </p>
               </div>
             </div>
-            <span className="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+            <span className="px-3 py-1 rounded-sm text-xs font-mono font-semibold bg-slate-100 border border-border text-slate-700">
               {docs.length} ไฟล์
             </span>
           </div>
@@ -205,7 +204,7 @@ export default async function ProcurementDetailPage(props: Props) {
                     className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
                   >
                     <div className="flex items-start gap-3">
-                      <div className="w-9 h-9 rounded-lg bg-red-100 text-red-700 flex items-center justify-center shrink-0 mt-0.5 group-hover:scale-105 transition-transform">
+                      <div className="w-9 h-9 rounded-sm bg-orange-50 border border-orange-200 text-primary flex items-center justify-center shrink-0 mt-0.5">
                         <FileText className="w-5 h-5" />
                       </div>
                       <div className="space-y-1">
@@ -258,13 +257,13 @@ export default async function ProcurementDetailPage(props: Props) {
         </div>
 
         {/* Footer info note */}
-        <div className="bg-slate-100 rounded-2xl p-5 border border-slate-200 text-xs text-slate-600 space-y-1">
-          <p className="font-bold text-slate-700">หมายเหตุความโปร่งใส:</p>
+        <div className="bg-white rounded-sm p-5 border border-border border-l-4 border-l-[#0B132B] text-xs text-slate-600 space-y-1">
+          <p className="font-bold text-[#0B132B]">หมายเหตุความโปร่งใส:</p>
           <p>
             ข้อมูลและเอกสารในหน้านี้เผยแพร่ตามพระราชบัญญัติการจัดซื้อจัดจ้างและการบริหารพัสดุภาครัฐ พ.ศ. 2560 และเกณฑ์การประเมินคุณธรรมและความโปร่งใส (ITA)
           </p>
         </div>
-      </div>
+      </MotionSection>
     </main>
   );
 }

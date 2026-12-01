@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, CalendarCheck, PlayCircle } from "lucide-react";
 import { getApiBaseUrl } from "@/lib/api-config";
+import { MotionSection, MotionItem } from "@/components/MotionReveal";
 
 interface AdmissionConfigData {
   youtubeVideoUrl?: string | null;
@@ -48,8 +49,8 @@ export default async function AdmissionsBanner() {
   const embedUrl = getYoutubeEmbedUrl(config?.youtubeVideoUrl);
 
   return (
-    <section className="py-16 bg-[#0B132B] text-white border-b border-slate-800">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="py-16 bg-[#0B132B] text-white border-t-4 border-primary border-b border-slate-800">
+      <MotionSection className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* Left: Admissions Info */}
           <div className="lg:col-span-6 space-y-5">
@@ -69,10 +70,11 @@ export default async function AdmissionsBanner() {
 
             {schedules.length > 0 && (
               <div className="space-y-2 pt-1">
-                {schedules.map((sch) => (
-                  <div
+                {schedules.map((sch, idx) => (
+                  <MotionItem
                     key={sch.id}
-                    className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-sm bg-white/5 border border-white/10 text-xs sm:text-sm"
+                    index={idx}
+                    className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-sm bg-white/5 border border-white/15 text-xs sm:text-sm"
                   >
                     <span className="font-semibold text-white">{sch.roundName}</span>
                     <div className="flex items-center gap-2 shrink-0">
@@ -85,7 +87,7 @@ export default async function AdmissionsBanner() {
                         {sch.status === "OPEN" ? "เปิดรับสมัคร" : sch.status}
                       </span>
                     </div>
-                  </div>
+                  </MotionItem>
                 ))}
               </div>
             )}
@@ -139,7 +141,7 @@ export default async function AdmissionsBanner() {
             </div>
           </div>
         </div>
-      </div>
+      </MotionSection>
     </section>
   );
 }

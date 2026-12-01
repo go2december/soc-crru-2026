@@ -28,44 +28,12 @@ export class UpdateSiteSettingsDto {
   isAnnouncementActive?: boolean;
 
   @IsOptional()
-  @IsString()
-  heroHeadlineTh?: string;
-
-  @IsOptional()
-  @IsString()
-  heroSubtextTh?: string;
-
-  @IsOptional()
   @IsInt()
   manualProgramsCount?: number | null;
 
   @IsOptional()
   @IsString()
-  employabilityRate?: string;
-
-  @IsOptional()
-  @IsInt()
-  manualPartnershipsCount?: number | null;
-
-  @IsOptional()
-  @IsString()
-  lecturersRate?: string;
-
-  @IsOptional()
-  @IsString()
-  communitiesCount?: string;
-
-  @IsOptional()
-  @IsInt()
-  manualInnovationsCount?: number | null;
-
-  @IsOptional()
-  @IsInt()
-  manualMousCount?: number | null;
-
-  @IsOptional()
-  @IsString()
-  employerSatisfactionRate?: string;
+  aboutImageUrl?: string | null;
 
   @IsOptional()
   @IsString()

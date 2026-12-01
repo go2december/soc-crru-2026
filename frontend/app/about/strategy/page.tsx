@@ -1,17 +1,8 @@
 import Link from "next/link";
-import React from "react";
-import {
-  GraduationCap,
-  Lightbulb,
-  Landmark,
-  Cog,
-  ChevronRight,
-  ArrowRight,
-  Sparkles,
-  Layers,
-} from "lucide-react";
+import { ChevronRight, ArrowUpRight } from "lucide-react";
 import { getSiteSettings, DEFAULT_SITE_SETTINGS } from "@/lib/site-settings";
 import { LucideIcon } from "@/components/LucideIcon";
+import { MotionHero, MotionItem } from "@/components/MotionReveal";
 
 export const revalidate = 60;
 
@@ -29,23 +20,12 @@ export default async function StrategicPlanPage() {
     : DEFAULT_SITE_SETTINGS.strategicPlans;
 
   return (
-    <main className="min-h-screen bg-[#F8FAFC] font-sans text-slate-800 pb-24">
-      {/* ================= 1. HERO SECTION ================= */}
-      <section className="relative bg-[#0B132B] text-white overflow-hidden pt-12 pb-18 sm:pt-16 sm:pb-24 border-b-4 border-[#C2410C]">
-        {/* Subtle Geometric Canvas Texture */}
-        <div className="absolute inset-0 pointer-events-none opacity-[0.04] select-none">
-          <div
-            className="w-full h-full"
-            style={{
-              backgroundImage: `radial-gradient(#FFFFFF 1px, transparent 1px)`,
-              backgroundSize: "28px 28px",
-            }}
-          />
-        </div>
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          {/* Breadcrumb Navigation */}
-          <nav aria-label="Breadcrumb" className="mb-6">
+    <main className="min-h-screen bg-background font-sans text-foreground pb-24">
+      {/* ================= 1. EDITORIAL MASTHEAD HERO (#0B132B) ================= */}
+      <section className="bg-[#0B132B] text-white border-b-4 border-primary pt-12 pb-16 sm:pt-16 sm:pb-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Breadcrumb */}
+          <nav aria-label="Breadcrumb" className="mb-8">
             <ol className="flex items-center gap-2 text-xs font-medium text-slate-400">
               <li>
                 <Link href="/" className="hover:text-white transition-colors">
@@ -56,7 +36,10 @@ export default async function StrategicPlanPage() {
                 <ChevronRight className="size-3 text-slate-600" />
               </li>
               <li>
-                <Link href="/about" className="hover:text-white transition-colors">
+                <Link
+                  href="/about"
+                  className="hover:text-white transition-colors"
+                >
                   เกี่ยวกับคณะ
                 </Link>
               </li>
@@ -69,59 +52,95 @@ export default async function StrategicPlanPage() {
             </ol>
           </nav>
 
-          <div className="max-w-4xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 text-amber-400 border border-white/15 text-xs font-semibold uppercase tracking-wider mb-5">
-              <Sparkles className="size-3.5" />
-              <span>STRATEGIC ISSUES • พ.ศ. 2565 - 2569</span>
+          <MotionHero>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-end">
+            {/* Left Editorial Title (8 cols) */}
+            <div className="lg:col-span-8">
+              <div className="border-l-2 border-primary pl-3 text-xs font-semibold uppercase tracking-widest text-amber-400 mb-4">
+                Strategic Issues &bull; พ.ศ. 2565 &ndash; 2569
+              </div>
+
+              <h1 className="text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-tight text-white leading-[1.15] mb-5">
+                แผนยุทธศาสตร์ 5 ปี{" "}
+                <span className="block text-amber-400 mt-1">
+                  {strategies.length} ประเด็นยุทธศาสตร์หลัก
+                </span>
+              </h1>
+
+              <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
+                กรอบการดำเนินงานตามแผนยุทธศาสตร์ 5 ปี
+                เพื่อขับเคลื่อนคณะสังคมศาสตร์สู่ความเป็นเลิศทางวิชาการและนวัตกรรมเพื่อท้องถิ่น
+              </p>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight mb-4">
-              แผนยุทธศาสตร์ 5 ปี <br className="hidden sm:inline" />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-[#F97316] to-[#C2410C]">
-                {strategies.length} ประเด็นยุทธศาสตร์หลัก
-              </span>
-            </h1>
+            {/* Right Archival Fact Strip (4 cols) */}
+            <div className="lg:col-span-4 lg:border-l lg:border-white/15 lg:pl-8 pt-6 lg:pt-0 border-t border-white/15 lg:border-t-0">
+              <dl className="grid grid-cols-2 lg:grid-cols-1 gap-6">
+                <div>
+                  <dt className="text-xs uppercase tracking-wider text-slate-400 font-medium">
+                    ระยะเวลาแผนยุทธศาสตร์
+                  </dt>
+                  <dd className="mt-1 flex items-baseline gap-2">
+                    <span className="text-2xl sm:text-3xl font-extrabold text-white tabular-nums">
+                      2565&ndash;2569
+                    </span>
+                    <span className="text-xs text-amber-400 font-medium">
+                      (ฉบับทบทวน 2566)
+                    </span>
+                  </dd>
+                </div>
 
-            <p className="text-base sm:text-lg text-slate-300 font-body leading-relaxed max-w-2xl">
-              กรอบการดำเนินงานตามแผนยุทธศาสตร์ 5 ปี เพื่อขับเคลื่อนคณะสังคมศาสตร์สู่ความเป็นเลิศทางวิชาการและนวัตกรรมเพื่อท้องถิ่น
-            </p>
+                <div className="lg:border-t lg:border-white/10 lg:pt-5">
+                  <dt className="text-xs uppercase tracking-wider text-slate-400 font-medium">
+                    ประเด็นยุทธศาสตร์หลัก
+                  </dt>
+                  <dd className="mt-1 flex items-baseline gap-2">
+                    <span className="text-3xl sm:text-4xl font-extrabold text-white tabular-nums">
+                      {strategies.length}
+                    </span>
+                    <span className="text-xs text-slate-300">
+                      ยุทธศาสตร์ขับเคลื่อนคณะ
+                    </span>
+                  </dd>
+                </div>
+              </dl>
+            </div>
           </div>
+          </MotionHero>
         </div>
       </section>
 
-      {/* ================= 2. SUB-NAVIGATION BAR ================= */}
-      <div className="sticky top-18 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
+      {/* ================= 2. STICKY HAIRLINE INDEX BAR ================= */}
+      <div className="sticky top-18 z-40 bg-card/95 backdrop-blur-md border-b border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between overflow-x-auto no-scrollbar py-3 gap-6 text-xs sm:text-sm font-semibold whitespace-nowrap">
-            <div className="flex items-center gap-2 text-slate-700">
-              <span className="px-3 py-1.5 rounded-lg text-[#C2410C] bg-orange-50/80 font-bold">
-                {strategies.length} ประเด็นยุทธศาสตร์
-              </span>
+          <div className="flex items-center justify-between overflow-x-auto no-scrollbar gap-6 text-xs sm:text-sm font-semibold whitespace-nowrap">
+            <div className="flex items-center gap-2 py-3.5 text-foreground">
+              <span className="w-2 h-2 bg-primary inline-block" />
+              <span>{strategies.length} ประเด็นยุทธศาสตร์</span>
             </div>
 
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-              <span className="hidden sm:inline">หน้าอื่นในหมวด:</span>
-              <Link href="/about" className="hover:text-[#C2410C] hover:underline">
+            <div className="flex items-center gap-3 border-l border-border pl-5 text-xs text-muted-foreground">
+              <Link href="/about" className="hover:text-primary transition-colors">
                 ภาพรวมคณะ
               </Link>
-              <span>•</span>
+              <span className="text-border">/</span>
               <Link
                 href="/about/structure"
-                className="hover:text-[#C2410C] hover:underline"
+                className="hover:text-primary transition-colors"
               >
                 โครงสร้างบริหาร
               </Link>
-              <span>•</span>
+              <span className="text-border">/</span>
               <Link
                 href="/about/executive"
-                className="hover:text-[#C2410C] hover:underline"
+                className="hover:text-primary transition-colors"
               >
                 ผู้บริหาร
               </Link>
-              <span>•</span>
+              <span className="text-border">/</span>
               <Link
                 href="/about/staff"
-                className="hover:text-[#C2410C] hover:underline"
+                className="hover:text-primary transition-colors"
               >
                 บุคลากร
               </Link>
@@ -130,55 +149,68 @@ export default async function StrategicPlanPage() {
         </div>
       </div>
 
-      {/* ================= 3. 4 STRATEGIC ISSUES SECTION ONLY ================= */}
+      {/* ================= 3. STRATEGIC ISSUES ARCHITECTURAL GRID ================= */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16">
+        <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-border pb-4">
+          <div>
+            <div className="text-xs font-bold text-primary tracking-widest uppercase mb-1">
+              Strategic Pillars
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
+              ประเด็นยุทธศาสตร์การพัฒนาคณะ
+            </h2>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            เลือกประเด็นยุทธศาสตร์เพื่อดูเป้าประสงค์ กลยุทธ์ และโครงการสำคัญ
+          </p>
+        </div>
+
         <section id="strategic-issues">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {strategies.map((strat) => {
-              return (
-                <Link
-                  href={`/about/strategy/${strat.id}`}
-                  key={strat.id}
-                  className={`group relative flex flex-col justify-between p-7 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 ${strat.borderHover || 'hover:border-[#C2410C]'}`}
-                >
-                  <div>
-                    {/* Top Accent & Icon */}
-                    <div className="flex items-center justify-between mb-5">
-                      <div
-                        className={`size-14 rounded-2xl flex items-center justify-center transition-transform duration-300 group-hover:scale-110 ${strat.accentBg || 'bg-orange-50 text-[#C2410C]'}`}
-                      >
-                        <LucideIcon name={strat.icon} className="size-7" strokeWidth={1.75} />
-                      </div>
-                      <span className="text-3xl font-black text-slate-200 font-mono group-hover:text-[#C2410C]/40 transition-colors">
-                        {strat.number || strat.id}
-                      </span>
-                    </div>
-
-                    <div className="inline-block text-xs font-bold text-[#C2410C] uppercase tracking-wider mb-2">
-                      {strat.badge}
-                    </div>
-
-                    <h2 className="text-lg font-bold text-[#0B132B] group-hover:text-[#C2410C] transition-colors leading-snug mb-2">
-                      {strat.name}
-                    </h2>
-
-                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-3">
-                      {strat.desc}
-                    </p>
-
-                    <p className="font-body text-xs text-slate-600 leading-relaxed line-clamp-3">
-                      {strat.summary}
-                    </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            {strategies.map((strat, idx) => (
+              <MotionItem key={strat.id} index={idx} className="flex">
+              <Link
+                href={`/about/strategy/${strat.id}`}
+                className="group flex-1 flex flex-col justify-between p-6 sm:p-7 rounded-sm bg-card border border-border hover:border-primary transition-colors"
+              >
+                <div>
+                  {/* Top Index Row */}
+                  <div className="flex items-center justify-between pb-4 mb-5 border-b border-border/80">
+                    <span className="text-2xl font-extrabold text-primary tabular-nums tracking-tight">
+                      {strat.number || String(strat.id).padStart(2, "0")}
+                    </span>
+                    <LucideIcon
+                      name={strat.icon}
+                      className="size-5 text-muted-foreground group-hover:text-primary transition-colors"
+                      strokeWidth={1.75}
+                    />
                   </div>
 
-                  {/* Card Bottom CTA Link */}
-                  <div className="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[#0B132B] group-hover:text-[#C2410C] transition-colors">
-                    <span>ดูรายละเอียด & โครงการ</span>
-                    <ArrowRight className="size-4 group-hover:translate-x-1 transition-transform" />
+                  <div className="text-[11px] font-bold text-primary uppercase tracking-widest mb-1.5">
+                    {strat.badge}
                   </div>
-                </Link>
-              );
-            })}
+
+                  <h3 className="text-lg font-bold text-foreground group-hover:text-primary transition-colors leading-snug mb-2">
+                    {strat.name}
+                  </h3>
+
+                  <p className="text-xs font-medium text-muted-foreground mb-3">
+                    {strat.desc}
+                  </p>
+
+                  <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
+                    {strat.summary}
+                  </p>
+                </div>
+
+                {/* Bottom CTA */}
+                <div className="mt-7 pt-4 border-t border-border flex items-center justify-between text-xs font-bold text-foreground group-hover:text-primary transition-colors">
+                  <span>ดูรายละเอียด &amp; โครงการ</span>
+                  <ArrowUpRight className="size-4 opacity-60 group-hover:opacity-100 transition-opacity" />
+                </div>
+              </Link>
+              </MotionItem>
+            ))}
           </div>
         </section>
       </div>

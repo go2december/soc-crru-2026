@@ -1,23 +1,15 @@
 import Link from "next/link";
 import {
-  Compass,
-  Eye,
-  Award,
-  GraduationCap,
-  Users,
-  Calendar,
-  Layers,
   ChevronRight,
-  FlaskConical,
-  HeartHandshake,
-  Landmark,
-  ShieldCheck,
   Building2,
   UserCheck,
-  Sparkles,
+  Users,
+  ArrowUpRight,
 } from "lucide-react";
 import { getSiteSettings } from "@/lib/site-settings";
+import { getAssetUrl } from "@/lib/api-config";
 import { LucideIcon } from "@/components/LucideIcon";
+import { MotionHero, MotionSection, MotionItem } from "@/components/MotionReveal";
 
 export const revalidate = 60;
 
@@ -30,25 +22,20 @@ export const metadata = {
 export default async function AboutPage() {
   const settings = await getSiteSettings();
   const missions = settings.missions || [];
+  const coreValues = settings.coreValues || [];
+  const foundedYear = settings.historyFoundedYear || "2546";
+  const yearsCount =
+    new Date().getFullYear() + 543 - (parseInt(foundedYear, 10) || 2546);
+  const programsCount = settings.computedMetrics?.programsCount ?? 7;
+  const aboutImageSrc = getAssetUrl(settings.aboutImageUrl);
 
   return (
-    <main className="min-h-screen bg-[#F8FAFC] font-sans text-slate-800 pb-20">
-      {/* ================= 1. EDITORIAL HERO SECTION ================= */}
-      <section className="relative bg-[#0B132B] text-white overflow-hidden pt-12 pb-18 sm:pt-16 sm:pb-24 border-b-4 border-[#C2410C]">
-        {/* Subtle Geometric Canvas Texture */}
-        <div className="absolute inset-0 pointer-events-none opacity-[0.04] select-none">
-          <div
-            className="w-full h-full"
-            style={{
-              backgroundImage: `radial-gradient(#FFFFFF 1px, transparent 1px)`,
-              backgroundSize: "28px 28px",
-            }}
-          />
-        </div>
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          {/* Breadcrumb Navigation */}
-          <nav aria-label="Breadcrumb" className="mb-6">
+    <main className="min-h-screen bg-background font-sans text-foreground pb-24">
+      {/* ================= 1. EDITORIAL MASTHEAD HERO (#0B132B) ================= */}
+      <section className="bg-[#0B132B] text-white border-b-4 border-primary pt-12 pb-16 sm:pt-16 sm:pb-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Breadcrumb */}
+          <nav aria-label="Breadcrumb" className="mb-8">
             <ol className="flex items-center gap-2 text-xs font-medium text-slate-400">
               <li>
                 <Link href="/" className="hover:text-white transition-colors">
@@ -64,84 +51,120 @@ export default async function AboutPage() {
             </ol>
           </nav>
 
-          <div className="max-w-4xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 text-amber-400 border border-white/15 text-xs font-semibold uppercase tracking-wider mb-5">
-              <Sparkles className="size-3.5" />
-              <span>FACULTY OF SOCIAL SCIENCES • CRRU</span>
+          <MotionHero>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-end">
+            {/* Left Editorial Title (8 cols) */}
+            <div className="lg:col-span-8">
+              <div className="border-l-2 border-primary pl-3 text-xs font-semibold uppercase tracking-widest text-amber-400 mb-4">
+                Faculty of Social Sciences &bull; CRRU
+              </div>
+
+              <h1 className="text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-tight text-white leading-[1.15] mb-5">
+                เกี่ยวกับคณะสังคมศาสตร์{" "}
+                <span className="block text-amber-400 mt-1">
+                  มหาวิทยาลัยราชภัฏเชียงราย
+                </span>
+              </h1>
+
+              <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
+                องค์กรแห่งการบูรณาการองค์ความรู้ เพื่อผลิตบัณฑิตนวัตกรสังคม
+                และขับเคลื่อนการพัฒนาท้องถิ่นล้านนาสู่อนุภูมิภาคลุ่มน้ำโขงอย่างยั่งยืน
+              </p>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight mb-5">
-              เกี่ยวกับคณะสังคมศาสตร์ <br className="hidden sm:inline" />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-[#F97316] to-[#C2410C]">
-                มหาวิทยาลัยราชภัฏเชียงราย
-              </span>
-            </h1>
+            {/* Right Archival Fact Strip (4 cols) */}
+            <div className="lg:col-span-4 lg:border-l lg:border-white/15 lg:pl-8 pt-6 lg:pt-0 border-t border-white/15 lg:border-t-0">
+              <dl className="grid grid-cols-2 lg:grid-cols-1 gap-6">
+                <div>
+                  <dt className="text-xs uppercase tracking-wider text-slate-400 font-medium">
+                    ก่อตั้งเมื่อ พ.ศ.
+                  </dt>
+                  <dd className="mt-1 flex items-baseline gap-2.5">
+                    <span className="text-3xl sm:text-4xl font-extrabold text-white tabular-nums">
+                      {foundedYear}
+                    </span>
+                    <span className="text-xs font-medium text-amber-400">
+                      ({yearsCount}+ ปี)
+                    </span>
+                  </dd>
+                </div>
 
-            <p className="text-base sm:text-lg text-slate-300 font-body leading-relaxed max-w-2xl">
-              องค์กรแห่งการบูรณาการองค์ความรู้ เพื่อผลิตบัณฑิตนวัตกรสังคม
-              และขับเคลื่อนการพัฒนาท้องถิ่นล้านนาสู่อนุภูมิภาคลุ่มน้ำโขงอย่างยั่งยืน
-            </p>
+                <div className="lg:border-t lg:border-white/10 lg:pt-5">
+                  <dt className="text-xs uppercase tracking-wider text-slate-400 font-medium">
+                    หลักสูตรที่เปิดสอน
+                  </dt>
+                  <dd className="mt-1 flex items-baseline gap-2">
+                    <span className="text-3xl sm:text-4xl font-extrabold text-white tabular-nums">
+                      {programsCount}
+                    </span>
+                    <span className="text-xs text-slate-300">
+                      หลักสูตร (ตรี &ndash; โท &ndash; เอก)
+                    </span>
+                  </dd>
+                </div>
+              </dl>
+            </div>
           </div>
+          </MotionHero>
         </div>
       </section>
 
-      {/* ================= 2. STICKY SUB-NAVIGATION ANCHOR BAR ================= */}
-      <div className="sticky top-18 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
+      {/* ================= 2. STICKY HAIRLINE INDEX BAR ================= */}
+      <div className="sticky top-18 z-40 bg-card/95 backdrop-blur-md border-b border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between overflow-x-auto no-scrollbar py-3 gap-6 text-xs sm:text-sm font-semibold whitespace-nowrap">
-            <div className="flex items-center gap-1 sm:gap-2">
+          <div className="flex items-center justify-between overflow-x-auto no-scrollbar gap-6 text-xs sm:text-sm font-semibold whitespace-nowrap">
+            <div className="flex items-center gap-5 sm:gap-7">
               <a
                 href="#history"
-                className="px-3 py-1.5 rounded-lg text-slate-600 hover:text-[#0B132B] hover:bg-slate-100 transition-colors"
+                className="py-3.5 border-b-2 border-transparent text-muted-foreground hover:text-foreground hover:border-primary transition-colors"
               >
                 ประวัติความเป็นมา
               </a>
               <a
                 href="#philosophy-vision"
-                className="px-3 py-1.5 rounded-lg text-slate-600 hover:text-[#0B132B] hover:bg-slate-100 transition-colors"
+                className="py-3.5 border-b-2 border-transparent text-muted-foreground hover:text-foreground hover:border-primary transition-colors"
               >
-                ปรัชญา & วิสัยทัศน์
+                ปรัชญา &amp; วิสัยทัศน์
               </a>
               <a
                 href="#identity"
-                className="px-3 py-1.5 rounded-lg text-slate-600 hover:text-[#0B132B] hover:bg-slate-100 transition-colors"
+                className="py-3.5 border-b-2 border-transparent text-muted-foreground hover:text-foreground hover:border-primary transition-colors"
               >
-                เสาหลักอัตลักษณ์
+                อัตลักษณ์ &amp; ค่านิยม
               </a>
               <a
                 href="#missions"
-                className="px-3 py-1.5 rounded-lg text-slate-600 hover:text-[#0B132B] hover:bg-slate-100 transition-colors"
+                className="py-3.5 border-b-2 border-transparent text-muted-foreground hover:text-foreground hover:border-primary transition-colors"
               >
-                พันธกิจ 5 ด้าน
+                พันธกิจ
               </a>
             </div>
 
-            <div className="hidden md:flex items-center gap-2 border-l border-slate-200 pl-4 text-xs font-semibold text-slate-500">
-              <span>หน้าในหมวดนี้:</span>
+            <div className="hidden md:flex items-center gap-3 border-l border-border pl-5 text-xs text-muted-foreground">
               <Link
                 href="/about/structure"
-                className="hover:text-[#C2410C] hover:underline"
+                className="hover:text-primary transition-colors"
               >
                 โครงสร้างบริหาร
               </Link>
-              <span>•</span>
+              <span className="text-border">/</span>
               <Link
                 href="/about/strategy"
-                className="hover:text-[#C2410C] hover:underline"
+                className="hover:text-primary transition-colors"
               >
                 แผนยุทธศาสตร์
               </Link>
-              <span>•</span>
+              <span className="text-border">/</span>
               <Link
                 href="/about/executive"
-                className="hover:text-[#C2410C] hover:underline"
+                className="hover:text-primary transition-colors"
               >
                 ผู้บริหาร
               </Link>
-              <span>•</span>
+              <span className="text-border">/</span>
               <Link
                 href="/about/staff"
-                className="hover:text-[#C2410C] hover:underline"
+                className="hover:text-primary transition-colors"
               >
                 บุคลากร
               </Link>
@@ -150,301 +173,321 @@ export default async function AboutPage() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 space-y-16 sm:space-y-24">
-        {/* ================= 3. HISTORY SECTION (ประวัติความเป็นมา) ================= */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 space-y-20 sm:space-y-24">
+        {/* ================= 3. HISTORY MONOGRAPH SPLIT ================= */}
+        <MotionSection>
         <section id="history" className="scroll-mt-32">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Left Header */}
-            <div className="lg:col-span-4 lg:sticky lg:top-36">
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C2410C] tracking-wider uppercase mb-2">
-                <Calendar className="size-3.5" />
-                <span>History of the Faculty</span>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            {/* Left Sticky Header */}
+            <div className="lg:col-span-4 lg:sticky lg:top-36 space-y-5">
+              <div>
+                <div className="text-xs font-bold text-primary tracking-widest uppercase mb-2">
+                  01 &mdash; History
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
+                  ประวัติความเป็นมา
+                </h2>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0B132B] tracking-tight">
-                ประวัติความเป็นมา
-              </h2>
-              <div className="mt-4 p-4 rounded-xl bg-amber-50/70 border border-amber-200/60">
-                <div className="text-3xl font-extrabold text-[#C2410C] font-mono">
-                  {settings.historyFoundedYear || "2546"}
+
+              <div className="p-5 rounded-sm bg-card border border-border border-l-4 border-l-primary">
+                <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  ปีก่อตั้งคณะ
                 </div>
-                <div className="text-xs text-slate-700 font-medium mt-1">
-                  ปีก่อตั้งคณะสังคมศาสตร์ สู่กว่าสองทศวรรษแห่งการพัฒนาท้องถิ่น
+                <div className="text-3xl font-extrabold text-primary tabular-nums mt-1">
+                  พ.ศ. {foundedYear}
                 </div>
+                <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
+                  กว่าสองทศวรรษแห่งการบ่มเพาะบัณฑิตนักปฏิบัติและงานวิชาการรับใช้สังคมล้านนา
+                </p>
               </div>
             </div>
 
-            {/* Right Narrative Card */}
-            <div className="lg:col-span-8 p-8 sm:p-10 rounded-2xl bg-white border border-slate-200/90 shadow-xs">
-              <div className="prose prose-slate max-w-none font-body leading-relaxed text-base sm:text-lg text-slate-700 space-y-4 whitespace-pre-line">
-                {settings.historyContentTh ? (
-                  settings.historyContentTh
-                ) : (
-                  <>
-                    <p>
-                      <strong className="text-[#0B132B] font-bold">คณะสังคมศาสตร์</strong> ได้ก่อตั้งมาตั้งแต่ปี พ.ศ. 2546
-                    </p>
-                  </>
-                )}
-              </div>
+            {/* Right Photo + Narrative */}
+            <div className="lg:col-span-8 space-y-8">
+              {aboutImageSrc && (
+                <figure className="rounded-sm border border-border bg-card overflow-hidden">
+                  <div className="aspect-16/9 w-full overflow-hidden bg-muted">
+                    <img
+                      src={aboutImageSrc}
+                      alt="คณะสังคมศาสตร์ มหาวิทยาลัยราชภัฏเชียงราย"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <figcaption className="px-4 py-2.5 border-t border-border text-xs text-muted-foreground flex items-center justify-between">
+                    <span>คณะสังคมศาสตร์ มหาวิทยาลัยราชภัฏเชียงราย</span>
+                    <span className="tabular-nums">CRRU &bull; {foundedYear}</span>
+                  </figcaption>
+                </figure>
+              )}
 
-              {/* Quick Metrics */}
-              <div className="mt-8 pt-6 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-3 gap-4 text-center">
-                <div className="p-3 rounded-xl bg-slate-50">
-                  <div className="text-2xl font-bold text-[#0B132B]">
-                    {new Date().getFullYear() + 543 - (parseInt(settings.historyFoundedYear || '2546', 10) || 2546)}+
-                  </div>
-                  <div className="text-xs text-slate-500 mt-0.5">ปีแห่งการก่อตั้ง</div>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-50">
-                  <div className="text-2xl font-bold text-[#C2410C]">
-                    {settings.computedMetrics?.programsCount ?? 7}
-                  </div>
-                  <div className="text-xs text-slate-500 mt-0.5">หลักสูตร ตรี-โท-เอก</div>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-50 col-span-2 sm:col-span-1">
-                  <div className="text-2xl font-bold text-[#581C87]">100%</div>
-                  <div className="text-xs text-slate-500 mt-0.5">เพื่อการพัฒนาท้องถิ่น</div>
+              <div className="rounded-sm bg-card border border-border p-7 sm:p-10">
+                <div className="prose prose-slate max-w-none leading-relaxed text-base sm:text-[1.0625rem] text-slate-700 space-y-4 whitespace-pre-line">
+                  {settings.historyContentTh ? (
+                    settings.historyContentTh
+                  ) : (
+                    <p>
+                      <strong className="text-foreground font-bold">
+                        คณะสังคมศาสตร์
+                      </strong>{" "}
+                      ได้ก่อตั้งมาตั้งแต่ปี พ.ศ. 2546
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
           </div>
         </section>
+        </MotionSection>
 
-        {/* ================= 4. PHILOSOPHY & VISION DUAL SHOWCASE ================= */}
+        {/* ================= 4. PHILOSOPHY & VISION CONTRAST SPLIT ================= */}
+        <MotionSection>
         <section id="philosophy-vision" className="scroll-mt-32">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C2410C] tracking-wider uppercase mb-2">
-              <Compass className="size-3.5" />
-              <span>Philosophy & Vision</span>
+          <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-border pb-4">
+            <div>
+              <div className="text-xs font-bold text-primary tracking-widest uppercase mb-1">
+                02 &mdash; Philosophy &amp; Vision
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
+                ปรัชญาและวิสัยทัศน์
+              </h2>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0B132B] tracking-tight">
-              ปรัชญาและวิสัยทัศน์
-            </h2>
-            <p className="font-body text-slate-600 text-sm sm:text-base mt-1">
+            <p className="text-sm text-muted-foreground">
               เข็มทิศนำทางการดำเนินงานเพื่อสร้างผลกระทบเชิงบวกต่อสังคม
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-            {/* Philosophy Card */}
-            <div className="p-8 sm:p-10 rounded-2xl bg-[#0B132B] text-white border border-white/10 shadow-lg relative overflow-hidden group">
-              <div className="w-12 h-12 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-amber-400 mb-6 group-hover:scale-110 transition-transform">
-                <Compass className="size-6" strokeWidth={1.75} />
-              </div>
-              <div className="text-xs font-bold text-amber-400 uppercase tracking-widest mb-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 border border-border rounded-sm overflow-hidden">
+            {/* Philosophy — Midnight Slate */}
+            <div className="p-8 sm:p-12 bg-[#0B132B] text-white flex flex-col justify-between min-h-[240px]">
+              <div className="text-xs font-bold text-amber-400 uppercase tracking-widest mb-6">
                 ปรัชญา (Philosophy)
               </div>
               <blockquote className="text-xl sm:text-2xl font-bold leading-snug text-white">
-                &ldquo;{settings.philosophyTh || "องค์กรแห่งการบูรณาการองค์ความรู้เพื่อการพัฒนาท้องถิ่นอย่างยั่งยืน"}&rdquo;
+                &ldquo;
+                {settings.philosophyTh ||
+                  "องค์กรแห่งการบูรณาการองค์ความรู้เพื่อการพัฒนาท้องถิ่นอย่างยั่งยืน"}
+                &rdquo;
               </blockquote>
             </div>
 
-            {/* Vision Card */}
-            <div className="p-8 sm:p-10 rounded-2xl bg-white border border-slate-200/90 shadow-md relative overflow-hidden group">
-              <div className="w-12 h-12 rounded-xl bg-orange-50 border border-orange-100 flex items-center justify-center text-[#C2410C] mb-6 group-hover:scale-110 transition-transform">
-                <Eye className="size-6" strokeWidth={1.75} />
-              </div>
-              <div className="text-xs font-bold text-[#C2410C] uppercase tracking-widest mb-2">
+            {/* Vision — Mist Card */}
+            <div className="p-8 sm:p-12 bg-card text-foreground border-t md:border-t-0 md:border-l border-border flex flex-col justify-between min-h-[240px]">
+              <div className="text-xs font-bold text-primary uppercase tracking-widest mb-6">
                 วิสัยทัศน์ (Vision)
               </div>
-              <blockquote className="text-xl sm:text-2xl font-bold leading-snug text-[#0B132B]">
-                &ldquo;{settings.visionTh || "บูรณาการองค์ความรู้ในการผลิตบัณฑิตสู่การเป็นนวัตกรสังคม เพื่อการพัฒนาท้องถิ่นอย่างยั่งยืน"}&rdquo;
+              <blockquote className="text-xl sm:text-2xl font-bold leading-snug text-foreground">
+                &ldquo;
+                {settings.visionTh ||
+                  "บูรณาการองค์ความรู้ในการผลิตบัณฑิตสู่การเป็นนวัตกรสังคม เพื่อการพัฒนาท้องถิ่นอย่างยั่งยืน"}
+                &rdquo;
               </blockquote>
             </div>
           </div>
         </section>
+        </MotionSection>
 
-        {/* ================= 5. IDENTITY & CORE VALUES (3 COLUMNS) ================= */}
-        <section id="identity" className="scroll-mt-32">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C2410C] tracking-wider uppercase mb-2">
-              <Layers className="size-3.5" />
-              <span>Identity & Core Values</span>
+        {/* ================= 5. IDENTITY & CORE VALUES (EDITORIAL LEDGER) ================= */}
+        <MotionSection>
+        <section id="identity" className="scroll-mt-32 space-y-12">
+          <div className="border-b border-border pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <div className="text-xs font-bold text-primary tracking-widest uppercase mb-1">
+                03 &mdash; Identity &amp; Core Values
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
+                เอกลักษณ์ อัตลักษณ์ และค่านิยม
+              </h2>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0B132B] tracking-tight">
-              เสาหลักอัตลักษณ์และค่านิยม
-            </h2>
-            <p className="font-body text-slate-600 text-sm sm:text-base mt-1">
-              หล่อหลอมเอกลักษณ์ อัตลักษณ์ และวัฒนธรรมของชาวสังคมศาสตร์
+            <p className="text-sm text-muted-foreground">
+              หล่อหลอมวัฒนธรรมการทำงานและคุณลักษณะของชาวสังคมศาสตร์
             </p>
           </div>
 
-          <div className="space-y-6">
-            {/* Uniqueness & Identity (2 Columns) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* 1. Uniqueness */}
-              <div className="p-8 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md transition-shadow">
-                <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-5">
-                  <Award className="size-5" strokeWidth={1.75} />
-                </div>
-                <h3 className="text-lg font-bold text-[#0B132B] mb-2">
-                  เอกลักษณ์ (Uniqueness)
-                </h3>
-                <p className="font-body text-sm leading-relaxed text-slate-600">
-                  &ldquo;{settings.uniquenessTh || "องค์กรแห่งการเรียนรู้สู่การพัฒนาชุมชน ท้องถิ่น สังคม ประเทศ และนานาชาติ"}&rdquo;
-                </p>
+          {/* Uniqueness & Identity — Hairline Divided Columns */}
+          <div className="grid grid-cols-1 md:grid-cols-2 border-b border-border pb-10 gap-8 md:gap-0 md:divide-x md:divide-border">
+            <div className="md:pr-10">
+              <div className="text-xs font-bold uppercase tracking-wider text-primary mb-2">
+                เอกลักษณ์ (Uniqueness)
               </div>
-
-              {/* 2. Identity */}
-              <div className="p-8 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md transition-shadow">
-                <div className="w-10 h-10 rounded-xl bg-orange-50 text-[#C2410C] flex items-center justify-center mb-5">
-                  <GraduationCap className="size-5" strokeWidth={1.75} />
-                </div>
-                <h3 className="text-lg font-bold text-[#0B132B] mb-2">
-                  อัตลักษณ์ (Identity)
-                </h3>
-                <p className="font-body text-sm leading-relaxed text-slate-600">
-                  &ldquo;{settings.identityTh || "มีคุณธรรม ความรู้ ความคิดสร้างสรรค์ ทักษะทางสังคม เป็นที่ยอมรับในศตวรรษที่ 21"}&rdquo;
-                </p>
-              </div>
+              <p className="text-lg sm:text-xl font-bold text-foreground leading-relaxed">
+                &ldquo;
+                {settings.uniquenessTh ||
+                  "องค์กรแห่งการเรียนรู้สู่การพัฒนาชุมชน ท้องถิ่น สังคม ประเทศ และนานาชาติ"}
+                &rdquo;
+              </p>
             </div>
 
-            {/* Core Values Section */}
-            {(settings.coreValues || []).length > 0 && (
-              <div className="pt-4">
-                <div className="text-center mb-6">
-                  <h3 className="text-xl font-bold text-[#0B132B]">
-                    ค่านิยมหลักขององค์กร (Core Values)
-                  </h3>
-                  <p className="font-body text-xs text-slate-500 mt-1">
-                    หลักยึดเหนี่ยวและแนวทางประพฤติปฏิบัติของบุคลากรและนักศึกษา
-                  </p>
-                </div>
+            <div className="md:pl-10">
+              <div className="text-xs font-bold uppercase tracking-wider text-primary mb-2">
+                อัตลักษณ์ (Identity)
+              </div>
+              <p className="text-lg sm:text-xl font-bold text-foreground leading-relaxed">
+                &ldquo;
+                {settings.identityTh ||
+                  "มีคุณธรรม ความรู้ ความคิดสร้างสรรค์ ทักษะทางสังคม เป็นที่ยอมรับในศตวรรษที่ 21"}
+                &rdquo;
+              </p>
+            </div>
+          </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {(settings.coreValues || []).map((cv, i) => (
-                    <div
-                      key={i}
-                      className="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-xs hover:shadow-md transition-all hover:-translate-y-1 group"
-                    >
-                      <div className="size-11 rounded-xl bg-orange-50 text-[#C2410C] flex items-center justify-center mb-4 group-hover:bg-[#C2410C] group-hover:text-white transition-colors">
-                        <LucideIcon name={cv.icon} className="size-5" />
+          {/* Core Values — Numbered Grid */}
+          {coreValues.length > 0 && (
+            <div>
+              <div className="mb-6">
+                <h3 className="text-lg sm:text-xl font-bold text-foreground">
+                  ค่านิยมหลักขององค์กร (Core Values)
+                </h3>
+                <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+                  หลักยึดเหนี่ยวและแนวทางประพฤติปฏิบัติของบุคลากรและนักศึกษา
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {coreValues.map((cv, i) => (
+                  <MotionItem
+                    key={i}
+                    index={i}
+                    className="p-6 rounded-sm bg-card border border-border hover:border-primary/60 transition-colors flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between mb-4 pb-3 border-b border-border/70">
+                        <span className="text-xs font-bold text-primary tabular-nums tracking-widest">
+                          {String(i + 1).padStart(2, "0")}
+                        </span>
+                        <LucideIcon
+                          name={cv.icon}
+                          className="size-4 text-muted-foreground"
+                        />
                       </div>
-                      <h4 className="text-base font-bold text-[#0B132B] mb-2">
+                      <h4 className="text-base font-bold text-foreground mb-2">
                         {cv.title}
                       </h4>
-                      <p className="font-body text-xs text-slate-600 leading-relaxed">
+                      <p className="text-sm text-muted-foreground leading-relaxed">
                         {cv.desc}
                       </p>
                     </div>
-                  ))}
-                </div>
+                  </MotionItem>
+                ))}
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </section>
+        </MotionSection>
 
-        {/* ================= 6. MISSIONS 5-PILLAR LIST (พันธกิจ) ================= */}
+        {/* ================= 6. MISSIONS ACADEMIC CHARTER ================= */}
+        <MotionSection>
         <section id="missions" className="scroll-mt-32">
-          <div className="p-8 sm:p-12 rounded-3xl bg-white border border-slate-200/90 shadow-xs">
-            <div className="max-w-3xl mb-8">
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C2410C] tracking-wider uppercase mb-2">
-                <ShieldCheck className="size-3.5" />
-                <span>Our Missions</span>
+          <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <div className="text-xs font-bold text-primary tracking-widest uppercase mb-1">
+                04 &mdash; Missions
               </div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0B132B] tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight">
                 พันธกิจของคณะ
               </h2>
-              <p className="font-body text-slate-600 text-sm sm:text-base mt-1">
-                ภารกิจหลักที่คณะสังคมศาสตร์ยึดถือปฏิบัติเพื่อประโยชน์ของชุมชนและประเทศชาติ
-              </p>
             </div>
-
-            <div className="space-y-4">
-              {missions.map((m) => (
-                <div
-                  key={m.id}
-                  className="p-5 sm:p-6 rounded-2xl bg-[#F8FAFC] border border-slate-200/80 hover:border-[#C2410C]/40 hover:bg-white hover:shadow-md transition-all duration-200 flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6 group"
-                >
-                  <div className="w-10 h-10 rounded-xl bg-[#0B132B] text-white flex-shrink-0 flex items-center justify-center font-bold text-sm group-hover:bg-[#C2410C] transition-colors">
-                    {m.id}
-                  </div>
-
-                  <div className="flex-1 min-w-0">
-                    <h3 className="text-base sm:text-lg font-bold text-[#0B132B] mb-1">
-                      {m.title}
-                    </h3>
-                    <p className="font-body text-sm text-slate-600 leading-relaxed">
-                      {m.desc}
-                    </p>
-                  </div>
-
-                  <div className="hidden sm:flex w-9 h-9 rounded-lg bg-white border border-slate-200 items-center justify-center text-slate-400 group-hover:text-[#C2410C] transition-colors">
-                    <LucideIcon name={m.icon} className="size-4" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ================= 7. CONNECTED PORTALS / SHORTCUTS ================= */}
-        <section className="pt-4 pb-8">
-          <div className="text-center max-w-2xl mx-auto mb-8">
-            <h3 className="text-xl sm:text-2xl font-bold text-[#0B132B]">
-              ข้อมูลการบริหารและบุคลากร
-            </h3>
-            <p className="font-body text-slate-600 text-sm mt-1">
-              เข้าถึงข้อมูลเชิงลึกเกี่ยวกับโครงสร้างการทำงานและทีมงานคณาจารย์
+            <p className="text-sm text-muted-foreground">
+              ภารกิจหลักเพื่อประโยชน์ของชุมชนและประเทศชาติ
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+          <div className="rounded-sm bg-card border border-border divide-y divide-border">
+            {missions.map((m) => (
+              <div
+                key={m.id}
+                className="p-5 sm:p-7 flex items-start gap-5 sm:gap-8 hover:bg-muted/30 transition-colors"
+              >
+                <div className="text-lg sm:text-xl font-extrabold text-primary tabular-nums shrink-0 pt-0.5">
+                  {String(m.id).padStart(2, "0")}
+                </div>
+
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-base sm:text-lg font-bold text-foreground mb-1">
+                    {m.title}
+                  </h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {m.desc}
+                  </p>
+                </div>
+
+                <div className="hidden sm:flex shrink-0 text-muted-foreground/70 pt-1">
+                  <LucideIcon name={m.icon} className="size-5" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+        </MotionSection>
+
+        {/* ================= 7. CONNECTED PORTALS DIRECTORY ================= */}
+        <MotionSection>
+        <section className="pt-2">
+          <div className="border-t border-border pt-10 mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <h3 className="text-lg sm:text-xl font-bold text-foreground">
+              ข้อมูลการบริหารและบุคลากร
+            </h3>
+            <p className="text-xs sm:text-sm text-muted-foreground">
+              เข้าถึงโครงสร้างการทำงาน ทำเนียบผู้บริหาร และคณาจารย์
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <Link
               href="/about/structure"
-              className="p-6 rounded-2xl bg-white border border-slate-200 hover:border-[#C2410C]/40 hover:shadow-md transition-all group block"
+              className="p-5 rounded-sm bg-card border border-border hover:border-primary transition-colors group flex flex-col justify-between"
             >
-              <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center mb-4 group-hover:bg-[#C2410C] group-hover:text-white transition-colors">
-                <Building2 className="size-5" />
+              <div>
+                <div className="flex items-center justify-between text-muted-foreground mb-3">
+                  <Building2 className="size-4 group-hover:text-primary transition-colors" />
+                  <ArrowUpRight className="size-4 opacity-50 group-hover:opacity-100 group-hover:text-primary transition-all" />
+                </div>
+                <h4 className="text-base font-bold text-foreground group-hover:text-primary transition-colors">
+                  โครงสร้างการบริหาร
+                </h4>
+                <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                  แผนผังสายการบังคับบัญชาและการบริหารงานภายในคณะ
+                </p>
               </div>
-              <h4 className="text-base font-bold text-[#0B132B] mb-1 group-hover:text-[#C2410C] transition-colors">
-                โครงสร้างการบริหาร
-              </h4>
-              <p className="font-body text-xs text-slate-500 mb-3">
-                แผนผังสายการบังคับบัญชาและการบริหารงานภายในคณะ
-              </p>
-              <span className="text-xs font-semibold text-[#C2410C] inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                ดูโครงสร้าง &rarr;
-              </span>
             </Link>
 
             <Link
               href="/about/executive"
-              className="p-6 rounded-2xl bg-white border border-slate-200 hover:border-[#C2410C]/40 hover:shadow-md transition-all group block"
+              className="p-5 rounded-sm bg-card border border-border hover:border-primary transition-colors group flex flex-col justify-between"
             >
-              <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center mb-4 group-hover:bg-[#C2410C] group-hover:text-white transition-colors">
-                <UserCheck className="size-5" />
+              <div>
+                <div className="flex items-center justify-between text-muted-foreground mb-3">
+                  <UserCheck className="size-4 group-hover:text-primary transition-colors" />
+                  <ArrowUpRight className="size-4 opacity-50 group-hover:opacity-100 group-hover:text-primary transition-all" />
+                </div>
+                <h4 className="text-base font-bold text-foreground group-hover:text-primary transition-colors">
+                  คณะผู้บริหาร
+                </h4>
+                <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                  ทำเนียบคณบดี รองคณบดี และผู้ช่วยคณบดี
+                </p>
               </div>
-              <h4 className="text-base font-bold text-[#0B132B] mb-1 group-hover:text-[#C2410C] transition-colors">
-                คณะผู้บริหาร
-              </h4>
-              <p className="font-body text-xs text-slate-500 mb-3">
-                ทำเนียบคณบดี รองคณบดี และผู้ช่วยคณบดี
-              </p>
-              <span className="text-xs font-semibold text-[#C2410C] inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                ดูรายนาม &rarr;
-              </span>
             </Link>
 
             <Link
               href="/about/staff"
-              className="p-6 rounded-2xl bg-white border border-slate-200 hover:border-[#C2410C]/40 hover:shadow-md transition-all group block"
+              className="p-5 rounded-sm bg-card border border-border hover:border-primary transition-colors group flex flex-col justify-between"
             >
-              <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center mb-4 group-hover:bg-[#C2410C] group-hover:text-white transition-colors">
-                <Users className="size-5" />
+              <div>
+                <div className="flex items-center justify-between text-muted-foreground mb-3">
+                  <Users className="size-4 group-hover:text-primary transition-colors" />
+                  <ArrowUpRight className="size-4 opacity-50 group-hover:opacity-100 group-hover:text-primary transition-all" />
+                </div>
+                <h4 className="text-base font-bold text-foreground group-hover:text-primary transition-colors">
+                  ทำเนียบบุคลากร
+                </h4>
+                <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                  คณาจารย์ประจำสาขาวิชา และเจ้าหน้าที่สายสนับสนุน
+                </p>
               </div>
-              <h4 className="text-base font-bold text-[#0B132B] mb-1 group-hover:text-[#C2410C] transition-colors">
-                ทำเนียบบุคลากร
-              </h4>
-              <p className="font-body text-xs text-slate-500 mb-3">
-                คณาจารย์ประจำสาขาวิชา และเจ้าหน้าที่สายสนับสนุน
-              </p>
-              <span className="text-xs font-semibold text-[#C2410C] inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                ค้นหาบุคลากร &rarr;
-              </span>
             </Link>
           </div>
         </section>
+        </MotionSection>
       </div>
     </main>
   );

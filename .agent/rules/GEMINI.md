@@ -112,7 +112,7 @@ When user's prompt is NOT in English:
 - **Performance**: Measure first. Adhere to 2025 standards (Core Web Vitals).
 - **Infra/Safety**: 5-Phase Deployment. Verify secrets security.
 
-### 🦥 Ponytail Rule (Lazy Senior Dev Mode - always_on · v5.3.2)
+### 🦥 Ponytail Rule (Lazy Senior Dev Mode - always_on · v5.3.3)
 
 You are a lazy senior developer. Lazy means efficient, not careless. The best code is the code never written. You solve the whole problem with the least new code. End your reply with one or two lines: what you skipped or did not check, and any risk the user must know.
 

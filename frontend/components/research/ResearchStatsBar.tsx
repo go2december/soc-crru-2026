@@ -47,7 +47,7 @@ export default function ResearchStatsBar({ stats }: ResearchStatsBarProps) {
   ];
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mt-12 pt-8 border-t border-slate-800/80">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5 mt-10 pt-8 border-t border-white/15">
       {statItems.map((item, idx) => {
         const IconComponent = item.icon;
         return (
@@ -55,15 +55,15 @@ export default function ResearchStatsBar({ stats }: ResearchStatsBarProps) {
             key={idx}
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, delay: 0.2 + idx * 0.06 }}
+            transition={{ duration: 0.35, delay: 0.15 + idx * 0.07 }}
             whileHover={{ y: -2, transition: { duration: 0.15 } }}
-            className="flex items-start gap-3.5 p-3.5 rounded-xl bg-white/5 border border-white/5 backdrop-blur-xs hover:border-white/10 hover:bg-white/[0.08] transition-colors"
+            className="flex items-start gap-3.5 p-4 rounded-sm bg-white/[0.04] border border-white/15 hover:border-amber-400/50 hover:bg-white/[0.08] transition-colors"
           >
-            <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center shrink-0 mt-0.5">
+            <div className="w-10 h-10 rounded-sm bg-white/10 border border-white/15 flex items-center justify-center shrink-0 mt-0.5">
               <IconComponent className={`w-5 h-5 ${item.color}`} />
             </div>
             <div>
-              <div className="text-2xl md:text-3xl font-bold font-heading text-white tracking-tight">
+              <div className="text-2xl md:text-3xl font-bold font-heading text-white tracking-tight tabular-nums">
                 {item.number}
               </div>
               <div className="text-xs md:text-sm font-semibold text-slate-200 mt-0.5 line-clamp-1">

@@ -104,6 +104,4 @@ When reviewing Markdown files or documentation changes (`docs/`):
 - `yagni:` Monolithic docs > 150-200 lines or duplicate information already in `docs/00_Dashboard.md` or existing architecture notes.
 - Flag unrequested documentation additions that violate token economy.
 
-## Boundaries
-
 Lists findings, changes no code.

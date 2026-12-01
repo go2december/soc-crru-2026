@@ -38,6 +38,7 @@ aliases: ["Index", "Home"]
 ## 🏛️ 3. Architecture & Systems (โครงสร้างระบบ)
 เอกสารอธิบายสถาปัตยกรรม ฐานข้อมูล และโครงสร้างของโค้ดที่มีความซับซ้อนสูง:
 - `[[02_Architecture/design|🎨 SOC-CRRU Design System & Color Architecture (Tailwind v4, shadcn, Motion, GSAP)]]`
+- `[[02_Architecture/Editorial_Lanna_Page_Pattern|🏛️ Editorial Lanna Page Pattern & Template Guide (PageMasthead, MotionReveal)]]`
 - `[[02_Architecture/CR-STD-Structure.txt|📄 โครงสร้างมาตรฐาน CR-STD]]`
 - `[[02_Architecture/WINDOWS_DEPLOYMENT|🪟 คู่มือติดตั้งระบบบน Windows Server 2022]]`
 *(หมายเหตุ: แตกไฟล์ใหญ่ๆ เป็นไฟล์เล็กๆ จะช่วย AI ได้มาก)*

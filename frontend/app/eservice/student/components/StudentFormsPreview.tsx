@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'motion/react';
-import { Download, ArrowRight, Sparkles } from 'lucide-react';
+import { Download, ArrowRight } from 'lucide-react';
 import { StudentDocumentItem } from '@/lib/student-services';
 import { Button } from '@/components/ui/button';
 
@@ -24,7 +24,6 @@ export default function StudentFormsPreview({
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="px-2 py-0.5 rounded-sm bg-orange-50 text-primary border border-orange-200 text-[10px] font-bold uppercase tracking-wider">
-              <Sparkles className="w-3 h-3 inline mr-1" />
               คณะสังคมศาสตร์
             </span>
             <span className="text-xs text-slate-400 font-mono">

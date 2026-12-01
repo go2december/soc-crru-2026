@@ -3,6 +3,7 @@
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { motion, AnimatePresence } from 'motion/react';
 import type { Program } from '@/lib/api';
 import { 
   Search, 
@@ -211,26 +212,26 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
     switch (level) {
       case 'BACHELOR':
         return (
-          <Badge className="bg-scholar-deep text-white border border-white/20 hover:bg-scholar-deep/90 font-medium px-2.5 py-0.5 text-xs rounded-md shadow-xs">
+          <Badge className="bg-[#0B132B] text-white border border-white/25 hover:bg-[#0B132B]/90 font-semibold px-2.5 py-0.5 text-[11px] rounded-sm">
             ปริญญาตรี
           </Badge>
         );
       case 'MASTER':
         return (
-          <Badge className="bg-amber-500 text-slate-950 border border-amber-600/20 hover:bg-amber-400 font-bold px-2.5 py-0.5 text-xs rounded-md shadow-xs">
+          <Badge className="bg-amber-400 text-[#0B132B] border border-amber-500/40 hover:bg-amber-300 font-bold px-2.5 py-0.5 text-[11px] rounded-sm">
             ปริญญาโท
           </Badge>
         );
       case 'DOCTORAL':
       case 'PHD':
         return (
-          <Badge className="bg-scholar-accent text-white border border-transparent hover:bg-scholar-accent/90 font-bold px-2.5 py-0.5 text-xs rounded-md shadow-xs">
+          <Badge className="bg-primary text-white border border-transparent hover:bg-primary/90 font-bold px-2.5 py-0.5 text-[11px] rounded-sm">
             ปริญญาเอก
           </Badge>
         );
       default:
         return (
-          <Badge variant="outline" className="text-xs">
+          <Badge variant="outline" className="text-[11px] rounded-sm">
             {level}
           </Badge>
         );
@@ -252,7 +253,7 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
         {/* =========================================================================
             CONTROL PANEL: Search, Level Filters, Interest Clusters & Careers
             ========================================================================= */}
-        <div className="bg-white border border-slate-200/90 rounded-xl p-5 sm:p-6 shadow-xs space-y-6">
+        <div className="bg-white border border-border rounded-sm p-5 sm:p-6 space-y-6">
           {/* 1. Search Bar */}
           <div className="relative">
             <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
@@ -263,14 +264,14 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="ค้นหาชื่อสาขาวิชา, ทักษะที่สนใจ, หรืออาชีพในฝัน (เช่น GIS, นักจิตวิทยา, นักพัฒนาชุมชน)..."
-              className="pl-11 pr-10 py-5 bg-slate-50/70 border-slate-300 text-scholar-deep text-sm sm:text-base rounded-lg focus-visible:ring-scholar-accent focus-visible:bg-white placeholder:text-slate-400 transition-all"
+              className="pl-11 pr-10 py-5 bg-slate-50/70 border-slate-300 text-[#0B132B] text-sm sm:text-base rounded-sm focus-visible:ring-primary focus-visible:bg-white placeholder:text-slate-400 transition-all"
             />
             {searchQuery && (
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => setSearchQuery('')}
-                className="absolute inset-y-0 right-1 h-8 w-8 self-center text-slate-400 hover:text-slate-700"
+                className="absolute inset-y-0 right-1 h-8 w-8 self-center text-slate-400 hover:text-slate-700 rounded-sm"
                 title="ล้างข้อความค้นหา"
               >
                 <FilterX className="w-4 h-4" />
@@ -279,22 +280,22 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
           </div>
 
           {/* 2. Degree Level Tabs */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 border-t border-slate-100">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-border">
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 variant={selectedLevel === 'all' ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => setSelectedLevel('all')}
-                className={`rounded-lg transition-all text-xs font-semibold h-9 ${
+                className={`rounded-sm transition-all text-xs font-semibold h-9 ${
                   selectedLevel === 'all'
-                    ? 'bg-scholar-deep text-white hover:bg-scholar-deep/90 shadow-2xs'
-                    : 'border-slate-200 text-slate-700 hover:bg-slate-100'
+                    ? 'bg-[#0B132B] text-white hover:bg-[#0B132B]/90'
+                    : 'border-slate-300 text-slate-700 hover:bg-slate-100'
                 }`}
               >
                 <span>ทุกระดับการศึกษา</span>
                 <Badge
                   variant="secondary"
-                  className={`ml-1.5 px-1.5 py-0.2 text-[10px] font-bold rounded-md ${
+                  className={`ml-1.5 px-1.5 py-0 text-[10px] font-bold rounded-sm tabular-nums ${
                     selectedLevel === 'all' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
                   }`}
                 >
@@ -306,16 +307,16 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                 variant={selectedLevel === 'bachelor' ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => setSelectedLevel('bachelor')}
-                className={`rounded-lg transition-all text-xs font-semibold h-9 ${
+                className={`rounded-sm transition-all text-xs font-semibold h-9 ${
                   selectedLevel === 'bachelor'
-                    ? 'bg-scholar-deep text-white hover:bg-scholar-deep/90 shadow-2xs'
-                    : 'border-slate-200 text-slate-700 hover:bg-slate-100'
+                    ? 'bg-[#0B132B] text-white hover:bg-[#0B132B]/90'
+                    : 'border-slate-300 text-slate-700 hover:bg-slate-100'
                 }`}
               >
                 <span>ปริญญาตรี (4 ปี)</span>
                 <Badge
                   variant="secondary"
-                  className={`ml-1.5 px-1.5 py-0.2 text-[10px] font-bold rounded-md ${
+                  className={`ml-1.5 px-1.5 py-0 text-[10px] font-bold rounded-sm tabular-nums ${
                     selectedLevel === 'bachelor' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
                   }`}
                 >
@@ -327,17 +328,17 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                 variant={selectedLevel === 'master' ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => setSelectedLevel('master')}
-                className={`rounded-lg transition-all text-xs font-semibold h-9 ${
+                className={`rounded-sm transition-all text-xs font-semibold h-9 ${
                   selectedLevel === 'master'
-                    ? 'bg-amber-500 text-slate-950 hover:bg-amber-400 font-bold shadow-2xs'
-                    : 'border-slate-200 text-slate-700 hover:bg-slate-100'
+                    ? 'bg-amber-400 text-[#0B132B] hover:bg-amber-300 font-bold'
+                    : 'border-slate-300 text-slate-700 hover:bg-slate-100'
                 }`}
               >
                 <span>ปริญญาโท</span>
                 <Badge
                   variant="secondary"
-                  className={`ml-1.5 px-1.5 py-0.2 text-[10px] font-bold rounded-md ${
-                    selectedLevel === 'master' ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-200 text-slate-700'
+                  className={`ml-1.5 px-1.5 py-0 text-[10px] font-bold rounded-sm tabular-nums ${
+                    selectedLevel === 'master' ? 'bg-[#0B132B]/15 text-[#0B132B]' : 'bg-slate-200 text-slate-700'
                   }`}
                 >
                   {levelCounts.master}
@@ -348,16 +349,16 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                 variant={selectedLevel === 'doctoral' ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => setSelectedLevel('doctoral')}
-                className={`rounded-lg transition-all text-xs font-semibold h-9 ${
+                className={`rounded-sm transition-all text-xs font-semibold h-9 ${
                   selectedLevel === 'doctoral'
-                    ? 'bg-scholar-accent text-white hover:bg-[#A3350A] shadow-2xs'
-                    : 'border-slate-200 text-slate-700 hover:bg-slate-100'
+                    ? 'bg-primary text-white hover:bg-primary/90'
+                    : 'border-slate-300 text-slate-700 hover:bg-slate-100'
                 }`}
               >
                 <span>ปริญญาเอก</span>
                 <Badge
                   variant="secondary"
-                  className={`ml-1.5 px-1.5 py-0.2 text-[10px] font-bold rounded-md ${
+                  className={`ml-1.5 px-1.5 py-0 text-[10px] font-bold rounded-sm tabular-nums ${
                     selectedLevel === 'doctoral' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
                   }`}
                 >
@@ -371,7 +372,7 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                 variant="ghost"
                 size="sm"
                 onClick={resetFilters}
-                className="text-xs font-semibold text-scholar-accent hover:text-[#A3350A] hover:bg-orange-50 self-start sm:self-center h-8"
+                className="text-xs font-semibold text-primary hover:text-primary/80 hover:bg-orange-50 self-start sm:self-center h-8 rounded-sm"
               >
                 <FilterX className="w-3.5 h-3.5 mr-1" />
                 ล้างตัวกรองทั้งหมด
@@ -380,16 +381,16 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
           </div>
 
           {/* 3. Interest Clusters Grid */}
-          <div className="pt-2">
-            <div className="flex items-center justify-between mb-3">
+          <div className="pt-2 border-t border-border">
+            <div className="flex items-center justify-between mb-3 pt-2">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                <Compass className="w-4 h-4 text-scholar-accent" />
+                <Compass className="w-4 h-4 text-primary" />
                 ค้นหาตามกลุ่มความสนใจเฉพาะทาง
               </span>
               {selectedCluster !== 'all' && (
                 <button
                   onClick={() => setSelectedCluster('all')}
-                  className="text-xs text-slate-500 hover:text-scholar-deep underline transition-colors"
+                  className="text-xs text-slate-500 hover:text-[#0B132B] underline transition-colors cursor-pointer"
                 >
                   ดูทุกกลุ่ม
                 </button>
@@ -404,17 +405,17 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                   <button
                     key={cluster.id}
                     onClick={() => setSelectedCluster(cluster.id)}
-                    className={`text-left p-3 rounded-lg border transition-all text-xs flex flex-col justify-between group ${
+                    className={`text-left p-3 rounded-sm border transition-all text-xs flex flex-col justify-between group cursor-pointer ${
                       isSelected
-                        ? 'border-scholar-accent bg-orange-50/50 text-scholar-deep font-bold ring-1 ring-scholar-accent shadow-xs'
-                        : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60 text-slate-600'
+                        ? 'border-primary border-l-4 border-l-primary bg-orange-50/50 text-[#0B132B] font-bold'
+                        : 'border-border bg-white hover:border-slate-400 hover:bg-slate-50/70 text-slate-700'
                     }`}
                   >
                     <div className="flex items-center gap-2 mb-1.5">
-                      <Icon className={`w-4 h-4 shrink-0 transition-colors ${isSelected ? 'text-scholar-accent' : 'text-slate-400 group-hover:text-scholar-deep'}`} />
+                      <Icon className={`w-4 h-4 shrink-0 transition-colors ${isSelected ? 'text-primary' : 'text-slate-400 group-hover:text-[#0B132B]'}`} />
                       <span className="line-clamp-1 leading-snug">{cluster.label}</span>
                     </div>
-                    <span className="text-[11px] text-slate-400 line-clamp-1 font-normal">
+                    <span className="text-[11px] text-slate-500 line-clamp-1 font-normal">
                       {cluster.description}
                     </span>
                   </button>
@@ -425,16 +426,16 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
 
           {/* 4. Career Tags Filter Chips */}
           {allCareers.length > 0 && (
-            <div className="pt-4 border-t border-slate-100">
+            <div className="pt-4 border-t border-border">
               <div className="flex items-center justify-between mb-2.5">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                  <Briefcase className="w-3.5 h-3.5 text-amber-600" />
+                  <Briefcase className="w-3.5 h-3.5 text-primary" />
                   คลิกเลือกตามสายอาชีพเป้าหมาย (Career Tag Filter)
                 </span>
                 {selectedCareer && (
                   <button
                     onClick={() => setSelectedCareer(null)}
-                    className="text-xs text-scholar-accent hover:underline font-semibold"
+                    className="text-xs text-primary hover:underline font-semibold cursor-pointer"
                   >
                     ยกเลิกการเลือกอาชีพ ({selectedCareer})
                   </button>
@@ -448,10 +449,10 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                     <button
                       key={career}
                       onClick={() => setSelectedCareer(isSelected ? null : career)}
-                      className={`px-2.5 py-1 text-xs rounded-md border transition-all ${
+                      className={`px-2.5 py-1 text-xs rounded-sm border transition-all cursor-pointer ${
                         isSelected
-                          ? 'bg-scholar-deep text-white border-scholar-deep font-semibold shadow-xs'
-                          : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-300 hover:bg-slate-100'
+                          ? 'bg-[#0B132B] text-white border-[#0B132B] font-semibold'
+                          : 'bg-slate-50 text-slate-700 border-border hover:border-slate-400 hover:bg-slate-100'
                       }`}
                     >
                       #{career}
@@ -466,11 +467,11 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
         {/* =========================================================================
             TOOLBAR: Result Count, Active Filter Tags & View Mode Toggle
             ========================================================================= */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-slate-200/80 px-4 py-3 rounded-lg shadow-2xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white border border-border px-4 py-3 rounded-sm">
           <div className="flex items-center gap-2 flex-wrap">
             <p className="text-xs sm:text-sm text-slate-600 font-medium">
               แสดงผลลัพธ์ทั้งหมด{' '}
-              <span className="font-bold text-scholar-deep text-sm sm:text-base">
+              <span className="font-bold text-[#0B132B] text-sm sm:text-base tabular-nums">
                 {filteredPrograms.length}
               </span>{' '}
               หลักสูตร
@@ -478,43 +479,43 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
 
             {/* Active Filter Badges */}
             {selectedLevel !== 'all' && (
-              <Badge variant="outline" className="text-xs bg-slate-50 text-slate-700 border-slate-300">
+              <Badge variant="outline" className="text-xs bg-slate-50 text-slate-700 border-slate-300 rounded-sm">
                 ระดับ: {selectedLevel === 'bachelor' ? 'ปริญญาตรี' : selectedLevel === 'master' ? 'ปริญญาโท' : 'ปริญญาเอก'}
-                <button onClick={() => setSelectedLevel('all')} className="ml-1 hover:text-red-600">×</button>
+                <button onClick={() => setSelectedLevel('all')} className="ml-1.5 hover:text-red-600 cursor-pointer">×</button>
               </Badge>
             )}
             {selectedCluster !== 'all' && (
-              <Badge variant="outline" className="text-xs bg-orange-50 text-scholar-accent border-orange-200">
+              <Badge variant="outline" className="text-xs bg-orange-50 text-primary border-orange-200 rounded-sm">
                 กลุ่ม: {INTEREST_CLUSTERS.find(c => c.id === selectedCluster)?.label}
-                <button onClick={() => setSelectedCluster('all')} className="ml-1 hover:text-red-600">×</button>
+                <button onClick={() => setSelectedCluster('all')} className="ml-1.5 hover:text-red-600 cursor-pointer">×</button>
               </Badge>
             )}
             {selectedCareer && (
-              <Badge variant="outline" className="text-xs bg-amber-50 text-amber-800 border-amber-200">
+              <Badge variant="outline" className="text-xs bg-amber-50 text-amber-900 border-amber-300 rounded-sm">
                 อาชีพ: #{selectedCareer}
-                <button onClick={() => setSelectedCareer(null)} className="ml-1 hover:text-red-600">×</button>
+                <button onClick={() => setSelectedCareer(null)} className="ml-1.5 hover:text-red-600 cursor-pointer">×</button>
               </Badge>
             )}
             {searchQuery && (
-              <Badge variant="outline" className="text-xs bg-slate-50 text-slate-700 border-slate-300">
+              <Badge variant="outline" className="text-xs bg-slate-50 text-slate-700 border-slate-300 rounded-sm">
                 คำค้น: &ldquo;{searchQuery}&rdquo;
-                <button onClick={() => setSearchQuery('')} className="ml-1 hover:text-red-600">×</button>
+                <button onClick={() => setSearchQuery('')} className="ml-1.5 hover:text-red-600 cursor-pointer">×</button>
               </Badge>
             )}
           </div>
 
           {/* View Mode Switcher */}
-          <div className="flex items-center gap-1 self-end sm:self-auto bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+          <div className="flex items-center gap-1 self-end sm:self-auto bg-slate-100 p-0.5 rounded-sm border border-border">
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => setViewMode('grid')}
-                  className={`h-7 px-2.5 rounded-md text-xs font-medium transition-all ${
+                  className={`h-7 px-2.5 rounded-sm text-xs font-medium transition-all ${
                     viewMode === 'grid'
-                      ? 'bg-white text-scholar-deep shadow-xs font-semibold'
-                      : 'text-slate-500 hover:text-slate-900 hover:bg-transparent'
+                      ? 'bg-[#0B132B] text-white font-semibold hover:bg-[#0B132B] hover:text-white'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-transparent'
                   }`}
                   aria-label="มุมมองการ์ด (Grid View)"
                 >
@@ -531,10 +532,10 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                   variant="ghost"
                   size="sm"
                   onClick={() => setViewMode('list')}
-                  className={`h-7 px-2.5 rounded-md text-xs font-medium transition-all ${
+                  className={`h-7 px-2.5 rounded-sm text-xs font-medium transition-all ${
                     viewMode === 'list'
-                      ? 'bg-white text-scholar-deep shadow-xs font-semibold'
-                      : 'text-slate-500 hover:text-slate-900 hover:bg-transparent'
+                      ? 'bg-[#0B132B] text-white font-semibold hover:bg-[#0B132B] hover:text-white'
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-transparent'
                   }`}
                   aria-label="มุมมองรายการสรุป (List View)"
                 >
@@ -554,20 +555,30 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
           viewMode === 'grid' ? (
             /* ================= GRID VIEW ================= */
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredPrograms.map((program) => {
+              <AnimatePresence mode="popLayout">
+              {filteredPrograms.map((program, idx) => {
                 const admissionUrl = getAdmissionUrl(program.degreeLevel);
                 const fallbackImage =
                   'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=2070&auto=format&fit=crop';
                 const imageUrl = program.bannerUrl || fallbackImage;
 
                 return (
-                  <Card
+                  <motion.div
                     key={program.id}
-                    className="group border-slate-200 rounded-xl overflow-hidden shadow-xs hover:shadow-md hover:border-scholar-accent/50 transition-all duration-300 flex flex-col justify-between bg-white"
+                    layout
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={{ duration: 0.28, delay: Math.min(idx * 0.04, 0.25) }}
+                    whileHover={{ y: -3, transition: { duration: 0.16 } }}
+                    className="flex"
+                  >
+                  <Card
+                    className="flex-1 group border-border rounded-sm overflow-hidden hover:border-primary transition-colors duration-200 flex flex-col justify-between bg-white"
                   >
                     <div>
                       {/* Media Header */}
-                      <div className="relative h-48 w-full bg-scholar-deep overflow-hidden">
+                      <div className="relative h-44 w-full bg-[#0B132B] overflow-hidden border-b border-border">
                         <Image
                           src={imageUrl}
                           alt={program.nameTh}
@@ -576,7 +587,7 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                           unoptimized={imageUrl.startsWith('http')}
                           className="object-cover group-hover:scale-105 transition-transform duration-500 opacity-90 group-hover:opacity-100"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-scholar-deep via-scholar-deep/40 to-transparent" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#0B132B] via-[#0B132B]/40 to-transparent" />
 
                         {/* Badges on Top */}
                         <div className="absolute top-3 left-3 flex items-center gap-1.5 z-10">
@@ -586,7 +597,7 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                         {/* Total Credits */}
                         {program.structure?.totalCredits ? (
                           <div className="absolute top-3 right-3 z-10">
-                            <Badge className="bg-white/95 backdrop-blur-xs text-scholar-deep font-bold text-xs border border-slate-200/80 shadow-xs">
+                            <Badge className="bg-white/95 text-[#0B132B] font-bold text-[11px] border border-border rounded-sm tabular-nums">
                               {program.structure.totalCredits} หน่วยกิต
                             </Badge>
                           </div>
@@ -594,7 +605,7 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
 
                         {/* Degree Title overlay */}
                         <div className="absolute bottom-3 left-3 right-3 z-10">
-                          <span className="text-amber-300 text-xs font-semibold tracking-wide drop-shadow-sm block">
+                          <span className="text-amber-300 text-xs font-semibold tracking-wide block">
                             {program.degreeTitleTh || program.degreeTitleEn || 'คณะสังคมศาสตร์'}
                           </span>
                         </div>
@@ -602,7 +613,7 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
 
                       {/* Card Body */}
                       <CardHeader className="p-5 pb-3">
-                        <CardTitle className="text-lg font-bold text-scholar-deep group-hover:text-scholar-accent transition-colors line-clamp-2 leading-snug">
+                        <CardTitle className="text-lg font-bold text-[#0B132B] group-hover:text-primary transition-colors line-clamp-2 leading-snug font-heading">
                           <Link href={`/programs/${program.code}`}>
                             {program.nameTh}
                           </Link>
@@ -617,13 +628,13 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                       <CardContent className="p-5 pt-0 space-y-3.5">
                         {/* Concentrations Section */}
                         {program.concentrations && program.concentrations.length > 0 && (
-                          <div className="pt-3 border-t border-slate-100">
+                          <div className="pt-3 border-t border-border">
                             <div className="flex items-center justify-between mb-2">
-                              <span className="text-[11px] font-bold text-scholar-deep uppercase tracking-wider flex items-center gap-1.5">
-                                <Layers className="w-3.5 h-3.5 text-scholar-accent" />
+                              <span className="text-[11px] font-bold text-[#0B132B] uppercase tracking-wider flex items-center gap-1.5">
+                                <Layers className="w-3.5 h-3.5 text-primary" />
                                 แขนงวิชา / กลุ่มวิชาเฉพาะ
                               </span>
-                              <Badge variant="outline" className="text-[10px] text-scholar-accent border-orange-200 bg-orange-50/50">
+                              <Badge variant="outline" className="text-[10px] text-primary border-orange-200 bg-orange-50/50 rounded-sm">
                                 {program.concentrations.length} แขนง
                               </Badge>
                             </div>
@@ -632,16 +643,16 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                                 <Link
                                   key={idx}
                                   href={`/programs/${program.code}/${con.code}`}
-                                  className="group/item block bg-slate-50 hover:bg-orange-50/60 border border-slate-200/70 hover:border-orange-200 rounded-lg p-2 text-xs transition-colors"
+                                  className="group/item block bg-slate-50 hover:bg-orange-50/60 border border-border hover:border-primary rounded-sm p-2 text-xs transition-colors"
                                 >
-                                  <span className="font-semibold text-scholar-deep group-hover/item:text-scholar-accent block leading-tight flex items-center justify-between">
+                                  <span className="font-semibold text-[#0B132B] group-hover/item:text-primary leading-tight flex items-center justify-between">
                                     <span className="line-clamp-1">{con.title}</span>
-                                    <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover/item:text-scholar-accent shrink-0 ml-1 transition-transform group-hover/item:translate-x-0.5" />
+                                    <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover/item:text-primary shrink-0 ml-1 transition-transform group-hover/item:translate-x-0.5" />
                                   </span>
                                 </Link>
                               ))}
                               {program.concentrations.length > 2 && (
-                                <p className="text-[11px] text-slate-400 pl-1">
+                                <p className="text-[11px] text-slate-500 pl-1">
                                   + อีก {program.concentrations.length - 2} แขนงวิชา
                                 </p>
                               )}
@@ -651,9 +662,9 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
 
                         {/* Career Chips */}
                         {program.careers && program.careers.length > 0 && (
-                          <div className="pt-3 border-t border-slate-100">
-                            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-2 flex items-center gap-1">
-                              <Briefcase className="w-3.5 h-3.5 text-amber-600" />
+                          <div className="pt-3 border-t border-border">
+                            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center gap-1">
+                              <Briefcase className="w-3.5 h-3.5 text-primary" />
                               สายอาชีพเด่นเมื่อสำเร็จการศึกษา
                             </span>
                             <div className="flex flex-wrap gap-1.5">
@@ -661,13 +672,13 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                                 <Badge
                                   key={i}
                                   variant="secondary"
-                                  className="bg-slate-100 text-slate-700 text-[11px] font-normal hover:bg-slate-200 rounded-md"
+                                  className="bg-slate-100 text-slate-700 text-[11px] font-normal hover:bg-slate-200 rounded-sm"
                                 >
                                   {career}
                                 </Badge>
                               ))}
                               {program.careers.length > 3 && (
-                                <Badge variant="outline" className="text-slate-400 text-[11px] font-normal rounded-md">
+                                <Badge variant="outline" className="text-slate-500 text-[11px] font-normal rounded-sm">
                                   +{program.careers.length - 3}
                                 </Badge>
                               )}
@@ -678,7 +689,7 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                     </div>
 
                     {/* Card Footer Actions */}
-                    <CardFooter className="p-4 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <CardFooter className="p-4 bg-slate-50/80 border-t border-border flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1">
                         <Tooltip>
                           <TooltipTrigger asChild>
@@ -686,7 +697,7 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                               variant="outline"
                               size="sm"
                               onClick={() => setPreviewProgram(program)}
-                              className="h-8 px-2.5 text-xs text-slate-700 border-slate-300 hover:bg-white"
+                              className="h-8 px-2.5 text-xs text-slate-700 border-slate-300 hover:bg-white rounded-sm"
                             >
                               <Eye className="w-3.5 h-3.5 mr-1 text-slate-500" />
                               <span>ดูสรุป</span>
@@ -699,7 +710,7 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                           asChild
                           variant="ghost"
                           size="sm"
-                          className="h-8 px-2 text-xs font-semibold text-scholar-deep hover:text-scholar-accent hover:bg-white"
+                          className="h-8 px-2 text-xs font-semibold text-[#0B132B] hover:text-primary hover:bg-white rounded-sm"
                         >
                           <Link href={`/programs/${program.code}`}>
                             <span>รายละเอียด</span>
@@ -711,7 +722,7 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                       <Button
                         asChild
                         size="sm"
-                        className="h-8 px-3 bg-scholar-accent hover:bg-[#A3350A] text-white text-xs font-semibold shadow-2xs"
+                        className="h-8 px-3 bg-primary hover:bg-primary/90 text-white text-xs font-semibold rounded-sm"
                       >
                         <a
                           href={admissionUrl}
@@ -725,26 +736,36 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                       </Button>
                     </CardFooter>
                   </Card>
+                  </motion.div>
                 );
               })}
+              </AnimatePresence>
             </div>
           ) : (
             /* ================= LIST VIEW (COMPARISON ROW) ================= */
             <div className="space-y-3.5">
-              {filteredPrograms.map((program) => {
+              <AnimatePresence mode="popLayout">
+              {filteredPrograms.map((program, idx) => {
                 const admissionUrl = getAdmissionUrl(program.degreeLevel);
                 const fallbackImage =
                   'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=2070&auto=format&fit=crop';
                 const imageUrl = program.bannerUrl || fallbackImage;
 
                 return (
-                  <Card
+                  <motion.div
                     key={program.id}
-                    className="border-slate-200 rounded-xl overflow-hidden shadow-xs hover:shadow-md hover:border-scholar-accent/50 transition-all duration-200 bg-white"
+                    layout
+                    initial={{ opacity: 0, x: -8 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.24, delay: Math.min(idx * 0.03, 0.2) }}
+                  >
+                  <Card
+                    className="border-border rounded-sm overflow-hidden hover:border-primary transition-colors duration-200 bg-white"
                   >
                     <div className="flex flex-col md:flex-row items-stretch">
                       {/* Left Thumbnail Banner */}
-                      <div className="relative w-full md:w-56 h-36 md:h-auto shrink-0 bg-scholar-deep">
+                      <div className="relative w-full md:w-56 h-36 md:h-auto shrink-0 bg-[#0B132B]">
                         <Image
                           src={imageUrl}
                           alt={program.nameTh}
@@ -753,13 +774,13 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                           unoptimized={imageUrl.startsWith('http')}
                           className="object-cover opacity-90"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-scholar-deep via-scholar-deep/40 to-transparent" />
+                        <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-[#0B132B] via-[#0B132B]/40 to-transparent" />
                         <div className="absolute top-3 left-3 z-10">
                           {renderDegreeLevelBadge(program.degreeLevel)}
                         </div>
                         {program.structure?.totalCredits ? (
                           <div className="absolute bottom-3 left-3 z-10">
-                            <Badge className="bg-white/95 text-scholar-deep font-bold text-[11px] border border-slate-200">
+                            <Badge className="bg-white/95 text-[#0B132B] font-bold text-[11px] border border-border rounded-sm tabular-nums">
                               {program.structure.totalCredits} หน่วยกิต
                             </Badge>
                           </div>
@@ -771,16 +792,16 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                         <div>
                           <div className="flex items-start justify-between gap-3 mb-1.5">
                             <div>
-                              <span className="text-xs font-semibold text-amber-700 block mb-0.5">
+                              <span className="text-xs font-semibold text-primary block mb-0.5">
                                 {program.degreeTitleTh || program.degreeTitleEn}
                               </span>
-                              <h3 className="text-base sm:text-lg font-bold text-scholar-deep hover:text-scholar-accent transition-colors">
+                              <h3 className="text-base sm:text-lg font-bold text-[#0B132B] hover:text-primary transition-colors font-heading">
                                 <Link href={`/programs/${program.code}`}>
                                   {program.nameTh}
                                 </Link>
                               </h3>
                             </div>
-                            <Badge variant="outline" className="font-mono text-xs text-slate-500 shrink-0">
+                            <Badge variant="outline" className="font-mono text-xs text-slate-600 border-border rounded-sm shrink-0">
                               {program.code.toUpperCase()}
                             </Badge>
                           </div>
@@ -794,8 +815,8 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                           {/* Chips: Concentrations & Careers */}
                           <div className="flex flex-wrap items-center gap-2 pt-1">
                             {program.concentrations && program.concentrations.length > 0 && (
-                              <div className="flex items-center gap-1 text-[11px] text-slate-700 bg-orange-50 border border-orange-200/80 px-2 py-0.5 rounded-md">
-                                <Layers className="w-3 h-3 text-scholar-accent" />
+                              <div className="flex items-center gap-1 text-[11px] text-slate-700 bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-sm">
+                                <Layers className="w-3 h-3 text-primary" />
                                 <span>{program.concentrations.length} แขนงวิชา</span>
                               </div>
                             )}
@@ -806,13 +827,13 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                                   <Badge
                                     key={i}
                                     variant="secondary"
-                                    className="bg-slate-100 text-slate-700 text-[11px] font-normal rounded-md"
+                                    className="bg-slate-100 text-slate-700 text-[11px] font-normal rounded-sm"
                                   >
                                     {career}
                                   </Badge>
                                 ))}
                                 {program.careers.length > 3 && (
-                                  <span className="text-[11px] text-slate-400">
+                                  <span className="text-[11px] text-slate-500">
                                     +{program.careers.length - 3}
                                   </span>
                                 )}
@@ -822,12 +843,12 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                         </div>
 
                         {/* Action buttons inside row */}
-                        <div className="flex items-center justify-end gap-2 pt-3 mt-3 border-t border-slate-100">
+                        <div className="flex items-center justify-end gap-2 pt-3 mt-3 border-t border-border">
                           <Button
                             variant="outline"
                             size="sm"
                             onClick={() => setPreviewProgram(program)}
-                            className="h-8 px-3 text-xs text-slate-700 border-slate-300 hover:bg-slate-50"
+                            className="h-8 px-3 text-xs text-slate-700 border-slate-300 hover:bg-slate-50 rounded-sm"
                           >
                             <Eye className="w-3.5 h-3.5 mr-1 text-slate-500" />
                             <span>ดูสรุป</span>
@@ -837,7 +858,7 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                             asChild
                             variant="outline"
                             size="sm"
-                            className="h-8 px-3 text-xs font-semibold text-scholar-deep border-slate-300 hover:bg-slate-50"
+                            className="h-8 px-3 text-xs font-semibold text-[#0B132B] border-slate-300 hover:bg-slate-50 rounded-sm"
                           >
                             <Link href={`/programs/${program.code}`}>
                               <span>รายละเอียด</span>
@@ -848,7 +869,7 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                           <Button
                             asChild
                             size="sm"
-                            className="h-8 px-3.5 bg-scholar-accent hover:bg-[#A3350A] text-white text-xs font-semibold shadow-2xs"
+                            className="h-8 px-3.5 bg-primary hover:bg-primary/90 text-white text-xs font-semibold rounded-sm"
                           >
                             <a
                               href={admissionUrl}
@@ -864,17 +885,19 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                       </div>
                     </div>
                   </Card>
+                  </motion.div>
                 );
               })}
+              </AnimatePresence>
             </div>
           )
         ) : (
           /* ================= EMPTY STATE ================= */
-          <div className="bg-white border border-slate-200 rounded-xl p-12 text-center shadow-xs">
-            <div className="w-14 h-14 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-3.5 text-slate-400">
+          <div className="bg-white border border-border rounded-sm p-12 text-center">
+            <div className="w-14 h-14 bg-slate-100 border border-border rounded-sm flex items-center justify-center mx-auto mb-3.5 text-slate-500">
               <Search className="w-7 h-7" />
             </div>
-            <h3 className="text-base sm:text-lg font-bold text-scholar-deep mb-1.5">
+            <h3 className="text-base sm:text-lg font-bold text-[#0B132B] mb-1.5">
               ไม่พบหลักสูตรที่ตรงกับเงื่อนไขการค้นหา
             </h3>
             <p className="text-xs sm:text-sm text-slate-500 mb-5 max-w-md mx-auto leading-relaxed">
@@ -882,7 +905,7 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
             </p>
             <Button
               onClick={resetFilters}
-              className="bg-scholar-deep hover:bg-scholar-deep/90 text-white text-xs font-semibold px-6"
+              className="bg-[#0B132B] hover:bg-[#0B132B]/90 text-white text-xs font-semibold px-6 rounded-sm"
             >
               <FilterX className="w-3.5 h-3.5 mr-1.5" />
               รีเซ็ตตัวกรองทั้งหมด
@@ -895,20 +918,20 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
             ========================================================================= */}
         <Dialog open={!!previewProgram} onOpenChange={(open) => !open && setPreviewProgram(null)}>
           {previewProgram && (
-            <DialogContent className="max-w-2xl sm:max-w-3xl max-h-[85vh] overflow-y-auto p-0 rounded-xl gap-0 border-slate-200">
+            <DialogContent className="max-w-2xl sm:max-w-3xl max-h-[85vh] overflow-y-auto p-0 rounded-sm gap-0 border-border">
               {/* Modal Banner Header */}
-              <div className="relative h-44 w-full bg-scholar-deep overflow-hidden">
+              <div className="relative h-44 w-full bg-[#0B132B] overflow-hidden border-b-4 border-primary">
                 <Image
                   src={previewProgram.bannerUrl || 'https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=2070&auto=format&fit=crop'}
                   alt={previewProgram.nameTh}
                   fill
                   className="object-cover opacity-80"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-scholar-deep via-scholar-deep/60 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0B132B] via-[#0B132B]/65 to-transparent" />
                 
                 <div className="absolute top-4 left-4 flex items-center gap-2 z-10">
                   {renderDegreeLevelBadge(previewProgram.degreeLevel)}
-                  <Badge variant="outline" className="bg-white/20 text-white border-white/30 text-xs font-mono">
+                  <Badge variant="outline" className="bg-white/15 text-white border-white/30 text-xs font-mono rounded-sm">
                     CODE: {previewProgram.code.toUpperCase()}
                   </Badge>
                 </div>
@@ -918,7 +941,7 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                     <span className="text-amber-300 text-xs font-semibold block mb-0.5">
                       {previewProgram.degreeTitleTh || previewProgram.degreeTitleEn}
                     </span>
-                    <DialogTitle className="text-xl sm:text-2xl font-bold text-white font-heading leading-tight drop-shadow-sm">
+                    <DialogTitle className="text-xl sm:text-2xl font-bold text-white font-heading leading-tight">
                       {previewProgram.nameTh}
                     </DialogTitle>
                     <DialogDescription className="sr-only">
@@ -934,7 +957,7 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                 {previewProgram.description && (
                   <div>
                     <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5 flex items-center gap-1.5">
-                      <Info className="w-3.5 h-3.5 text-scholar-deep" />
+                      <Info className="w-3.5 h-3.5 text-[#0B132B]" />
                       ภาพรวมหลักสูตร
                     </h4>
                     <p className="text-slate-700 leading-relaxed text-xs sm:text-sm">
@@ -945,33 +968,33 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
 
                 {/* Credit Structure Grid */}
                 {previewProgram.structure && (
-                  <div className="bg-slate-50 border border-slate-200/80 rounded-lg p-4">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-scholar-deep mb-3 flex items-center gap-1.5">
-                      <GraduationCap className="w-4 h-4 text-scholar-accent" />
+                  <div className="bg-slate-50 border border-border rounded-sm p-4">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-[#0B132B] mb-3 flex items-center gap-1.5">
+                      <GraduationCap className="w-4 h-4 text-primary" />
                       โครงสร้างหลักสูตร (จำนวนหน่วยกิต)
                     </h4>
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
-                      <div className="bg-white border border-slate-200 p-2.5 rounded-md shadow-2xs">
+                      <div className="bg-white border border-border p-2.5 rounded-sm">
                         <span className="text-[11px] text-slate-500 block">หน่วยกิตรวม</span>
-                        <span className="text-lg font-bold text-scholar-deep">
+                        <span className="text-lg font-bold text-[#0B132B] tabular-nums">
                           {previewProgram.structure.totalCredits || '-'}
                         </span>
                       </div>
-                      <div className="bg-white border border-slate-200 p-2.5 rounded-md shadow-2xs">
+                      <div className="bg-white border border-border p-2.5 rounded-sm">
                         <span className="text-[11px] text-slate-500 block">หมวดศึกษาทั่วไป</span>
-                        <span className="text-lg font-bold text-slate-700">
+                        <span className="text-lg font-bold text-slate-700 tabular-nums">
                           {previewProgram.structure.general || '-'}
                         </span>
                       </div>
-                      <div className="bg-white border border-slate-200 p-2.5 rounded-md shadow-2xs">
+                      <div className="bg-white border border-border p-2.5 rounded-sm">
                         <span className="text-[11px] text-slate-500 block">หมวดวิชาเฉพาะ</span>
-                        <span className="text-lg font-bold text-slate-700">
+                        <span className="text-lg font-bold text-slate-700 tabular-nums">
                           {previewProgram.structure.major || '-'}
                         </span>
                       </div>
-                      <div className="bg-white border border-slate-200 p-2.5 rounded-md shadow-2xs">
+                      <div className="bg-white border border-border p-2.5 rounded-sm">
                         <span className="text-[11px] text-slate-500 block">หมวดเลือกเสรี</span>
-                        <span className="text-lg font-bold text-slate-700">
+                        <span className="text-lg font-bold text-slate-700 tabular-nums">
                           {previewProgram.structure.freeElective || '-'}
                         </span>
                       </div>
@@ -982,12 +1005,12 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                 {/* Concentrations List */}
                 {previewProgram.concentrations && previewProgram.concentrations.length > 0 && (
                   <div>
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-scholar-deep mb-2.5 flex items-center justify-between">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-[#0B132B] mb-2.5 flex items-center justify-between">
                       <span className="flex items-center gap-1.5">
-                        <Layers className="w-3.5 h-3.5 text-scholar-accent" />
+                        <Layers className="w-3.5 h-3.5 text-primary" />
                         แขนงวิชา / กลุ่มวิชาเฉพาะที่เปิดสอน
                       </span>
-                      <span className="text-[11px] text-scholar-accent font-semibold">
+                      <span className="text-[11px] text-primary font-semibold">
                         {previewProgram.concentrations.length} แขนง
                       </span>
                     </h4>
@@ -997,9 +1020,9 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                           key={idx}
                           href={`/programs/${previewProgram.code}/${con.code}`}
                           onClick={() => setPreviewProgram(null)}
-                          className="p-3 rounded-lg border border-slate-200 hover:border-scholar-accent bg-white hover:bg-orange-50/40 transition-colors block group"
+                          className="p-3 rounded-sm border border-border hover:border-primary bg-white hover:bg-orange-50/40 transition-colors block group"
                         >
-                          <span className="text-xs font-bold text-scholar-deep group-hover:text-scholar-accent flex items-center justify-between">
+                          <span className="text-xs font-bold text-[#0B132B] group-hover:text-primary flex items-center justify-between">
                             <span>{con.title}</span>
                             <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
                           </span>
@@ -1018,7 +1041,7 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                 {previewProgram.careers && previewProgram.careers.length > 0 && (
                   <div>
                     <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
-                      <Briefcase className="w-3.5 h-3.5 text-amber-600" />
+                      <Briefcase className="w-3.5 h-3.5 text-primary" />
                       สายอาชีพเมื่อสำเร็จการศึกษา
                     </h4>
                     <div className="flex flex-wrap gap-1.5">
@@ -1026,7 +1049,7 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                         <Badge
                           key={i}
                           variant="secondary"
-                          className="bg-slate-100 text-slate-700 text-xs font-normal"
+                          className="bg-slate-100 text-slate-700 text-xs font-normal rounded-sm"
                         >
                           #{career}
                         </Badge>
@@ -1037,7 +1060,7 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
 
                 {/* Curriculum Doc Link */}
                 {previewProgram.curriculumUrl && (
-                  <div className="p-3 bg-amber-50/70 border border-amber-200/80 rounded-lg flex items-center justify-between gap-3 text-xs">
+                  <div className="p-3 bg-amber-50/70 border border-amber-200 rounded-sm flex items-center justify-between gap-3 text-xs">
                     <div className="flex items-center gap-2 text-amber-900">
                       <FileText className="w-4 h-4 text-amber-700 shrink-0" />
                       <span>เอกสารหลักสูตรฉบับเต็ม (มคอ.2) พร้อมให้ดาวน์โหลด</span>
@@ -1056,12 +1079,12 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
               </div>
 
               {/* Modal Footer */}
-              <DialogFooter className="p-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2.5">
+              <DialogFooter className="p-4 bg-slate-50 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-2.5">
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => handleCopyLink(previewProgram.code)}
-                  className="text-xs text-slate-700 border-slate-300 w-full sm:w-auto"
+                  className="text-xs text-slate-700 border-slate-300 w-full sm:w-auto rounded-sm"
                 >
                   {copiedLink ? (
                     <>
@@ -1081,7 +1104,7 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                     asChild
                     variant="outline"
                     size="sm"
-                    className="border-slate-300 text-scholar-deep hover:bg-slate-100 text-xs font-semibold flex-1 sm:flex-initial"
+                    className="border-slate-300 text-[#0B132B] hover:bg-slate-100 text-xs font-semibold flex-1 sm:flex-initial rounded-sm"
                   >
                     <Link
                       href={`/programs/${previewProgram.code}`}
@@ -1095,7 +1118,7 @@ export default function ProgramsExplorerClient({ programs, initialLevel }: Props
                   <Button
                     asChild
                     size="sm"
-                    className="bg-scholar-accent hover:bg-[#A3350A] text-white text-xs font-semibold shadow-2xs flex-1 sm:flex-initial"
+                    className="bg-primary hover:bg-primary/90 text-white text-xs font-semibold flex-1 sm:flex-initial rounded-sm"
                   >
                     <a
                       href={getAdmissionUrl(previewProgram.degreeLevel)}

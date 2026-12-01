@@ -4,7 +4,7 @@ import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'motion/react';
-import { Sparkles, MapPin, Users, ArrowRight, Award, Eye } from 'lucide-react';
+import { MapPin, Users, ArrowRight, Award, Eye } from 'lucide-react';
 import { AcademicServiceItem, getServiceTypeConfig, getStatusConfig } from '@/lib/academic-services';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -36,9 +36,9 @@ export default function AcademicServicesFlagship({
         <div className="flex items-center gap-2">
           <Badge
             variant="outline"
-            className="rounded-sm border-primary/30 bg-primary/10 text-primary text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5"
+            className="rounded-sm border-primary/30 bg-primary/10 text-primary text-xs font-mono font-semibold uppercase tracking-wider px-2.5 py-0.5"
           >
-            <Sparkles className="w-3 h-3 mr-1" /> Flagship Initiative
+            Flagship Initiative
           </Badge>
           <span className="text-xs text-slate-500 hidden sm:inline">
             โครงการยุทธศาสตร์พัฒนาเชิงพื้นที่เด่น

@@ -40,17 +40,8 @@ export default function AcademicServicesRequestCTA() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.6 }}
-        className="relative bg-gradient-to-br from-[#0B132B] via-[#0E1A38] to-[#0B132B] text-white rounded-sm border border-slate-800 p-8 sm:p-10 lg:p-12 overflow-hidden shadow-sm"
+        className="relative bg-[#0B132B] text-white rounded-sm border border-[#0B132B] border-t-4 border-t-primary p-8 sm:p-10 lg:p-12 overflow-hidden"
       >
-        {/* Subtle geometric dot grid background */}
-        <div
-          className="absolute inset-0 opacity-[0.06] bg-[radial-gradient(#F59E0B_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none"
-          aria-hidden="true"
-        />
-        <div
-          className="absolute -bottom-24 -right-24 w-80 h-80 bg-primary/20 rounded-full blur-3xl pointer-events-none"
-          aria-hidden="true"
-        />
 
         <div className="relative z-10 max-w-4xl mx-auto text-center mb-10">
           <span className="text-amber-400 font-semibold text-xs uppercase tracking-widest block mb-2 font-mono">

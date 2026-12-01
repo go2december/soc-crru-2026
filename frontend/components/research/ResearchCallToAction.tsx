@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { motion } from 'motion/react';
-import { Send, HandHeart, PhoneCall, ArrowRight, Sparkles } from 'lucide-react';
+import { Send, HandHeart, PhoneCall, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export default function ResearchCallToAction() {
@@ -39,16 +39,15 @@ export default function ResearchCallToAction() {
 
   return (
     <section className="mt-16 sm:mt-20">
-      <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-2xl p-8 md:p-12 text-white border border-slate-700/80 shadow-lg">
+      <div className="bg-[#0B132B] rounded-sm p-8 md:p-12 text-white border border-[#0B132B] border-t-4 border-t-primary">
         <motion.div 
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           className="max-w-3xl mb-8"
         >
-          <div className="inline-flex items-center gap-2 text-xs font-semibold text-scholar-gold uppercase tracking-wider mb-2">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Research & Collaboration Portal</span>
+          <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-amber-300 uppercase tracking-wider mb-2">
+            <span>Research &amp; Collaboration Portal</span>
           </div>
           <h2 className="text-2xl md:text-3xl font-bold font-heading text-white">
             ร่วมสร้างสรรค์ผลงานวิจัยและขับเคลื่อนสังคมไปกับเรา
@@ -71,13 +70,13 @@ export default function ResearchCallToAction() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.35, delay: idx * 0.08 }}
                 whileHover={{ y: -3, transition: { duration: 0.18 } }}
-                className="bg-white rounded-xl p-6 text-slate-800 flex flex-col justify-between shadow-xs border border-slate-100"
+                className="bg-white rounded-sm p-6 text-slate-800 flex flex-col justify-between border border-border"
               >
                 <div>
-                  <div className={`w-11 h-11 rounded-lg flex items-center justify-center mb-4 border ${card.color}`}>
+                  <div className={`w-11 h-11 rounded-sm flex items-center justify-center mb-4 border ${card.color}`}>
                     <IconComponent className="w-5 h-5" />
                   </div>
-                  <h3 className="text-base font-bold text-slate-900 font-heading mb-1.5">
+                  <h3 className="text-base font-bold text-[#0B132B] font-heading mb-1.5">
                     {card.title}
                   </h3>
                   <p className="text-xs text-slate-600 leading-relaxed mb-6 font-light">
@@ -87,7 +86,7 @@ export default function ResearchCallToAction() {
 
                 <Button
                   asChild
-                  className={`w-full py-2.5 px-4 rounded-lg text-xs font-semibold transition-all ${card.btnStyle}`}
+                  className={`w-full py-2.5 px-4 rounded-sm text-xs font-semibold transition-colors ${card.btnStyle}`}
                 >
                   <Link href={card.href} className="inline-flex items-center justify-center gap-1.5">
                     <span>{card.actionText}</span>

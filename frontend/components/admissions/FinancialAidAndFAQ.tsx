@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { HelpCircle, ChevronDown, Coins, Award, ShieldCheck, HeartHandshake } from 'lucide-react';
 
 interface FaqItem {
@@ -43,7 +44,13 @@ export default function FinancialAidAndFAQ() {
     };
 
     return (
-        <section className="space-y-6">
+        <motion.section
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-40px' }}
+            transition={{ duration: 0.38 }}
+            className="space-y-6"
+        >
             <div className="border-b border-slate-200 pb-4">
                 <span className="text-xs font-bold text-[#C2410C] uppercase tracking-wider">
                     การสนับสนุนและคำถามพบบ่อย
@@ -55,8 +62,8 @@ export default function FinancialAidAndFAQ() {
 
             {/* Financial Aid Highlights (3 Cards) */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs space-y-2">
-                    <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                <div className="bg-white p-5 rounded-sm border border-border border-t-4 border-t-emerald-700 space-y-2">
+                    <div className="w-10 h-10 rounded-sm bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center">
                         <Coins className="w-5 h-5" strokeWidth={1.75} />
                     </div>
                     <h3 className="font-bold text-[#0B132B] text-base font-heading">
@@ -67,8 +74,8 @@ export default function FinancialAidAndFAQ() {
                     </p>
                 </div>
 
-                <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs space-y-2">
-                    <div className="w-10 h-10 rounded-lg bg-amber-50 text-amber-800 flex items-center justify-center">
+                <div className="bg-white p-5 rounded-sm border border-border border-t-4 border-t-primary space-y-2">
+                    <div className="w-10 h-10 rounded-sm bg-amber-50 border border-amber-200 text-amber-800 flex items-center justify-center">
                         <Award className="w-5 h-5" strokeWidth={1.75} />
                     </div>
                     <h3 className="font-bold text-[#0B132B] text-base font-heading">
@@ -79,8 +86,8 @@ export default function FinancialAidAndFAQ() {
                     </p>
                 </div>
 
-                <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs space-y-2">
-                    <div className="w-10 h-10 rounded-lg bg-sky-50 text-sky-800 flex items-center justify-center">
+                <div className="bg-white p-5 rounded-sm border border-border border-t-4 border-t-[#0B132B] space-y-2">
+                    <div className="w-10 h-10 rounded-sm bg-slate-100 border border-border text-[#0B132B] flex items-center justify-center">
                         <HeartHandshake className="w-5 h-5" strokeWidth={1.75} />
                     </div>
                     <h3 className="font-bold text-[#0B132B] text-base font-heading">
@@ -93,15 +100,15 @@ export default function FinancialAidAndFAQ() {
             </div>
 
             {/* FAQ Accordion */}
-            <div className="bg-white rounded-xl border border-slate-200/90 shadow-sm p-6 space-y-4">
-                <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
-                    <HelpCircle className="w-5 h-5 text-[#C2410C]" strokeWidth={1.75} />
+            <div className="bg-white rounded-sm border border-border p-6 space-y-4">
+                <div className="flex items-center gap-2 pb-3 border-b border-border">
+                    <HelpCircle className="w-5 h-5 text-primary" strokeWidth={1.75} />
                     <h3 className="text-base sm:text-lg font-bold text-[#0B132B] font-heading">
                         คำถามที่พบบ่อยเกี่ยวกับการรับสมัคร (FAQ)
                     </h3>
                 </div>
 
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-border">
                     {FAQS.map((faq, idx) => {
                         const isOpen = openIndex === idx;
                         return (
@@ -109,26 +116,36 @@ export default function FinancialAidAndFAQ() {
                                 <button
                                     type="button"
                                     onClick={() => toggleFaq(idx)}
-                                    className="w-full flex items-center justify-between text-left gap-4 py-1 text-sm font-bold text-[#0B132B] hover:text-[#C2410C] transition-colors cursor-pointer"
+                                    className="w-full flex items-center justify-between text-left gap-4 py-1 text-sm font-bold text-[#0B132B] hover:text-primary transition-colors cursor-pointer"
                                     aria-expanded={isOpen}
                                 >
                                     <span>{faq.question}</span>
                                     <ChevronDown
                                         className={`w-4 h-4 shrink-0 text-slate-400 transition-transform duration-200 ${
-                                            isOpen ? 'rotate-180 text-[#C2410C]' : ''
+                                            isOpen ? 'rotate-180 text-primary' : ''
                                         }`}
                                     />
                                 </button>
+                                <AnimatePresence initial={false}>
                                 {isOpen && (
-                                    <div className="pt-2 pb-1 text-xs sm:text-sm text-slate-600 leading-relaxed">
-                                        {faq.answer}
-                                    </div>
+                                    <motion.div
+                                        initial={{ opacity: 0, height: 0 }}
+                                        animate={{ opacity: 1, height: 'auto' }}
+                                        exit={{ opacity: 0, height: 0 }}
+                                        transition={{ duration: 0.22 }}
+                                        className="overflow-hidden"
+                                    >
+                                        <div className="mt-2 pl-4 border-l-2 border-primary text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                            {faq.answer}
+                                        </div>
+                                    </motion.div>
                                 )}
+                                </AnimatePresence>
                             </div>
                         );
                     })}
                 </div>
             </div>
-        </section>
+        </motion.section>
     );
 }

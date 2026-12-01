@@ -65,19 +65,10 @@ export interface SiteSettings {
   announcementText: string;
   announcementLink: string;
   isAnnouncementActive: boolean;
-  heroHeadlineTh?: string;
-  heroSubtextTh?: string;
 
   manualProgramsCount?: number | null;
-  employabilityRate: string;
-  manualPartnershipsCount?: number | null;
-  lecturersRate: string;
 
-  communitiesCount: string;
-  manualInnovationsCount?: number | null;
-  manualMousCount?: number | null;
-  employerSatisfactionRate: string;
-
+  aboutImageUrl?: string | null;
   historyFoundedYear: string;
   historyContentTh: string;
   philosophyTh: string;
@@ -94,14 +85,9 @@ export interface SiteSettings {
 
   computedMetrics?: {
     programsCount: number;
-    partnershipsCount: number;
-    mousCount: number;
-    innovationsCount: number;
   };
   liveDbCounts?: {
     programs: number;
-    mous: number;
-    research: number;
   };
 }
 
@@ -110,20 +96,10 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   announcementText: 'เปิดรับสมัครนักศึกษาใหม่ TCAS 2569 รอบ Portfolio',
   announcementLink: '/admissions',
   isAnnouncementActive: true,
-  heroHeadlineTh: 'ศาสตร์แห่งมนุษย์และสังคม เพื่อการพัฒนาล้านนาสู่สากล',
-  heroSubtextTh:
-    'สำนักวิชาสังคมศาสตร์ มหาวิทยาลัยราชภัฏเชียงราย มุ่งสร้างบัณฑิตนักปฏิบัติที่มีจิตสำนึกชุมชน เข้าใจพลวัตสังคมโลก และขับเคลื่อนการพัฒนาอย่างยั่งยืน',
 
   manualProgramsCount: null,
-  employabilityRate: '94.8%',
-  manualPartnershipsCount: null,
-  lecturersRate: '100%',
 
-  communitiesCount: '150+',
-  manualInnovationsCount: null,
-  manualMousCount: null,
-  employerSatisfactionRate: '98%',
-
+  aboutImageUrl: null,
   historyFoundedYear: '2546',
   historyContentTh: `คณะสังคมศาสตร์ ได้ก่อตั้งมาตั้งแต่ปี พ.ศ. 2546 โดยเป็นหน่วยงานที่อยู่ภายใต้โครงสร้างภายในของมหาวิทยาลัย มีหน้าที่และการบริหารจัดการศึกษาเทียบเท่ากับหน่วยงานที่อยู่ในโครงสร้างตามกฎหมายของมหาวิทยาลัย
 
@@ -187,123 +163,166 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
 
   structureDeputies: [
     {
-      title: 'รองคณบดีฝ่ายวิชาการและวิจัย',
-      sub: 'Academic & Research Affairs',
-      desc: 'กำกับดูแลงานหลักสูตร การจัดการเรียนการสอน งานวิจัย และประกันคุณภาพการศึกษา',
-      accent: 'border-t-4 border-amber-500',
-      tag: 'Academic',
-    },
-    {
-      title: 'รองคณบดีฝ่ายบริหารและยุทธศาสตร์',
-      sub: 'Administrative & Strategic Affairs',
-      desc: 'กำกับดูแลงานบริหารทั่วไป งานนโยบายและแผน งบประมาณ การเงินและพัสดุ',
+      title: 'รองคณบดีด้านงานจัดการศึกษา',
+      sub: 'Education Management',
+      desc: 'กำกับดูแลงานจัดการศึกษา หลักสูตร และการเรียนการสอนระดับปริญญาตรีและบัณฑิตศึกษา',
       accent: 'border-t-4 border-[#C2410C]',
-      tag: 'Strategy',
+      tag: 'Deputy Dean',
     },
     {
-      title: 'รองคณบดีฝ่ายพัฒนานักศึกษาและทำนุบำรุงศิลปวัฒนธรรม',
-      sub: 'Student Affairs & Cultural Arts',
-      desc: 'กำกับดูแลกิจกรรมพัฒนานักศึกษา ทุนการศึกษา วินัยนักศึกษา และงานศิลปวัฒนธรรม',
-      accent: 'border-t-4 border-[#581C87]',
-      tag: 'Student Affairs',
+      title: 'รองคณบดีด้านงานวิจัยและพัฒนา งานฝึกอบรมและบริการวิชาการ',
+      sub: 'Research, Training & Academic Services',
+      desc: 'กำกับดูแลงานวิจัย นวัตกรรม งานฝึกอบรม และบริการวิชาการแก่สังคม',
+      accent: 'border-t-4 border-[#C2410C]',
+      tag: 'Deputy Dean',
+    },
+    {
+      title: 'ผู้ช่วยคณบดีด้านงานจัดการศึกษา (ประกันคุณภาพการศึกษา)',
+      sub: 'Quality Assurance',
+      desc: 'กำกับดูแลระบบและกลไกการประกันคุณภาพการศึกษาของคณะ',
+      accent: 'border-t-4 border-[#0B132B]',
+      tag: 'Assistant Dean',
+    },
+    {
+      title: 'ผู้ช่วยคณบดีด้านงานพัฒนานักศึกษา',
+      sub: 'Student Affairs',
+      desc: 'กำกับดูแลกิจกรรมพัฒนานักศึกษา สวัสดิการ และทุนการศึกษา',
+      accent: 'border-t-4 border-[#0B132B]',
+      tag: 'Assistant Dean',
+    },
+    {
+      title: 'ผู้ช่วยคณบดีด้านงานทำนุบำรุงศิลปะและวัฒนธรรม',
+      sub: 'Arts & Cultural Preservation',
+      desc: 'กำกับดูแลงานสืบสานและทำนุบำรุงศิลปวัฒนธรรมล้านนาและท้องถิ่น',
+      accent: 'border-t-4 border-[#0B132B]',
+      tag: 'Assistant Dean',
     },
   ],
 
   structureOfficeUnits: [
     {
-      name: 'งานบริหารทั่วไป',
-      en: 'General Administration',
-      desc: 'งานสารบรรณ ธุรการ บุคลากร ประชาสัมพันธ์ และอาคารสถานที่',
+      name: 'งานบริหารงานทั่วไป',
+      en: 'General Administration (สำนักงานคณบดี)',
+      desc: 'รับผิดชอบงานสารบรรณ ธุรการ บุคลากร อาคารสถานที่ และสำนักงานคณบดี',
     },
     {
-      name: 'งานนโยบายและแผน',
-      en: 'Policy & Planning',
-      desc: 'จัดทำแผนยุทธศาสตร์ แผนปฏิบัติการประจำปี และติดตามผลสัมฤทธิ์',
+      name: 'งานจัดการศึกษา',
+      en: 'Education Management',
+      desc: 'รับผิดชอบงานบริการการศึกษา ระดับปริญญาตรี และระดับบัณฑิตศึกษา',
     },
     {
-      name: 'งานการเงินและพัสดุ',
-      en: 'Finance & Procurement',
-      desc: 'บริหารงบประมาณ จัดซื้อจัดจ้าง บัญชี และพัสดุครุภัณฑ์',
+      name: 'งานวิจัยและบริการวิชาการ',
+      en: 'Research & Academic Services',
+      desc: 'ส่งเสริมและสนับสนุนโครงการวิจัย งานฝึกอบรม และบริการวิชาการแก่ชุมชน',
     },
     {
-      name: 'งานบริการการศึกษา',
-      en: 'Educational Services',
-      desc: 'ทะเบียนและประเมินผล จัดตารางสอน สหกิจศึกษา และงานบัณฑิตศึกษา',
+      name: 'งานพัฒนานักศึกษา',
+      en: 'Student Development',
+      desc: 'จัดกิจกรรมเสริมหลักสูตร ทุนการศึกษา และพัฒนานักศึกษา',
+    },
+    {
+      name: 'งานทำนุบำรุงศิลปวัฒนธรรม',
+      en: 'Arts & Culture Preservation',
+      desc: 'อนุรักษ์ สืบสาน และเผยแพร่ศิลปวัฒนธรรมท้องถิ่นล้านนา',
     },
   ],
 
   structureSections: [
     {
       id: "executives",
-      title: "คณะผู้บริหารและรองคณบดี",
-      titleEn: "Executive Board & Deputy Deans",
-      description: "กำกับดูแลและบริหารงานตามพันธกิจของคณะสังคมศาสตร์",
+      title: "คณะผู้บริหาร (รองคณบดีและผู้ช่วยคณบดี)",
+      titleEn: "Executive Board",
+      description: "กำกับดูแลและบริหารงานตามพันธกิจของคณะสังคมศาสตร์ (ที่ปรึกษา: กรรมการผู้ทรงคุณวุฒิ)",
       displayLayout: "cards",
       items: [
         {
-          id: "deputy-1",
-          title: "รองคณบดีฝ่ายวิชาการและวิจัย",
-          subtitle: "Academic & Research Affairs",
-          description: "กำกับดูแลงานหลักสูตร การจัดการเรียนการสอน งานวิจัย และประกันคุณภาพการศึกษา",
-          tag: "Academic",
-          accent: "border-t-4 border-amber-500",
-        },
-        {
-          id: "deputy-2",
-          title: "รองคณบดีฝ่ายบริหารและยุทธศาสตร์",
-          subtitle: "Administrative & Strategic Affairs",
-          description: "กำกับดูแลงานบริหารทั่วไป งานนโยบายและแผน งบประมาณ การเงินและพัสดุ",
-          tag: "Strategy",
+          id: "deputy-edu",
+          title: "รองคณบดีด้านงานจัดการศึกษา",
+          subtitle: "Education Management",
+          description: "กำกับดูแลงานจัดการศึกษา หลักสูตร และการเรียนการสอนระดับปริญญาตรีและบัณฑิตศึกษา",
+          tag: "Deputy Dean",
           accent: "border-t-4 border-[#C2410C]",
         },
         {
-          id: "deputy-3",
-          title: "รองคณบดีฝ่ายพัฒนานักศึกษาและทำนุบำรุงศิลปวัฒนธรรม",
-          subtitle: "Student Affairs & Cultural Arts",
-          description: "กำกับดูแลกิจกรรมพัฒนานักศึกษา ทุนการศึกษา วินัยนักศึกษา และงานศิลปวัฒนธรรม",
-          tag: "Student Affairs",
-          accent: "border-t-4 border-[#581C87]",
+          id: "deputy-research",
+          title: "รองคณบดีด้านงานวิจัยและพัฒนา งานฝึกอบรมและบริการวิชาการ",
+          subtitle: "Research, Training & Academic Services",
+          description: "กำกับดูแลงานวิจัย นวัตกรรม งานฝึกอบรม และบริการวิชาการแก่สังคม",
+          tag: "Deputy Dean",
+          accent: "border-t-4 border-[#C2410C]",
+        },
+        {
+          id: "assistant-qa",
+          title: "ผู้ช่วยคณบดีด้านงานจัดการศึกษา (ประกันคุณภาพการศึกษา)",
+          subtitle: "Quality Assurance",
+          description: "กำกับดูแลระบบและกลไกการประกันคุณภาพการศึกษาของคณะ",
+          tag: "Assistant Dean",
+          accent: "border-t-4 border-[#0B132B]",
+        },
+        {
+          id: "assistant-student",
+          title: "ผู้ช่วยคณบดีด้านงานพัฒนานักศึกษา",
+          subtitle: "Student Affairs",
+          description: "กำกับดูแลกิจกรรมพัฒนานักศึกษา สวัสดิการ และทุนการศึกษา",
+          tag: "Assistant Dean",
+          accent: "border-t-4 border-[#0B132B]",
+        },
+        {
+          id: "assistant-culture",
+          title: "ผู้ช่วยคณบดีด้านงานทำนุบำรุงศิลปะและวัฒนธรรม",
+          subtitle: "Arts & Cultural Preservation",
+          description: "กำกับดูแลงานสืบสานและทำนุบำรุงศิลปวัฒนธรรมล้านนาและท้องถิ่น",
+          tag: "Assistant Dean",
+          accent: "border-t-4 border-[#0B132B]",
         },
       ],
     },
     {
-      id: "dean-office",
-      title: "สำนักงานคณบดี",
-      titleEn: "Dean's Office Units",
-      description: "หน่วยงานสนับสนุนและขับเคลื่อนภารกิจการบริหารจัดการของคณะ",
+      id: "divisions",
+      title: "กลุ่มงานปฏิบัติการภายในคณะ",
+      titleEn: "Operational Divisions",
+      description: "5 กลุ่มงานหลักและหน่วยงานย่อยภายใต้โครงสร้างองค์กรคณะสังคมศาสตร์",
       displayLayout: "cards",
       items: [
         {
-          id: "unit-1",
-          title: "งานบริหารทั่วไป",
-          subtitle: "General Administration",
-          description: "งานสารบรรณ ธุรการ บุคลากร ประชาสัมพันธ์ และอาคารสถานที่",
-          tag: "Administration",
-          accent: "border-t-4 border-slate-600",
+          id: "div-admin",
+          title: "งานบริหารงานทั่วไป",
+          subtitle: "หน่วยงานย่อย: สำนักงานคณบดี",
+          description: "รับผิดชอบงานสารบรรณ ธุรการ บุคลากร อาคารสถานที่ และการบริหารงานสำนักงานคณบดี",
+          tag: "01",
+          accent: "border-t-4 border-[#0B132B]",
         },
         {
-          id: "unit-2",
-          title: "งานนโยบายและแผน",
-          subtitle: "Policy & Planning",
-          description: "จัดทำแผนยุทธศาสตร์ แผนปฏิบัติการประจำปี และติดตามผลสัมฤทธิ์",
-          tag: "Planning",
-          accent: "border-t-4 border-slate-600",
+          id: "div-edu",
+          title: "งานจัดการศึกษา",
+          subtitle: "หน่วยงานย่อย: ระดับปริญญาตรี, ระดับบัณฑิตศึกษา",
+          description: "รับผิดชอบงานบริการการศึกษา หลักสูตร การเรียนการสอนระดับปริญญาตรีและบัณฑิตศึกษา",
+          tag: "02",
+          accent: "border-t-4 border-[#0B132B]",
         },
         {
-          id: "unit-3",
-          title: "งานการเงินและพัสดุ",
-          subtitle: "Finance & Procurement",
-          description: "บริหารงบประมาณ จัดซื้อจัดจ้าง บัญชี และพัสดุครุภัณฑ์",
-          tag: "Finance",
-          accent: "border-t-4 border-slate-600",
+          id: "div-research",
+          title: "งานวิจัยและบริการวิชาการ",
+          subtitle: "Research & Academic Services",
+          description: "ส่งเสริมและสนับสนุนโครงการวิจัย งานฝึกอบรม และบริการวิชาการแก่ชุมชน",
+          tag: "03",
+          accent: "border-t-4 border-[#0B132B]",
         },
         {
-          id: "unit-4",
-          title: "งานบริการการศึกษา",
-          subtitle: "Educational Services",
-          description: "ทะเบียนและประเมินผล จัดตารางสอน สหกิจศึกษา และงานบัณฑิตศึกษา",
-          tag: "Education",
-          accent: "border-t-4 border-slate-600",
+          id: "div-student",
+          title: "งานพัฒนานักศึกษา",
+          subtitle: "Student Development",
+          description: "จัดกิจกรรมเสริมหลักสูตร ทุนการศึกษา และพัฒนานักศึกษา",
+          tag: "04",
+          accent: "border-t-4 border-[#0B132B]",
+        },
+        {
+          id: "div-culture",
+          title: "งานทำนุบำรุงศิลปวัฒนธรรม",
+          subtitle: "Arts & Culture Preservation",
+          description: "อนุรักษ์ สืบสาน และเผยแพร่ศิลปวัฒนธรรมท้องถิ่นล้านนา",
+          tag: "05",
+          accent: "border-t-4 border-[#0B132B]",
         },
       ],
     },
@@ -398,14 +417,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
 
   computedMetrics: {
     programsCount: 7,
-    partnershipsCount: 42,
-    mousCount: 42,
-    innovationsCount: 85,
   },
   liveDbCounts: {
     programs: 7,
-    mous: 42,
-    research: 85,
   },
 };
 

@@ -6,20 +6,19 @@ import {
   UserCircle2,
   Mail,
   ArrowRight,
-  Quote,
   Users,
-  Sparkles,
   ChevronRight,
   ShieldCheck,
 } from 'lucide-react';
 import { getApiBaseUrl, getAssetUrl } from '@/lib/api-config';
 import { Staff, getFullName, getFullNameEn } from '@/lib/staff';
 import JsonLd from '@/components/seo/JsonLd';
+import { MotionHero, MotionSection, MotionItem } from '@/components/MotionReveal';
 
 export const revalidate = 60;
 
 // ==========================================
-// Component: Dean Spotlight Hero Showcase
+// Component: Dean Spotlight Editorial Showcase
 // ==========================================
 function DeanSpotlightCard({ dean }: { dean: Staff }) {
   const defaultQuote =
@@ -31,15 +30,12 @@ function DeanSpotlightCard({ dean }: { dean: Staff }) {
   return (
     <section
       aria-label="สารและข้อมูลคณบดี"
-      className="w-full bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden mb-14 relative group transition-all duration-300 hover:shadow-md"
+      className="w-full bg-card rounded-sm border border-border border-t-4 border-t-primary overflow-hidden mb-14"
     >
-      {/* Top Accent Strip with Warm Amber Gradient */}
-      <div className="h-1.5 w-full bg-gradient-to-r from-[#0B132B] via-[#C2410C] to-amber-500" />
-
-      <div className="p-6 sm:p-8 lg:p-12 flex flex-col lg:flex-row gap-8 lg:gap-12 items-center lg:items-start">
+      <div className="p-6 sm:p-10 lg:p-12 flex flex-col lg:flex-row gap-8 lg:gap-12 items-start">
         {/* Dean Portrait Frame */}
-        <div className="w-full sm:w-72 lg:w-80 flex-shrink-0 flex flex-col items-center">
-          <div className="relative aspect-[3/4] w-full rounded-xl overflow-hidden bg-slate-100 border-2 border-amber-500/30 shadow-md group-hover:border-amber-500/60 transition-colors">
+        <div className="w-full sm:w-72 lg:w-76 shrink-0">
+          <div className="relative aspect-[3/4] w-full rounded-sm overflow-hidden bg-muted border border-border">
             {imageUrl ? (
               <Image
                 src={imageUrl}
@@ -47,85 +43,76 @@ function DeanSpotlightCard({ dean }: { dean: Staff }) {
                 fill
                 priority
                 sizes="(max-width: 768px) 100vw, 320px"
-                className="object-cover object-top transition-transform duration-500 ease-out group-hover:scale-103"
+                className="object-cover object-top"
               />
             ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center text-slate-300 bg-slate-100">
-                <UserCircle2 className="w-24 h-24 mb-2 text-slate-300" strokeWidth={1} />
-                <span className="text-xs text-slate-400 font-medium">ไม่มีรูปภาพ</span>
+              <div className="w-full h-full flex flex-col items-center justify-center text-slate-300 bg-muted">
+                <UserCircle2
+                  className="w-24 h-24 mb-2 text-slate-300"
+                  strokeWidth={1}
+                />
+                <span className="text-xs text-muted-foreground font-medium">
+                  ไม่มีรูปภาพ
+                </span>
               </div>
             )}
 
-            {/* Emblem Badge */}
-            <div className="absolute top-3.5 right-3.5 bg-[#0B132B]/90 text-amber-400 px-3 py-1 rounded-full border border-amber-400/40 text-[11px] font-bold tracking-wider flex items-center gap-1.5 backdrop-blur-md shadow-sm">
-              <Crown className="size-3.5" />
-              <span>DEAN / คณบดี</span>
+            <div className="absolute top-3 left-3 bg-[#0B132B] text-amber-400 px-2.5 py-1 rounded-sm border border-white/15 text-[10px] font-bold uppercase tracking-widest flex items-center gap-1.5">
+              <Crown className="size-3" />
+              <span>Dean &bull; คณบดี</span>
             </div>
           </div>
 
-          <div className="mt-3.5 text-center">
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500">
-              <ShieldCheck className="size-3.5 text-amber-600" />
-              ผู้นำองค์กรและผู้บริหารสูงสุด
-            </span>
+          <div className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
+            <ShieldCheck className="size-3.5 text-primary shrink-0" />
+            <span>ผู้นำองค์กรและผู้บริหารสูงสุด</span>
           </div>
         </div>
 
         {/* Dean Information & Vision Statement */}
-        <div className="flex-1 flex flex-col justify-between text-left h-full">
+        <div className="flex-1 flex flex-col justify-between text-left w-full">
           <div>
-            {/* Hierarchy Badge */}
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-orange-50 text-[#C2410C] border border-orange-200/80 rounded-full text-xs font-bold tracking-wide mb-3">
-              <Sparkles className="size-3.5" />
-              <span>หัวหน้าส่วนราชการ / Dean of Faculty</span>
+            <div className="border-l-2 border-primary pl-3 text-xs font-bold uppercase tracking-widest text-primary mb-2">
+              {dean.adminPosition || 'คณบดีคณะสังคมศาสตร์'}
             </div>
 
-            {/* Position & Title */}
-            <p className="text-xs sm:text-sm font-bold text-[#C2410C] tracking-wide uppercase mb-1">
-              {dean.adminPosition || 'คณบดีคณะสังคมศาสตร์'}
-            </p>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-slate-900 font-heading tracking-tight mb-1">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-foreground tracking-tight mb-1">
               {getFullName(dean)}
             </h2>
+
             {englishName && (
-              <p className="text-sm sm:text-base text-slate-500 font-medium mb-5">
+              <p className="text-sm sm:text-base text-muted-foreground font-medium mb-6">
                 {englishName}
               </p>
             )}
 
-            {/* Vision Statement Quote Card */}
-            <div className="relative bg-gradient-to-br from-slate-50 to-orange-50/30 border-l-4 border-[#C2410C] p-5 sm:p-6 rounded-r-xl my-4 shadow-2xs">
-              <Quote className="size-8 text-[#C2410C]/20 absolute top-4 right-4 pointer-events-none" />
-              <div className="flex items-center gap-2 mb-2">
-                <span className="text-[11px] font-bold text-[#C2410C] uppercase tracking-wider">
-                  วิสัยทัศน์และสารจากคณบดี
-                </span>
-                <span className="text-[10px] text-slate-400 font-medium">
-                  (Dean&apos;s Vision & Statement)
-                </span>
+            {/* Vision Statement Quote */}
+            <div className="border-l-2 border-primary bg-muted/40 p-5 sm:p-6 my-5 rounded-sm">
+              <div className="text-[11px] font-bold text-primary uppercase tracking-widest mb-2">
+                วิสัยทัศน์และสารจากคณบดี (Dean&apos;s Statement)
               </div>
-              <p className="text-slate-700 text-sm sm:text-base leading-relaxed italic font-serif relative z-10">
+              <blockquote className="text-slate-700 text-sm sm:text-base leading-relaxed">
                 &ldquo;{quoteText}&rdquo;
-              </p>
+              </blockquote>
             </div>
           </div>
 
           {/* Action CTAs */}
-          <div className="pt-6 mt-4 border-t border-slate-100 flex flex-wrap items-center gap-3">
+          <div className="pt-6 mt-4 border-t border-border flex flex-wrap items-center gap-3">
             <Link
               href={`/about/staff/${dean.id}`}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#0B132B] hover:bg-[#C2410C] text-white text-xs sm:text-sm font-semibold rounded-lg transition-all duration-200 shadow-2xs group hover:shadow-sm"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#0B132B] hover:bg-primary text-white text-xs sm:text-sm font-semibold rounded-sm transition-colors group"
             >
               <span>ประวัติและผลงานวิชาการ</span>
-              <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
 
             {dean.contactEmail && (
               <a
                 href={`mailto:${dean.contactEmail}`}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 hover:text-[#0B132B] text-xs sm:text-sm font-medium rounded-lg border border-slate-200 transition-colors shadow-2xs"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-card hover:bg-muted/60 text-foreground text-xs sm:text-sm font-medium rounded-sm border border-border transition-colors"
               >
-                <Mail className="size-4 text-slate-400" />
+                <Mail className="size-4 text-muted-foreground" />
                 <span>{dean.contactEmail}</span>
               </a>
             )}
@@ -137,7 +124,7 @@ function DeanSpotlightCard({ dean }: { dean: Staff }) {
 }
 
 // ==========================================
-// Component: Executive Card (Clickable Entire Card)
+// Component: Executive Card (Sharp Monograph)
 // ==========================================
 function ExecutiveCard({
   staff,
@@ -153,47 +140,43 @@ function ExecutiveCard({
     <Link
       href={`/about/staff/${staff.id}`}
       aria-label={`ดูประวัติ ${getFullName(staff)}`}
-      className="bg-white rounded-xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-amber-500/60 transition-all duration-200 group overflow-hidden flex flex-col relative focus:outline-none focus:ring-2 focus:ring-[#C2410C]"
+      className="bg-card rounded-sm border border-border hover:border-primary transition-colors group overflow-hidden flex flex-col focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
-      <div className="pt-5 px-4 pb-2 bg-gradient-to-b from-slate-50/80 to-white flex justify-center">
-        <div className="aspect-[3/4] w-36 sm:w-40 relative rounded-lg overflow-hidden bg-slate-100 border border-slate-200/90 group-hover:border-amber-400/60 transition-colors shadow-2xs">
-          {imageUrl ? (
-            <Image
-              src={imageUrl}
-              alt={getFullName(staff)}
-              fill
-              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 200px"
-              className="object-cover object-top transition-transform duration-300 ease-out group-hover:scale-105"
-            />
-          ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center text-slate-300 bg-slate-100">
-              <UserCircle2 className="size-16 text-slate-300" strokeWidth={1} />
-            </div>
-          )}
-        </div>
+      <div className="aspect-[3/4] w-full relative overflow-hidden bg-muted border-b border-border">
+        {imageUrl ? (
+          <Image
+            src={imageUrl}
+            alt={getFullName(staff)}
+            fill
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 240px"
+            className="object-cover object-top"
+          />
+        ) : (
+          <div className="w-full h-full flex flex-col items-center justify-center text-slate-300 bg-muted">
+            <UserCircle2 className="size-16 text-slate-300" strokeWidth={1} />
+          </div>
+        )}
       </div>
 
-      <div className="p-4 pt-2 pb-5 flex flex-col items-center text-center flex-grow bg-white">
-        {/* Department / Category Pill */}
+      <div className="p-4 sm:p-5 flex flex-col flex-grow">
         {(badgeText || staff.department) && (
-          <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold text-slate-600 bg-slate-100 border border-slate-200/80 mb-2 max-w-full truncate">
-            {badgeText || staff.department?.replace(/สาขาวิชา|แขนงวิชา/g, '').trim()}
+          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5 truncate">
+            {badgeText ||
+              staff.department?.replace(/สาขาวิชา|แขนงวิชา/g, '').trim()}
           </span>
         )}
 
-        {/* Full Name */}
-        <h3 className="text-sm font-bold text-slate-900 leading-snug group-hover:text-[#C2410C] transition-colors line-clamp-2">
+        <h3 className="text-sm sm:text-base font-bold text-foreground leading-snug group-hover:text-primary transition-colors line-clamp-2">
           {getFullName(staff)}
         </h3>
 
         {englishName && (
-          <p className="text-[11px] text-slate-400 font-medium truncate max-w-full mt-0.5">
+          <p className="text-[11px] text-muted-foreground font-medium truncate mt-0.5">
             {englishName}
           </p>
         )}
 
-        {/* Position Display */}
-        <p className="text-xs font-semibold text-[#C2410C] mt-2 line-clamp-2 leading-relaxed">
+        <p className="text-xs font-semibold text-primary mt-2.5 pt-2.5 border-t border-border/70 line-clamp-2 leading-relaxed">
           {staff.adminPosition || staff.academicPosition || 'ผู้บริหาร'}
         </p>
       </div>
@@ -226,13 +209,6 @@ export default async function ExecutivePage() {
     isApiError = true;
   }
 
-  // -------------------------------------------------------------
-  // จัดกลุ่มตำแหน่งบริหาร 3 ระดับหลัก:
-  // 1. คณบดี (Dean)
-  // 2. คณะผู้บริหารระดับสูง (รองคณบดี, ผู้ทรงคุณวุฒิ)
-  // 3. ผู้ช่วยคณบดี (Assistant Deans)
-  // 4. ประธานหลักสูตรและสาขาวิชา (Department Chairs)
-  // -------------------------------------------------------------
   let deanPerson: Staff | null = null;
   const seniorExecs: Staff[] = [];
   const assistantDeans: Staff[] = [];
@@ -288,7 +264,6 @@ export default async function ExecutivePage() {
   assistantDeans.sort(sortFn);
   departmentChairs.sort(sortFn);
 
-  // Schema.org Structured Data
   const jsonLdData = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
@@ -314,26 +289,13 @@ export default async function ExecutivePage() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 font-sans text-slate-800 pb-24">
-      {/* Schema.org Structured Data */}
+    <main className="min-h-screen bg-background font-sans text-foreground pb-24">
       <JsonLd data={jsonLdData} />
 
-      {/* ================= 1. HERO HEADER (EDITORIAL LANNA) ================= */}
-      <section className="bg-[#0B132B] text-white pt-14 pb-16 px-4 relative overflow-hidden border-b-4 border-[#C2410C]">
-        {/* Geometric Dot Canvas Background Pattern */}
-        <div className="absolute inset-0 opacity-10 pointer-events-none">
-          <div
-            className="w-full h-full"
-            style={{
-              backgroundImage: `radial-gradient(#FFFFFF 1px, transparent 1px)`,
-              backgroundSize: '28px 28px',
-            }}
-          />
-        </div>
-
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          {/* Breadcrumb Navigation */}
-          <nav aria-label="Breadcrumb" className="mb-6">
+      {/* ================= 1. EDITORIAL MASTHEAD HERO (#0B132B) ================= */}
+      <section className="bg-[#0B132B] text-white border-b-4 border-primary pt-12 pb-16 sm:pt-16 sm:pb-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <nav aria-label="Breadcrumb" className="mb-8">
             <ol className="flex items-center gap-2 text-xs font-medium text-slate-400">
               <li>
                 <Link href="/" className="hover:text-white transition-colors">
@@ -357,51 +319,78 @@ export default async function ExecutivePage() {
             </ol>
           </nav>
 
-          <div className="max-w-4xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 text-amber-400 border border-white/15 text-xs font-semibold uppercase tracking-wider mb-5">
-              <Crown className="size-3.5" />
-              <span>EXECUTIVE BOARD & LEADERSHIP</span>
+          <MotionHero>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-end">
+            <div className="lg:col-span-8">
+              <div className="border-l-2 border-primary pl-3 text-xs font-semibold uppercase tracking-widest text-amber-400 mb-4">
+                Executive Board &amp; Leadership
+              </div>
+
+              <h1 className="text-3xl sm:text-5xl lg:text-[3.25rem] font-extrabold tracking-tight text-white leading-[1.15] mb-5">
+                คณะผู้บริหาร{" "}
+                <span className="block text-amber-400 mt-1">
+                  คณะสังคมศาสตร์ มรภ.เชียงราย
+                </span>
+              </h1>
+
+              <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
+                ทีมผู้บริหารและผู้นำทางวิชาการ มุ่งมั่นขับเคลื่อนการจัดการศึกษา
+                บูรณาการองค์ความรู้เพื่อสังคม และพัฒนาท้องถิ่นสู่มาตรฐานความเป็นเลิศระดับสากล
+              </p>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight mb-4 font-heading">
-              คณะผู้บริหาร <br className="hidden sm:inline" />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-[#F97316] to-[#C2410C]">
-                คณะสังคมศาสตร์ มรภ.เชียงราย
-              </span>
-            </h1>
-
-            <p className="text-base sm:text-lg text-slate-300 font-body leading-relaxed max-w-2xl">
-              ทีมผู้บริหารและผู้นำทางวิชาการ มุ่งมั่นขับเคลื่อนการจัดการศึกษา บูรณาการองค์ความรู้เพื่อสังคม และพัฒนาท้องถิ่นสู่มาตรฐานความเป็นเลิศระดับสากล
-            </p>
+            <div className="lg:col-span-4 lg:border-l lg:border-white/15 lg:pl-8 pt-6 lg:pt-0 border-t border-white/15 lg:border-t-0">
+              <dl className="grid grid-cols-2 lg:grid-cols-1 gap-5">
+                <div>
+                  <dt className="text-xs uppercase tracking-wider text-slate-400 font-medium">
+                    ทำเนียบผู้บริหารทั้งหมด
+                  </dt>
+                  <dd className="mt-1 flex items-baseline gap-2">
+                    <span className="text-3xl sm:text-4xl font-extrabold text-white tabular-nums">
+                      {staffList.length}
+                    </span>
+                    <span className="text-xs text-slate-300">ท่าน</span>
+                  </dd>
+                </div>
+              </dl>
+            </div>
           </div>
+          </MotionHero>
         </div>
       </section>
 
-      {/* ================= 2. STICKY SUB-NAVIGATION BAR ================= */}
-      <div className="sticky top-18 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
+      {/* ================= 2. STICKY HAIRLINE INDEX BAR ================= */}
+      <div className="sticky top-18 z-40 bg-card/95 backdrop-blur-md border-b border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between overflow-x-auto no-scrollbar py-3 gap-6 text-xs sm:text-sm font-semibold whitespace-nowrap">
-            <div className="flex items-center gap-2 text-slate-700">
-              <span className="px-3 py-1.5 rounded-lg text-[#C2410C] bg-orange-50/80 font-bold">
-                คณะผู้บริหาร
-              </span>
+          <div className="flex items-center justify-between overflow-x-auto no-scrollbar gap-6 text-xs sm:text-sm font-semibold whitespace-nowrap">
+            <div className="flex items-center gap-2 py-3.5 text-foreground">
+              <span className="w-2 h-2 bg-primary inline-block" />
+              <span>ทำเนียบคณะผู้บริหาร</span>
             </div>
 
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-              <span className="hidden sm:inline">หน้าอื่นในหมวด:</span>
-              <Link href="/about" className="hover:text-[#C2410C] hover:underline">
+            <div className="flex items-center gap-3 border-l border-border pl-5 text-xs text-muted-foreground">
+              <Link href="/about" className="hover:text-primary transition-colors">
                 ภาพรวมคณะ
               </Link>
-              <span>•</span>
-              <Link href="/about/strategy" className="hover:text-[#C2410C] hover:underline">
+              <span className="text-border">/</span>
+              <Link
+                href="/about/strategy"
+                className="hover:text-primary transition-colors"
+              >
                 แผนยุทธศาสตร์
               </Link>
-              <span>•</span>
-              <Link href="/about/structure" className="hover:text-[#C2410C] hover:underline">
+              <span className="text-border">/</span>
+              <Link
+                href="/about/structure"
+                className="hover:text-primary transition-colors"
+              >
                 โครงสร้างการบริหาร
               </Link>
-              <span>•</span>
-              <Link href="/about/staff" className="hover:text-[#C2410C] hover:underline">
+              <span className="text-border">/</span>
+              <Link
+                href="/about/staff"
+                className="hover:text-primary transition-colors"
+              >
                 บุคลากร
               </Link>
             </div>
@@ -410,119 +399,135 @@ export default async function ExecutivePage() {
       </div>
 
       {/* ================= 3. CONTENT BODY ================= */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
         {isApiError ? (
-          <div className="text-center py-16 px-6 bg-white rounded-2xl border border-red-200 shadow-2xs max-w-xl mx-auto">
-            <div className="w-14 h-14 bg-red-50 text-red-600 rounded-full flex items-center justify-center mx-auto mb-4 border border-red-100">
-              <ShieldCheck className="size-7" />
-            </div>
-            <h3 className="text-lg font-bold text-slate-800 mb-2">
+          <div className="text-center py-16 px-6 bg-card rounded-sm border border-destructive/40 max-w-xl mx-auto">
+            <ShieldCheck className="size-8 text-destructive mx-auto mb-3" />
+            <h3 className="text-lg font-bold text-foreground mb-2">
               ไม่สามารถโหลดข้อมูลคณะผู้บริหารได้ในขณะนี้
             </h3>
-            <p className="text-sm text-slate-500 mb-6 leading-relaxed">
+            <p className="text-sm text-muted-foreground leading-relaxed">
               กรุณารีเฟรชหน้าเว็บ หรือตรวจสอบการเชื่อมต่อกับระบบฐานข้อมูล
             </p>
           </div>
         ) : staffList.length > 0 ? (
           <div className="space-y-16">
-            {/* 3.1 คณบดี (Dean Spotlight) */}
-            {deanPerson && <DeanSpotlightCard dean={deanPerson} />}
+            {/* 3.1 คณบดี */}
+            {deanPerson && (
+              <MotionSection>
+                <DeanSpotlightCard dean={deanPerson} />
+              </MotionSection>
+            )}
 
-            {/* 3.2 คณะผู้บริหารระดับสูง (Senior Leadership: รองคณบดี) */}
+            {/* 3.2 คณะผู้บริหารระดับสูง */}
             {seniorExecs.length > 0 && (
+              <MotionSection>
               <section aria-labelledby="senior-leadership-title" className="space-y-6">
-                <div className="border-b border-slate-200 pb-3 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="w-1.5 h-6 bg-[#C2410C] rounded-full" />
+                <div className="border-b border-border pb-3 flex items-end justify-between">
+                  <div>
+                    <div className="text-[11px] font-bold uppercase tracking-widest text-primary mb-1">
+                      Senior Leadership
+                    </div>
                     <h2
                       id="senior-leadership-title"
-                      className="text-xl sm:text-2xl font-extrabold text-slate-900 font-heading"
+                      className="text-xl sm:text-2xl font-extrabold text-foreground"
                     >
-                      คณะผู้บริหารระดับสูง (Senior Leadership)
+                      คณะผู้บริหารระดับสูง
                     </h2>
                   </div>
-                  <span className="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
+                  <span className="text-xs font-semibold text-muted-foreground tabular-nums">
                     {seniorExecs.length} ท่าน
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-                  {seniorExecs.map((staff) => (
-                    <ExecutiveCard
-                      key={staff.id}
-                      staff={staff}
-                      badgeText="รองคณบดี"
-                    />
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+                  {seniorExecs.map((staff, idx) => (
+                    <MotionItem key={staff.id} index={idx}>
+                      <ExecutiveCard
+                        staff={staff}
+                        badgeText="รองคณบดี"
+                      />
+                    </MotionItem>
                   ))}
                 </div>
               </section>
+              </MotionSection>
             )}
 
-            {/* 3.3 ผู้ช่วยคณบดี (Assistant Deans) */}
+            {/* 3.3 ผู้ช่วยคณบดี */}
             {assistantDeans.length > 0 && (
+              <MotionSection>
               <section aria-labelledby="assistant-deans-title" className="space-y-6">
-                <div className="border-b border-slate-200 pb-3 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="w-1.5 h-6 bg-amber-500 rounded-full" />
+                <div className="border-b border-border pb-3 flex items-end justify-between">
+                  <div>
+                    <div className="text-[11px] font-bold uppercase tracking-widest text-primary mb-1">
+                      Assistant Deans
+                    </div>
                     <h2
                       id="assistant-deans-title"
-                      className="text-xl sm:text-2xl font-extrabold text-slate-900 font-heading"
+                      className="text-xl sm:text-2xl font-extrabold text-foreground"
                     >
-                      ผู้ช่วยคณบดี (Assistant Deans)
+                      ผู้ช่วยคณบดี
                     </h2>
                   </div>
-                  <span className="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
+                  <span className="text-xs font-semibold text-muted-foreground tabular-nums">
                     {assistantDeans.length} ท่าน
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-                  {assistantDeans.map((staff) => (
-                    <ExecutiveCard
-                      key={staff.id}
-                      staff={staff}
-                      badgeText="ผู้ช่วยคณบดี"
-                    />
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+                  {assistantDeans.map((staff, idx) => (
+                    <MotionItem key={staff.id} index={idx}>
+                      <ExecutiveCard
+                        staff={staff}
+                        badgeText="ผู้ช่วยคณบดี"
+                      />
+                    </MotionItem>
                   ))}
                 </div>
               </section>
+              </MotionSection>
             )}
 
-            {/* 3.4 ประธานหลักสูตรและสาขาวิชา (Department Chairs) */}
+            {/* 3.4 ประธานหลักสูตรและสาขาวิชา */}
             {departmentChairs.length > 0 && (
+              <MotionSection>
               <section aria-labelledby="department-chairs-title" className="space-y-6">
-                <div className="border-b border-slate-200 pb-3 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="w-1.5 h-6 bg-[#0B132B] rounded-full" />
+                <div className="border-b border-border pb-3 flex items-end justify-between">
+                  <div>
+                    <div className="text-[11px] font-bold uppercase tracking-widest text-primary mb-1">
+                      Academic Program Chairs
+                    </div>
                     <h2
                       id="department-chairs-title"
-                      className="text-xl sm:text-2xl font-extrabold text-slate-900 font-heading"
+                      className="text-xl sm:text-2xl font-extrabold text-foreground"
                     >
-                      ประธานหลักสูตรและสาขาวิชา (Academic Program Chairs)
+                      ประธานหลักสูตรและสาขาวิชา
                     </h2>
                   </div>
-                  <span className="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
+                  <span className="text-xs font-semibold text-muted-foreground tabular-nums">
                     {departmentChairs.length} ท่าน
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
-                  {departmentChairs.map((staff) => (
-                    <ExecutiveCard key={staff.id} staff={staff} />
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+                  {departmentChairs.map((staff, idx) => (
+                    <MotionItem key={staff.id} index={idx}>
+                      <ExecutiveCard staff={staff} />
+                    </MotionItem>
                   ))}
                 </div>
               </section>
+              </MotionSection>
             )}
           </div>
         ) : (
-          <div className="text-center py-20 bg-white rounded-2xl border border-slate-200 shadow-2xs max-w-lg mx-auto">
-            <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-100">
-              <Users className="size-8 text-slate-400" />
-            </div>
-            <h3 className="text-base font-bold text-slate-800 mb-1">
+          <div className="text-center py-20 bg-card rounded-sm border border-border max-w-lg mx-auto px-6">
+            <Users className="size-8 text-muted-foreground mx-auto mb-3" />
+            <h3 className="text-base font-bold text-foreground mb-1">
               ยังไม่มีการบันทึกข้อมูลคณะผู้บริหาร
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted-foreground">
               อยู่ระหว่างการปรับปรุงข้อมูลทำเนียบผู้บริหารประจำปีการศึกษา
             </p>
           </div>

@@ -23,11 +23,10 @@ export const metadata: Metadata = {
 
 export default function AcademicServiceRequestPage() {
   return (
-    <div className="bg-slate-50/50 min-h-screen font-sans text-slate-800 pb-24">
+    <div className="bg-[#F8FAFC] min-h-screen font-sans text-slate-800 pb-24">
       {/* 1. HERO HEADER */}
-      <section className="relative bg-gradient-to-b from-scholar-deep to-slate-900 text-white pt-24 pb-16 overflow-hidden">
-        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#f14627_1px,transparent_1px)] [background-size:16px_16px]" />
-        <div className="container mx-auto px-4 relative z-10 max-w-5xl">
+      <section className="bg-[#0B132B] text-white pt-16 sm:pt-20 pb-14 border-b-4 border-primary">
+        <div className="container mx-auto px-4 max-w-5xl">
           <Breadcrumb
             items={[
               { label: 'หน้าหลัก', href: '/' },
@@ -38,9 +37,9 @@ export default function AcademicServiceRequestPage() {
           />
 
           <div className="max-w-3xl mt-6">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-scholar-gold/20 border border-scholar-gold/30 text-scholar-gold text-xs font-semibold uppercase tracking-wider mb-3 backdrop-blur-sm">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-sm bg-white/10 border border-white/20 text-amber-300 text-xs font-mono font-semibold uppercase tracking-wider mb-3">
               <ShieldCheck className="w-3.5 h-3.5" />
-              Academic Service & Engagement Portal
+              Academic Service &amp; Engagement Portal
             </div>
             <h1 className="text-3xl md:text-5xl font-bold font-heading tracking-tight leading-tight text-white mb-4">
               ขอรับบริการวิชาการและวิทยากร
@@ -54,7 +53,7 @@ export default function AcademicServiceRequestPage() {
       </section>
 
       {/* 2. MAIN REQUEST PORTAL CONTENT */}
-      <main className="container mx-auto px-4 max-w-5xl -mt-6 relative z-10 space-y-8">
+      <main className="container mx-auto px-4 max-w-5xl pt-8 space-y-8">
         {/* Full Secure Dual-Action Hub */}
         <AcademicServiceRequestHub />
 
@@ -62,7 +61,7 @@ export default function AcademicServiceRequestPage() {
         <div className="pt-4 text-center">
           <Link
             href="/research/services"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-scholar-accent hover:border-scholar-accent text-sm font-bold transition-all shadow-sm"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-sm bg-white border border-border text-slate-700 hover:text-primary hover:border-primary text-sm font-bold transition-colors"
           >
             <ArrowLeft className="w-4 h-4" /> กลับสู่หน้ารวมโครงการบริการวิชาการ
           </Link>

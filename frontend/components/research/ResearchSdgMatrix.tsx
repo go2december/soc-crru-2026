@@ -11,10 +11,7 @@ const PRIORITY_SDGS = [1, 3, 4, 5, 8, 10, 11, 16, 17];
 
 export default function ResearchSdgMatrix() {
   return (
-    <section className="mt-16 sm:mt-20 bg-slate-900 text-white rounded-2xl p-8 md:p-12 border border-slate-800 shadow-xl relative overflow-hidden">
-      {/* Decorative background grid */}
-      <div className="absolute inset-0 opacity-5 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none" />
-
+    <section className="mt-16 sm:mt-20 bg-[#0B132B] text-white rounded-sm p-8 md:p-12 border border-[#0B132B] border-t-4 border-t-primary relative overflow-hidden">
       <motion.div 
         initial={{ opacity: 0, y: 16 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -22,7 +19,7 @@ export default function ResearchSdgMatrix() {
         transition={{ duration: 0.35 }}
         className="relative z-10 max-w-3xl mb-10"
       >
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold uppercase tracking-wider mb-3">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-sm bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-mono font-semibold uppercase tracking-wider mb-3">
           <Globe className="w-3.5 h-3.5" />
           <span>Sustainable Development Goals Alignment</span>
         </div>
@@ -53,12 +50,12 @@ export default function ResearchSdgMatrix() {
             >
               <Link
                 href={`/research/database?sdg=${sdgId}`}
-                className="group flex-1 p-4 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 hover:border-slate-600 transition-colors flex flex-col justify-between"
+                className="group flex-1 p-4 rounded-sm bg-white/[0.04] hover:bg-white/[0.08] border border-white/15 hover:border-amber-400/50 transition-colors flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between mb-2.5">
                     <span
-                      className="text-xs font-bold px-2 py-0.5 rounded text-white"
+                      className="text-xs font-mono font-bold px-2 py-0.5 rounded-sm text-white"
                       style={{ backgroundColor: color.hex }}
                     >
                       SDG {sdgId}
@@ -75,7 +72,7 @@ export default function ResearchSdgMatrix() {
                   </p>
                 </div>
 
-                <div className="mt-3 pt-2.5 border-t border-slate-700/50 flex items-center justify-between text-[11px] text-slate-400">
+                <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400">
                   <span>สืบค้นงานวิจัย SDG {sdgId}</span>
                   <span className="text-amber-400 font-medium group-hover:underline">ดูโครงการ</span>
                 </div>
@@ -86,7 +83,7 @@ export default function ResearchSdgMatrix() {
       </div>
 
       {/* Footer Link */}
-      <div className="mt-8 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 relative z-10 text-xs text-slate-400">
+      <div className="mt-8 pt-6 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4 relative z-10 text-xs text-slate-400">
         <div className="flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>ทุกโครงการวิจัยผ่านการประเมินและจัดหมวดหมู่เป้าหมาย SDGs ร่วมกับศูนย์วิจัยสากล</span>

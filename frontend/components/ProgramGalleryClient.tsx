@@ -80,7 +80,7 @@ export default function ProgramGalleryClient({ galleryImages, apiUrl = '' }: Pro
             return (
               <div
                 key={`${imageUrl}-${index}`}
-                className="group relative aspect-square overflow-hidden rounded-xl border border-gray-100 bg-gray-100 shadow-sm cursor-pointer"
+                className="group relative aspect-square overflow-hidden rounded-sm border border-border bg-slate-100 cursor-pointer"
                 onClick={() => openLightbox(index)}
               >
                 <Image
@@ -88,13 +88,13 @@ export default function ProgramGalleryClient({ galleryImages, apiUrl = '' }: Pro
                   alt={`ภาพประกอบ ${index + 1}`}
                   fill
                   unoptimized
-                  className="object-cover transition-transform duration-500 group-hover:scale-110"
+                  className="object-cover transition-transform duration-300 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-black/10 opacity-0 transition-opacity group-hover:opacity-100 pointer-events-none" />
+                <div className="absolute inset-0 bg-black/15 opacity-0 transition-opacity group-hover:opacity-100 pointer-events-none" />
 
                 {isLastBox && remainingCount > 0 && (
-                  <div className="absolute inset-0 bg-scholar-deep/70 flex flex-col items-center justify-center transition-colors hover:bg-scholar-deep/80 pointer-events-none backdrop-blur-[2px]">
-                    <span className="text-white text-2xl font-bold">+{remainingCount}</span>
+                  <div className="absolute inset-0 bg-[#0B132B]/75 flex flex-col items-center justify-center transition-colors hover:bg-[#0B132B]/85 pointer-events-none">
+                    <span className="text-white text-2xl font-bold font-mono">+{remainingCount}</span>
                     <span className="text-white/80 text-xs font-medium mt-1">ดูทั้งหมด</span>
                   </div>
                 )}
@@ -110,12 +110,12 @@ export default function ProgramGalleryClient({ galleryImages, apiUrl = '' }: Pro
             <span className="text-white/80 font-medium tracking-widest text-sm">
               {currentIndex + 1} / {fullUrls.length}
             </span>
-            <div className="flex items-center gap-3 sm:gap-4">
-              <button onClick={downloadImage} className="p-2 sm:p-3 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer" title="ดาวน์โหลดภาพ">
-                <Download className="h-5 w-5 sm:h-6 sm:w-6" />
+            <div className="flex items-center gap-2 sm:gap-3">
+              <button onClick={downloadImage} className="p-2 sm:p-2.5 rounded-sm bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer" title="ดาวน์โหลดภาพ">
+                <Download className="h-5 w-5 sm:h-5 sm:w-5" />
               </button>
-              <button onClick={closeLightbox} className="p-2 sm:p-3 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer" title="ปิด (Esc)">
-                <X className="h-5 w-5 sm:h-6 sm:w-6" />
+              <button onClick={closeLightbox} className="p-2 sm:p-2.5 rounded-sm bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer" title="ปิด (Esc)">
+                <X className="h-5 w-5 sm:h-5 sm:w-5" />
               </button>
             </div>
           </div>
@@ -123,11 +123,11 @@ export default function ProgramGalleryClient({ galleryImages, apiUrl = '' }: Pro
           <div className="relative flex-1 flex items-center justify-center p-2 sm:p-6 overflow-hidden">
             {fullUrls.length > 1 && (
               <>
-                <button onClick={(e) => { e.stopPropagation(); prevImage(); }} className="absolute left-2 sm:left-6 z-10 p-2 sm:p-4 rounded-full bg-black/40 hover:bg-black/80 text-white transition-all backdrop-blur-sm cursor-pointer border border-white/10 shadow-lg">
-                  <ChevronLeft className="h-6 w-6 sm:h-8 sm:w-8" />
+                <button onClick={(e) => { e.stopPropagation(); prevImage(); }} className="absolute left-2 sm:left-6 z-10 p-2 sm:p-3 rounded-sm bg-black/50 hover:bg-black/80 text-white transition-all cursor-pointer border border-white/15">
+                  <ChevronLeft className="h-6 w-6 sm:h-7 sm:w-7" />
                 </button>
-                <button onClick={(e) => { e.stopPropagation(); nextImage(); }} className="absolute right-2 sm:right-6 z-10 p-2 sm:p-4 rounded-full bg-black/40 hover:bg-black/80 text-white transition-all backdrop-blur-sm cursor-pointer border border-white/10 shadow-lg">
-                  <ChevronRight className="h-6 w-6 sm:h-8 sm:w-8" />
+                <button onClick={(e) => { e.stopPropagation(); nextImage(); }} className="absolute right-2 sm:right-6 z-10 p-2 sm:p-3 rounded-sm bg-black/50 hover:bg-black/80 text-white transition-all cursor-pointer border border-white/15">
+                  <ChevronRight className="h-6 w-6 sm:h-7 sm:w-7" />
                 </button>
               </>
             )}
@@ -143,8 +143,8 @@ export default function ProgramGalleryClient({ galleryImages, apiUrl = '' }: Pro
                   <button
                     key={`thumb-${idx}`}
                     onClick={(e) => { e.stopPropagation(); setCurrentIndex(idx); }}
-                    className={`relative w-16 h-12 sm:w-20 sm:h-14 shrink-0 rounded-lg overflow-hidden border-2 transition-all cursor-pointer ${
-                      currentIndex === idx ? 'border-scholar-accent scale-110' : 'border-transparent opacity-50 hover:opacity-100'
+                    className={`relative w-16 h-12 sm:w-20 sm:h-14 shrink-0 rounded-sm overflow-hidden border-2 transition-all cursor-pointer ${
+                      currentIndex === idx ? 'border-primary opacity-100' : 'border-transparent opacity-50 hover:opacity-100'
                     }`}
                   >
                     <Image src={img} alt={`ภาพย่อ ${idx + 1}`} fill unoptimized className="object-cover" />

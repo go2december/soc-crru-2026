@@ -44,8 +44,8 @@ export default function ResearchHeroSearch() {
     >
       {/* Search Input Box with Visual Subtraction */}
       <form onSubmit={handleSearch} className="relative group">
-        <div className="relative flex items-center bg-white rounded-xl p-1.5 shadow-xl shadow-slate-950/20 border border-slate-200/80 focus-within:border-amber-500 focus-within:ring-4 focus-within:ring-amber-500/10 transition-all">
-          <div className="pl-4 pr-2 text-slate-400 group-focus-within:text-amber-600 transition-colors">
+        <div className="relative flex items-center bg-white rounded-sm p-1.5 border border-border focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all">
+          <div className="pl-4 pr-2 text-slate-400 group-focus-within:text-primary transition-colors">
             <Search className="w-5 h-5" />
           </div>
           <input
@@ -58,7 +58,7 @@ export default function ResearchHeroSearch() {
           />
           <Button
             type="submit"
-            className="shrink-0 h-11 px-5 rounded-lg bg-scholar-accent hover:bg-orange-700 text-white font-medium text-sm transition-all duration-200 shadow-sm"
+            className="shrink-0 h-11 px-5 rounded-sm bg-primary hover:bg-primary/90 text-white font-semibold text-sm transition-colors"
           >
             <span>ค้นหาวิจัย</span>
             <ArrowRight className="w-4 h-4 hidden sm:inline-block ml-1" />
@@ -76,10 +76,10 @@ export default function ResearchHeroSearch() {
           <motion.button
             key={idx}
             type="button"
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.96 }}
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.98 }}
             onClick={() => router.push(item.href)}
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white border border-white/15 backdrop-blur-sm transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-sm text-xs font-medium bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white border border-white/20 transition-colors cursor-pointer"
           >
             {item.tag && (
               <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />

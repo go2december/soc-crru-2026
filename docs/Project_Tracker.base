@@ -1,102 +1,97 @@
 formulas:
-  size_kb: '(file.size / 1024).round(1)'
-  status_badge: 'if(status == "completed", "✅ Completed", if(status == "active", "🔥 Active", if(status == "planning" || status == "planned", "📋 Planned", "⚪ Unset")))'
-  last_updated: 'if(updated, updated, if(updated_at, updated_at, if(created_at, created_at, file.mtime.format("YYYY-MM-DD"))))'
-
+  size_kb: (file.size / 1024).round(1)
+  status_badge: if(status == "completed", "✅ Completed", if(status == "active", "🔥 Active", if(status == "planning" || status == "planned", "📋 Planned", "⚪ Unset")))
+  last_updated: if(updated, updated, if(updated_at, updated_at, if(created_at, created_at, file.mtime.format("YYYY-MM-DD"))))
 properties:
   note.status:
-    displayName: "Status"
+    displayName: Status
   note.type:
-    displayName: "Type"
+    displayName: Type
   note.tags:
-    displayName: "Tags"
+    displayName: Tags
   formula.status_badge:
-    displayName: "State"
+    displayName: State
   formula.last_updated:
-    displayName: "Date"
+    displayName: Date
   formula.size_kb:
-    displayName: "KB"
-
+    displayName: KB
 views:
   - type: table
-    name: "Active & Planned Tasks"
+    name: Active & Planned Tasks
     filters:
       and:
         - or:
-            - 'file.inFolder("docs/01_Active_Tasks")'
-            - 'file.inFolder("01_Active_Tasks")'
-        - 'file.ext == "md"'
-        - 'file.basename != "Current_Status"'
-        - 'status != "completed"'
-    sort:
-      - property: file.mtime
-        direction: DESC
+            - file.inFolder("docs/01_Active_Tasks")
+            - file.inFolder("01_Active_Tasks")
+        - file.ext == "md"
+        - file.basename != "Current_Status"
+        - status != "completed"
     order:
       - file.name
       - formula.status_badge
       - type
       - formula.last_updated
       - tags
-
+    sort:
+      - property: file.mtime
+        direction: DESC
   - type: kanban
-    name: "Task Board"
+    name: Task Board
     filters:
       and:
         - or:
-            - 'file.inFolder("docs/01_Active_Tasks")'
-            - 'file.inFolder("01_Active_Tasks")'
-        - 'file.ext == "md"'
-        - 'file.basename != "Current_Status"'
+            - file.inFolder("docs/01_Active_Tasks")
+            - file.inFolder("01_Active_Tasks")
+        - file.ext == "md"
+        - file.basename != "Current_Status"
     groupBy:
-      property: note.status
+      property: status
       direction: ASC
     groupOrder:
       - planned
       - planning
       - active
       - completed
-      - null
+      - 
     order:
       - file.name
       - type
       - formula.last_updated
-
   - type: table
-    name: "Ready to Archive"
+    name: Ready to Archive
     filters:
       and:
         - or:
-            - 'file.inFolder("docs/01_Active_Tasks")'
-            - 'file.inFolder("01_Active_Tasks")'
-        - 'file.ext == "md"'
-        - 'status == "completed"'
-    sort:
-      - property: file.mtime
-        direction: DESC
+            - file.inFolder("docs/01_Active_Tasks")
+            - file.inFolder("01_Active_Tasks")
+        - file.ext == "md"
+        - status == "completed"
     order:
       - file.name
       - formula.status_badge
       - formula.last_updated
       - tags
-
+    sort:
+      - property: file.mtime
+        direction: DESC
   - type: table
-    name: "Architecture & Guidelines"
+    name: Architecture & Guidelines
     filters:
       and:
-        - 'file.ext == "md"'
+        - file.ext == "md"
         - or:
-            - 'file.inFolder("docs/02_Architecture")'
-            - 'file.inFolder("02_Architecture")'
-            - 'file.inFolder("docs/04_Webometrics_Guidelines")'
-            - 'file.inFolder("04_Webometrics_Guidelines")'
-    sort:
-      - property: file.folder
-        direction: ASC
-      - property: file.name
-        direction: ASC
+            - file.inFolder("docs/02_Architecture")
+            - file.inFolder("02_Architecture")
+            - file.inFolder("docs/04_Webometrics_Guidelines")
+            - file.inFolder("04_Webometrics_Guidelines")
     order:
       - file.name
       - file.folder
       - type
       - formula.size_kb
       - tags
+    sort:
+      - property: file.folder
+        direction: ASC
+      - property: file.name
+        direction: ASC

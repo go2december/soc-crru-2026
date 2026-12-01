@@ -99,51 +99,53 @@ export default function ResearchPillarsGrid() {
   return (
     <section className="mt-16 sm:mt-20">
       {/* Section Header */}
-      <div className="text-center max-w-3xl mx-auto mb-12">
-        <Badge variant="subtle" className="text-xs uppercase tracking-wider mb-3">
-          Institutional Research Ecosystem
-        </Badge>
-        <h2 className="text-2xl md:text-4xl font-bold font-heading text-slate-900 tracking-tight">
-          4 เสาหลักพันธกิจวิจัยและบริการวิชาการ
-        </h2>
-        <p className="text-sm md:text-base text-slate-600 mt-2 font-light leading-relaxed">
+      <div className="border-b border-border pb-4 mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span className="text-xs font-mono font-bold text-primary uppercase tracking-wider">
+            Institutional Research Ecosystem
+          </span>
+          <h2 className="text-2xl md:text-3xl font-bold font-heading text-[#0B132B] tracking-tight mt-1">
+            4 เสาหลักพันธกิจวิจัยและบริการวิชาการ
+          </h2>
+        </div>
+        <p className="text-xs sm:text-sm text-slate-600 max-w-xl font-light leading-relaxed">
           โครงสร้างการดำเนินงานทางวิชาการที่เชื่อมโยงการสร้างองค์ความรู้ใหม่ การเผยแพร่ระดับสากล 
           การนำไปใช้ประโยชน์ในชุมชน และการผสานเครือข่ายความร่วมมือ
         </p>
       </div>
 
       {/* Pillars Grid with Staggered Motion */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {PILLARS.map((pillar, idx) => {
           const IconComponent = pillar.icon;
           return (
             <motion.div
               key={idx}
-              initial={{ opacity: 0, y: 24 }}
+              initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-40px' }}
               transition={{ duration: 0.35, delay: idx * 0.08 }}
-              whileHover={{ y: -4, transition: { duration: 0.2 } }}
+              whileHover={{ y: -3, transition: { duration: 0.18 } }}
               className="flex"
             >
               <Link
                 href={pillar.href}
-                className={`group flex-1 flex flex-col justify-between bg-white rounded-2xl p-8 border border-slate-200/80 shadow-xs hover:shadow-xl transition-shadow ${pillar.theme.border}`}
+                className="group flex-1 flex flex-col justify-between bg-white rounded-sm p-6 sm:p-8 border border-border border-t-4 border-t-[#0B132B] hover:border-primary transition-colors"
               >
                 <div>
-                  <div className="flex items-center justify-between mb-6">
-                    <div className={`w-13 h-13 rounded-xl flex items-center justify-center ${pillar.theme.iconBg} transition-transform group-hover:scale-105 duration-300`}>
+                  <div className="flex items-center justify-between mb-5">
+                    <div className={`w-12 h-12 rounded-sm flex items-center justify-center border border-border ${pillar.theme.iconBg}`}>
                       <IconComponent className={`w-6 h-6 ${pillar.theme.iconColor}`} />
                     </div>
-                    <Badge variant={pillar.theme.badgeVariant} className={`text-xs px-3 py-0.5 ${pillar.theme.badgeColor}`}>
+                    <Badge variant={pillar.theme.badgeVariant} className={`text-xs px-2.5 py-0.5 rounded-sm ${pillar.theme.badgeColor}`}>
                       {pillar.badge}
                     </Badge>
                   </div>
 
-                  <h3 className={`text-xl font-bold text-slate-900 ${pillar.theme.hoverText} transition-colors mb-1 font-heading`}>
+                  <h3 className="text-xl font-bold text-[#0B132B] group-hover:text-primary transition-colors mb-1 font-heading">
                     {pillar.title}
                   </h3>
-                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-3">
+                  <p className="text-xs font-mono font-semibold text-slate-400 uppercase tracking-wider mb-3">
                     {pillar.subtitle}
                   </p>
                   <p className="text-slate-600 text-sm leading-relaxed mb-6 font-light">
@@ -151,19 +153,19 @@ export default function ResearchPillarsGrid() {
                   </p>
 
                   {/* Micro Features list */}
-                  <div className="space-y-1.5 mb-6 pt-4 border-t border-slate-100">
+                  <div className="space-y-1.5 mb-6 pt-4 border-t border-border">
                     {pillar.features.map((feature, fIdx) => (
                       <div key={fIdx} className="flex items-center gap-2 text-xs text-slate-600">
-                        <span className="w-1.5 h-1.5 rounded-full bg-slate-300 group-hover:bg-scholar-accent transition-colors" />
+                        <span className="w-1.5 h-1.5 rounded-sm bg-slate-300 group-hover:bg-primary transition-colors" />
                         <span>{feature}</span>
                       </div>
                     ))}
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-sm font-semibold text-slate-700 group-hover:text-scholar-accent transition-colors">
+                <div className="pt-4 border-t border-border flex items-center justify-between text-sm font-semibold text-[#0B132B] group-hover:text-primary transition-colors">
                   <span>เข้าสู่ระบบและรายละเอียด</span>
-                  <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1.5 transition-transform" />
+                  <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
                 </div>
               </Link>
             </motion.div>

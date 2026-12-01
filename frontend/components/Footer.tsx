@@ -7,7 +7,6 @@ import {
   Mail,
   GraduationCap,
   Link as LinkIcon,
-  Send,
   Globe,
 } from "lucide-react";
 
@@ -199,12 +198,12 @@ export default function Footer() {
             <h3 className="text-base sm:text-lg font-bold text-white mb-6 border-l-4 border-[#C2410C] pl-3 font-heading">
               ติดตามเรา (Connect)
             </h3>
-            <div className="flex items-center gap-3 mb-6">
+            <div className="flex items-center gap-3">
               <a
                 href="https://www.facebook.com/socialcrru"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 rounded-xl bg-white/10 hover:bg-[#1877F2] text-white flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5 shadow-xs"
+                className="w-10 h-10 rounded-sm bg-white/10 hover:bg-[#1877F2] text-white flex items-center justify-center transition-colors"
                 aria-label="Facebook คณะสังคมศาสตร์"
               >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -215,36 +214,12 @@ export default function Footer() {
                 href="https://www.crru.ac.th"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="h-10 px-4 rounded-xl bg-white/10 hover:bg-[#C2410C] text-white flex items-center gap-1.5 text-xs font-bold transition-all duration-200 hover:-translate-y-0.5 shadow-xs"
+                className="h-10 px-4 rounded-sm bg-white/10 hover:bg-[#C2410C] text-white flex items-center gap-1.5 text-xs font-bold transition-colors"
                 aria-label="มหาวิทยาลัยราชภัฏเชียงราย"
               >
                 <Globe className="size-4" strokeWidth={2} />
                 <span>CRRU</span>
               </a>
-            </div>
-
-            {/* Newsletter Subscription Box */}
-            <div className="bg-white/5 p-4 rounded-2xl border border-white/10 backdrop-blur-xs">
-              <p className="font-body text-xs text-slate-300 mb-2.5 font-medium">
-                รับข่าวสารกิจกรรมและหลักสูตรใหม่ๆ
-              </p>
-              <form
-                onSubmit={(e) => e.preventDefault()}
-                className="flex items-center gap-2"
-              >
-                <input
-                  type="email"
-                  placeholder="อีเมลของคุณ"
-                  className="px-3.5 py-2 rounded-xl bg-white/10 border border-white/15 w-full text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-1.5 focus:ring-[#C2410C] transition-all font-body"
-                />
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#C2410C] hover:bg-[#9A3412] text-xs font-semibold text-white shadow-xs transition-colors shrink-0 active:scale-95"
-                >
-                  <span>สมัคร</span>
-                  <Send className="size-3" strokeWidth={2} />
-                </button>
-              </form>
             </div>
           </div>
 
@@ -254,20 +229,15 @@ export default function Footer() {
         <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-slate-400 font-body">
           <p>© 2026 Faculty of Social Sciences, Chiang Rai Rajabhat University. All rights reserved.</p>
           <div className="flex gap-6">
-            <Link href="/contact" className="hover:text-white transition-colors">
+            <Link href="/privacy-policy" className="hover:text-white transition-colors">
               นโยบายความเป็นส่วนตัว
             </Link>
-            <Link href="/contact" className="hover:text-white transition-colors">
+            <Link href="/terms" className="hover:text-white transition-colors">
               ข้อกำหนดการใช้งาน
             </Link>
-            <a
-              href="/sitemap.xml"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-white transition-colors"
-            >
+            <Link href="/sitemap" className="hover:text-white transition-colors">
               Sitemap
-            </a>
+            </Link>
           </div>
         </div>
 

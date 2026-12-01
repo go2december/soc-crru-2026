@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Calendar, ArrowRight, Newspaper } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { MotionSection, MotionItem } from "@/components/MotionReveal";
 import {
   FACULTY_NEWS_CATEGORY_LABELS,
   extractFacultyNewsExcerpt,
@@ -17,7 +18,7 @@ export default async function NewsSection() {
 
   return (
     <section className="py-16 sm:py-20 bg-[#F8FAFC]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <MotionSection className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="flex justify-between items-end mb-10">
           <div>
@@ -62,7 +63,7 @@ export default async function NewsSection() {
                   </div>
                 )}
                 <div className="absolute top-4 left-4">
-                  <Badge variant="saffron" className="bg-white/95 backdrop-blur-md shadow-xs">
+                  <Badge variant="saffron" className="bg-white/95 rounded-sm">
                     {FACULTY_NEWS_CATEGORY_LABELS[featuredNews.category]}
                   </Badge>
                 </div>
@@ -83,9 +84,9 @@ export default async function NewsSection() {
 
             {/* Side News List */}
             <div className="flex flex-col gap-5">
-              {newsList.map((news) => (
+              {newsList.map((news, idx) => (
+                <MotionItem key={news.id} index={idx}>
                 <Link
-                  key={news.id}
                   href={`/news/${news.slug}`}
                   className="flex gap-4 group cursor-pointer border-b border-slate-100 pb-5 last:border-0 last:pb-0"
                 >
@@ -122,6 +123,7 @@ export default async function NewsSection() {
                     </h4>
                   </div>
                 </Link>
+                </MotionItem>
               ))}
 
               <Link
@@ -138,7 +140,7 @@ export default async function NewsSection() {
             ยังไม่มีข่าวสารที่เผยแพร่ในขณะนี้
           </div>
         )}
-      </div>
+      </MotionSection>
     </section>
   );
 }

@@ -4,7 +4,6 @@ import React from 'react';
 import Image from 'next/image';
 import { motion, useReducedMotion } from 'motion/react';
 import {
-  Sparkles,
   Building2,
   Calendar,
   CheckCircle2,
@@ -49,9 +48,9 @@ export default function MouFlagship({ flagship, onOpenQuickView }: MouFlagshipPr
         <div className="flex items-center gap-2">
           <Badge
             variant="outline"
-            className="rounded-sm border-primary/30 bg-primary/10 text-primary text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5"
+            className="rounded-sm border-primary/30 bg-primary/10 text-primary text-xs font-mono font-semibold uppercase tracking-wider px-2.5 py-0.5"
           >
-            <Sparkles className="w-3 h-3 mr-1" /> Strategic Flagship Accord
+            Strategic Flagship Accord
           </Badge>
           <span className="text-xs text-slate-500 hidden sm:inline">
             ความร่วมมือเชิงยุทธศาสตร์เด่น

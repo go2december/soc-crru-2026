@@ -8,10 +8,9 @@ import {
   PhoneCall, 
   ExternalLink,
   BookOpen,
-  Sparkles
 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { MotionHero, MotionSection } from '@/components/MotionReveal';
 
 interface Props {
   searchParams: Promise<{
@@ -36,62 +35,91 @@ export default async function ProgramsPage(props: Props) {
   const doctoralCount = allPrograms.filter(p => p.degreeLevel === 'DOCTORAL' || p.degreeLevel === 'PHD').length;
 
   return (
-    <div className="bg-slate-50/50 font-sans text-scholar-text min-h-screen">
+    <div className="bg-[#F8FAFC] font-sans text-slate-800 min-h-screen">
       {/* =========================================================================
-          1. HERO HEADER: Accurate & Factual Institutional Header with Scholar Aesthetic
+          1. HERO HEADER: Lanna Midnight Slate Editorial Masthead
           ========================================================================= */}
-      <header className="relative py-14 sm:py-16 bg-scholar-deep overflow-hidden border-b-4 border-scholar-gold shadow-md">
-        <div className="absolute inset-0 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:24px_24px] opacity-10 pointer-events-none" />
-        
-        <div className="container mx-auto px-4 relative z-10 text-center max-w-4xl">
-          <Badge 
-            variant="outline" 
-            className="bg-white/10 text-amber-300 border-amber-400/40 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider mb-3.5 backdrop-blur-xs"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-amber-300 mr-1.5" />
-            ACADEMIC PROGRAMS • คณะสังคมศาสตร์ มหาวิทยาลัยราชภัฏเชียงราย
-          </Badge>
+      <header className="bg-[#0B132B] text-white border-b-4 border-primary py-12 sm:py-16">
+        <div className="container mx-auto px-4 max-w-6xl">
+          <MotionHero>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+            <div className="lg:col-span-8">
+              <div className="flex items-center gap-2.5 text-xs font-mono uppercase tracking-widest text-amber-400 mb-3">
+                <GraduationCap className="w-4 h-4 shrink-0" />
+                <span>ACADEMIC PROGRAMS • คณะสังคมศาสตร์ มหาวิทยาลัยราชภัฏเชียงราย</span>
+              </div>
 
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-3.5 font-heading tracking-tight">
-            หลักสูตรการศึกษา
-          </h1>
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-4 font-heading tracking-tight leading-tight">
+                หลักสูตรการศึกษา
+              </h1>
 
-          <p className="text-sm sm:text-base text-slate-200 max-w-2xl mx-auto leading-relaxed font-light mb-6">
-            ข้อมูลหลักสูตรระดับปริญญาตรี และระดับบัณฑิตศึกษา (ปริญญาโท-ปริญญาเอก) 
-            ที่เปิดสอนตามมาตรฐานคุณวุฒิระดับอุดมศึกษา มุ่งผลิตบัณฑิตเพื่อการพัฒนาท้องถิ่นและสากล
-          </p>
+              <p className="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed font-light">
+                ข้อมูลหลักสูตรระดับปริญญาตรี และระดับบัณฑิตศึกษา (ปริญญาโท–ปริญญาเอก)
+                ที่เปิดสอนตามมาตรฐานคุณวุฒิระดับอุดมศึกษา มุ่งผลิตบัณฑิตเพื่อการพัฒนาท้องถิ่นและสากล
+              </p>
+            </div>
 
-          {/* Factual Program Breakdown Bar using shadcn Badges */}
-          <div className="inline-flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 bg-white/10 backdrop-blur-md border border-white/15 px-4 py-2.5 rounded-lg text-xs text-slate-200 shadow-inner">
-            <span className="flex items-center gap-1.5 font-medium">
-              <GraduationCap className="w-4 h-4 text-amber-300" />
-              <span>หลักสูตรทั้งหมด <strong>{allPrograms.length}</strong> หลักสูตร</span>
-            </span>
-            <span className="text-white/30 hidden sm:inline">•</span>
-            <span>ปริญญาตรี <strong>{bachelorCount}</strong> สาขาวิชา</span>
-            <span className="text-white/30 hidden sm:inline">•</span>
-            <span>ปริญญาโท <strong>{masterCount}</strong> สาขาวิชา</span>
-            <span className="text-white/30 hidden sm:inline">•</span>
-            <span>ปริญญาเอก <strong>{doctoralCount}</strong> สาขาวิชา</span>
+            {/* 4-cell Ledger Breakdown */}
+            <div className="lg:col-span-4">
+              <div className="grid grid-cols-2 border border-white/15 bg-white/[0.03] rounded-sm divide-x divide-y divide-white/15">
+                <div className="p-3.5">
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400 block">
+                    ทั้งหมด
+                  </span>
+                  <span className="text-2xl font-bold text-white font-heading tabular-nums">
+                    {allPrograms.length}
+                  </span>
+                  <span className="text-[11px] text-slate-400 ml-1">หลักสูตร</span>
+                </div>
+                <div className="p-3.5">
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400 block">
+                    ปริญญาตรี
+                  </span>
+                  <span className="text-2xl font-bold text-amber-400 font-heading tabular-nums">
+                    {bachelorCount}
+                  </span>
+                  <span className="text-[11px] text-slate-400 ml-1">สาขา</span>
+                </div>
+                <div className="p-3.5">
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400 block">
+                    ปริญญาโท
+                  </span>
+                  <span className="text-2xl font-bold text-white font-heading tabular-nums">
+                    {masterCount}
+                  </span>
+                  <span className="text-[11px] text-slate-400 ml-1">สาขา</span>
+                </div>
+                <div className="p-3.5">
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400 block">
+                    ปริญญาเอก
+                  </span>
+                  <span className="text-2xl font-bold text-white font-heading tabular-nums">
+                    {doctoralCount}
+                  </span>
+                  <span className="text-[11px] text-slate-400 ml-1">สาขา</span>
+                </div>
+              </div>
+            </div>
           </div>
+          </MotionHero>
         </div>
       </header>
 
       {/* =========================================================================
           2. ADMISSION LINK STRIP: Direct links to official CRRU portals
           ========================================================================= */}
-      <section className="bg-white border-b border-slate-200 shadow-2xs">
-        <div className="container mx-auto px-4 py-3.5">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-slate-50 border border-slate-200/80 p-3 sm:p-3.5 rounded-lg">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-md bg-orange-100 flex items-center justify-center text-scholar-accent shrink-0">
+      <section className="bg-white border-b border-border">
+        <div className="container mx-auto px-4 max-w-6xl py-3.5">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-slate-50 border border-border border-l-4 border-l-primary p-3 sm:p-4 rounded-sm">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-sm bg-[#0B132B] flex items-center justify-center text-amber-400 shrink-0">
                 <Calendar className="w-4 h-4" />
               </div>
               <div>
-                <span className="text-xs sm:text-sm font-bold text-scholar-deep block">
+                <span className="text-xs sm:text-sm font-bold text-[#0B132B] block">
                   การรับสมัครนักศึกษาใหม่
                 </span>
-                <span className="text-[11px] sm:text-xs text-slate-500">
+                <span className="text-[11px] sm:text-xs text-slate-600">
                   ตรวจสอบกำหนดการ คุณสมบัติ และยื่นสมัครผ่านระบบรับสมัครของมหาวิทยาลัยราชภัฏเชียงราย
                 </span>
               </div>
@@ -101,7 +129,7 @@ export default async function ProgramsPage(props: Props) {
               <Button
                 asChild
                 size="sm"
-                className="bg-scholar-accent hover:bg-[#A3350A] text-white text-xs font-semibold shadow-2xs flex-1 sm:flex-initial"
+                className="bg-primary hover:bg-primary/90 text-white text-xs font-semibold rounded-sm flex-1 sm:flex-initial"
               >
                 <a
                   href="https://admission.crru.ac.th/"
@@ -118,7 +146,7 @@ export default async function ProgramsPage(props: Props) {
                 asChild
                 variant="outline"
                 size="sm"
-                className="border-slate-300 text-scholar-deep hover:bg-slate-100 text-xs font-semibold flex-1 sm:flex-initial"
+                className="border-slate-300 text-[#0B132B] hover:bg-slate-100 text-xs font-semibold rounded-sm flex-1 sm:flex-initial"
               >
                 <a
                   href="https://orasis.crru.ac.th/gds_crru/index.php/main/home"
@@ -138,7 +166,7 @@ export default async function ProgramsPage(props: Props) {
       {/* =========================================================================
           3. MAIN CONTENT: Breadcrumb & Programs Explorer
           ========================================================================= */}
-      <main className="container mx-auto px-4 py-8">
+      <main className="container mx-auto px-4 max-w-6xl py-8">
         <Breadcrumb items={[{ label: 'หลักสูตรทั้งหมด', href: '/programs' }]} />
 
         <div className="mt-6">
@@ -149,22 +177,28 @@ export default async function ProgramsPage(props: Props) {
       {/* =========================================================================
           4. OFFICIAL CONTACT FOOTNOTE: Factual Inquiry Info
           ========================================================================= */}
-      <section className="py-12 bg-white border-t border-slate-200 mt-16 text-center">
-        <div className="container mx-auto px-4 max-w-2xl">
-          <div className="w-10 h-10 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center mx-auto mb-3 text-amber-700">
-            <PhoneCall className="w-5 h-5" />
+      <section className="py-12 bg-white border-t border-border mt-16">
+        <MotionSection>
+        <div className="container mx-auto px-4 max-w-4xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 border border-border bg-slate-50/70 p-6 sm:p-8 rounded-sm">
+          <div className="flex items-start gap-4">
+            <div className="w-10 h-10 rounded-sm bg-[#0B132B] text-amber-400 flex items-center justify-center shrink-0">
+              <PhoneCall className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-base sm:text-lg font-bold text-[#0B132B] mb-1">
+                ต้องการข้อมูลหลักสูตรเพิ่มเติม
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                ติดต่อกลุ่มงานบริหารวิชาการ คณะสังคมศาสตร์ มหาวิทยาลัยราชภัฏเชียงราย
+                <br />
+                โทรศัพท์: 0-5377-6000 ต่อ คณะสังคมศาสตร์ หรือส่งข้อความผ่านแบบฟอร์มติดต่อ
+              </p>
+            </div>
           </div>
-          <h2 className="text-base sm:text-lg font-bold text-scholar-deep mb-1.5">
-            ต้องการข้อมูลหลักสูตรเพิ่มเติม
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-600 mb-5 leading-relaxed">
-            ติดต่อกลุ่มงานบริหารวิชาการ คณะสังคมศาสตร์ มหาวิทยาลัยราชภัฏเชียงราย<br />
-            โทรศัพท์: 0-5377-6000 ต่อ คณะสังคมศาสตร์ หรือส่งข้อความผ่านแบบฟอร์มติดต่อ
-          </p>
           <Button
             asChild
             variant="outline"
-            className="border-scholar-deep text-scholar-deep hover:bg-scholar-deep hover:text-white font-semibold text-xs px-6 shadow-2xs"
+            className="border-[#0B132B] text-[#0B132B] hover:bg-[#0B132B] hover:text-white font-semibold text-xs px-5 rounded-sm shrink-0"
           >
             <Link href="/contact" className="inline-flex items-center gap-1.5">
               <BookOpen className="w-4 h-4" />
@@ -172,6 +206,7 @@ export default async function ProgramsPage(props: Props) {
             </Link>
           </Button>
         </div>
+        </MotionSection>
       </section>
     </div>
   );

@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Sparkles, CheckCircle2, ArrowRight, FileCheck, UserCheck, GraduationCap, Clock, HelpCircle } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
+import { CheckCircle2, ArrowRight, FileCheck } from 'lucide-react';
 import { AdmissionSchedule } from '@/lib/admissions';
 
 interface DirectAdmissionStepsProps {
@@ -74,13 +75,19 @@ export default function DirectAdmissionSteps({ schedules, bachelorLink }: Direct
     const current = ADMISSION_STEPS.find((s) => s.step === selectedStep) || ADMISSION_STEPS[1];
 
     return (
-        <section className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-8 space-y-6">
+        <motion.section
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-40px' }}
+            transition={{ duration: 0.38 }}
+            className="bg-white rounded-sm border border-border border-t-4 border-t-[#0B132B] p-6 sm:p-8 space-y-6"
+        >
             {/* Header with Direct Admission Highlights */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-100 pb-5">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-border pb-5">
                 <div>
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold mb-2">
-                        <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-                        ระบบรับสมัครตรง (Direct Admission)
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-emerald-50 text-emerald-900 border border-emerald-200 text-xs font-mono font-bold mb-2">
+                        <FileCheck className="w-3.5 h-3.5 text-emerald-700" />
+                        ระบบรับสมัครตรง (DIRECT ADMISSION)
                     </div>
                     <h2 className="text-2xl sm:text-3xl font-bold text-[#0B132B] font-heading">
                         สมัครง่าย 4 ขั้นตอน ไม่ต้องสอบข้อเขียน • ไม่มีสอบสัมภาษณ์ • ไม่ต้องยื่น TCAS
@@ -91,18 +98,18 @@ export default function DirectAdmissionSteps({ schedules, bachelorLink }: Direct
                 </div>
 
                 {activeSchedule && (
-                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-300 text-xs font-semibold self-start md:self-auto">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-sm bg-emerald-50 text-emerald-900 border border-emerald-300 text-xs font-semibold self-start md:self-auto shrink-0">
+                        <span className="w-2 h-2 rounded-full bg-emerald-600" />
                         <span>รอบปัจจุบัน: {activeSchedule.roundName}</span>
                     </div>
                 )}
             </div>
 
             {/* Direct Admission Advantage Banner */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-gradient-to-r from-[#0B132B] to-[#1e293b] text-white text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-sm bg-[#0B132B] text-white text-xs border border-[#0B132B]">
                 <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-[#C2410C] text-white flex items-center justify-center shrink-0 font-bold">
-                        1
+                    <div className="w-8 h-8 rounded-sm bg-primary text-white flex items-center justify-center shrink-0 font-mono font-bold">
+                        01
                     </div>
                     <div>
                         <div className="font-bold text-amber-300 text-sm">ไม่ต้องสอบข้อเขียน</div>
@@ -111,8 +118,8 @@ export default function DirectAdmissionSteps({ schedules, bachelorLink }: Direct
                 </div>
 
                 <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-[#C2410C] text-white flex items-center justify-center shrink-0 font-bold">
-                        2
+                    <div className="w-8 h-8 rounded-sm bg-primary text-white flex items-center justify-center shrink-0 font-mono font-bold">
+                        02
                     </div>
                     <div>
                         <div className="font-bold text-amber-300 text-sm">ไม่ต้องยื่น TCAS</div>
@@ -121,8 +128,8 @@ export default function DirectAdmissionSteps({ schedules, bachelorLink }: Direct
                 </div>
 
                 <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-[#C2410C] text-white flex items-center justify-center shrink-0 font-bold">
-                        3
+                    <div className="w-8 h-8 rounded-sm bg-primary text-white flex items-center justify-center shrink-0 font-mono font-bold">
+                        03
                     </div>
                     <div>
                         <div className="font-bold text-emerald-400 text-sm">ไม่มีสอบสัมภาษณ์</div>
@@ -140,27 +147,24 @@ export default function DirectAdmissionSteps({ schedules, bachelorLink }: Direct
                             key={item.step}
                             type="button"
                             onClick={() => setSelectedStep(item.step)}
-                            className={`p-4 rounded-xl text-left transition-all duration-200 border cursor-pointer relative ${
+                            className={`p-4 rounded-sm text-left transition-colors border cursor-pointer relative ${
                                 isSelected
-                                    ? 'bg-[#0B132B] text-white border-[#0B132B] shadow-md ring-2 ring-[#C2410C]/30'
-                                    : 'bg-slate-50/70 hover:bg-slate-100 text-slate-800 border-slate-200/80'
+                                    ? 'bg-[#0B132B] text-white border-[#0B132B] border-l-4 border-l-primary'
+                                    : 'bg-slate-50/70 hover:bg-slate-100 text-slate-800 border-border hover:border-slate-400'
                             }`}
                         >
                             <div className="flex items-center justify-between mb-2">
                                 <span
-                                    className={`text-xs font-black tracking-widest px-2 py-0.5 rounded ${
+                                    className={`text-[11px] font-mono font-bold tracking-widest px-2 py-0.5 rounded-sm ${
                                         isSelected
-                                            ? 'bg-[#C2410C] text-white'
+                                            ? 'bg-primary text-white'
                                             : 'bg-slate-200 text-slate-700'
                                     }`}
                                 >
                                     STEP {item.step}
                                 </span>
-                                {isSelected && (
-                                    <span className="w-2 h-2 rounded-full bg-[#F59E0B] animate-pulse" />
-                                )}
                             </div>
-                            <h3 className={`font-bold text-sm leading-snug ${isSelected ? 'text-white' : 'text-slate-900'}`}>
+                            <h3 className={`font-bold text-sm leading-snug ${isSelected ? 'text-white' : 'text-[#0B132B]'}`}>
                                 {item.title}
                             </h3>
                             <p className={`text-xs mt-1 line-clamp-1 ${isSelected ? 'text-slate-300' : 'text-slate-500'}`}>
@@ -172,13 +176,21 @@ export default function DirectAdmissionSteps({ schedules, bachelorLink }: Direct
             </div>
 
             {/* Selected Step Detail Box */}
-            <div className="p-5 sm:p-6 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <AnimatePresence mode="wait">
+            <motion.div
+                key={current.step}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.22 }}
+                className="p-5 sm:p-6 rounded-sm bg-slate-50 border border-border flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
+            >
                 <div className="space-y-3 max-w-3xl">
                     <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs font-bold px-2.5 py-1 bg-[#0B132B] text-white rounded-md">
+                        <span className="text-xs font-bold px-2.5 py-1 bg-[#0B132B] text-white rounded-sm">
                             ขั้นตอนที่ {current.step}: {current.title}
                         </span>
-                        <span className="text-xs text-[#C2410C] font-semibold">
+                        <span className="text-xs text-primary font-semibold">
                             {current.subtitle}
                         </span>
                     </div>
@@ -192,7 +204,7 @@ export default function DirectAdmissionSteps({ schedules, bachelorLink }: Direct
                         {current.highlights.map((h, i) => (
                             <span
                                 key={i}
-                                className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full bg-white text-slate-700 border border-slate-200 shadow-2xs font-medium"
+                                className="inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-sm bg-white text-slate-700 border border-border font-medium"
                             >
                                 <CheckCircle2 className="w-3 h-3 text-emerald-600" /> {h}
                             </span>
@@ -205,13 +217,14 @@ export default function DirectAdmissionSteps({ schedules, bachelorLink }: Direct
                         href={bachelorLink || 'https://admission.crru.ac.th/'}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-2 w-full md:w-auto px-5 py-3 rounded-lg bg-[#C2410C] hover:bg-[#9a3412] text-white text-xs font-bold tracking-wide transition-all shadow-sm"
+                        className="inline-flex items-center justify-center gap-2 w-full md:w-auto px-5 py-3 rounded-sm bg-primary hover:bg-primary/90 text-white text-xs font-bold tracking-wide transition-colors"
                     >
                         <span>เข้าสู่ระบบรับสมัครตรง</span>
                         <ArrowRight className="w-4 h-4" />
                     </a>
                 </div>
-            </div>
-        </section>
+            </motion.div>
+            </AnimatePresence>
+        </motion.section>
     );
 }

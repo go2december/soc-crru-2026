@@ -59,15 +59,12 @@ export default async function ResearchHubPage() {
   };
 
   return (
-    <div className="bg-slate-50/60 min-h-screen font-sans text-slate-800">
+    <div className="bg-[#F8FAFC] min-h-screen font-sans text-slate-800">
       <JsonLd data={researchSchema} />
 
-      {/* Hero Section with Editorial Lanna Palette */}
-      <section className="relative bg-gradient-to-b from-[#0B132B] via-[#0F172A] to-slate-900 text-white pt-24 pb-20 overflow-hidden border-b border-slate-800">
-        {/* Subtle geometric dot pattern */}
-        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#F59E0B_1px,transparent_1px)] [background-size:24px_24px] pointer-events-none" />
-
-        <div className="container mx-auto px-4 relative z-10">
+      {/* Hero Section: Lanna Midnight Slate Editorial Masthead */}
+      <section className="bg-[#0B132B] text-white pt-16 sm:pt-20 pb-16 border-b-4 border-primary">
+        <div className="container mx-auto px-4 max-w-7xl">
           <Breadcrumb
             items={[
               { label: 'หน้าหลัก', href: '/' },
@@ -76,14 +73,14 @@ export default async function ResearchHubPage() {
           />
 
           <div className="max-w-3xl mt-8">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/10 border border-amber-400/20 text-amber-300 text-xs font-semibold uppercase tracking-wider mb-4 backdrop-blur-sm">
-              <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-sm bg-white/10 border border-white/20 text-amber-300 text-xs font-mono font-semibold uppercase tracking-wider mb-4">
+              <span className="w-2 h-2 rounded-full bg-amber-400" />
               <span>Research, Innovation & Academic Services</span>
             </div>
 
             <h1 className="text-3xl md:text-5xl font-bold font-heading tracking-tight leading-tight text-white mb-6">
               งานวิจัย นวัตกรรม และบริการวิชาการ <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-200 to-white">
+              <span className="text-amber-300">
                 เพื่อการพัฒนาท้องถิ่นอย่างยั่งยืน
               </span>
             </h1>
@@ -103,7 +100,7 @@ export default async function ResearchHubPage() {
       </section>
 
       {/* Main Content Area */}
-      <main className="container mx-auto px-4 pb-24">
+      <main className="container mx-auto px-4 max-w-7xl pb-24">
         {/* 4 Pillars of Research Ecosystem */}
         <ResearchPillarsGrid />
 

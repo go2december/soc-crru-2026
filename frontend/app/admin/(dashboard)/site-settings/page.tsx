@@ -17,6 +17,8 @@ import {
   Layers,
   ChevronRight,
   Award,
+  Image as ImageIcon,
+  Upload,
 } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -35,11 +37,13 @@ import {
   StrategicPlanItem,
 } from '@/lib/site-settings';
 import { AVAILABLE_ICON_NAMES, LucideIcon } from '@/components/LucideIcon';
+import { getAssetUrl } from '@/lib/api-config';
 
 export default function AdminFacultySettingsPage() {
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingAboutImage, setUploadingAboutImage] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const fetchSettings = async () => {
@@ -78,6 +82,7 @@ export default function AdminFacultySettingsPage() {
         announcementLink: settings.announcementLink,
         isAnnouncementActive: settings.isAnnouncementActive,
         manualProgramsCount: settings.manualProgramsCount ?? null,
+        aboutImageUrl: settings.aboutImageUrl ?? null,
         historyFoundedYear: settings.historyFoundedYear,
         historyContentTh: settings.historyContentTh,
         philosophyTh: settings.philosophyTh,
@@ -129,6 +134,44 @@ export default function AdminFacultySettingsPage() {
       });
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleAboutImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      setUploadingAboutImage(true);
+      setStatusMessage(null);
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const res = await fetch('/api/upload/banner', {
+        method: 'POST',
+        credentials: 'include',
+        body: formData,
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || 'อัปโหลดรูปภาพไม่สำเร็จ');
+      }
+
+      const data = await res.json();
+      setSettings((prev) => ({ ...prev, aboutImageUrl: data.url }));
+      setStatusMessage({
+        type: 'success',
+        text: 'อัปโหลดรูปภาพคณะสำเร็จ (อย่าลืมกด "บันทึกข้อมูลทั้งหมด" เพื่อเผยแพร่)',
+      });
+    } catch (err: any) {
+      setStatusMessage({
+        type: 'error',
+        text: err.message || 'อัปโหลดรูปภาพไม่สำเร็จ',
+      });
+    } finally {
+      setUploadingAboutImage(false);
+      e.target.value = '';
     }
   };
 
@@ -332,6 +375,64 @@ export default function AdminFacultySettingsPage() {
                   value={settings.historyContentTh || ''}
                   onChange={(e) => setSettings({ ...settings, historyContentTh: e.target.value })}
                 />
+              </div>
+
+              <div className="space-y-2 pt-2 border-t border-slate-100">
+                <Label className="text-xs font-semibold text-slate-700">
+                  ภาพถ่ายคณะ / อาคารเรียน (แสดงในหน้าเกี่ยวกับคณะ /about)
+                </Label>
+                <div className="flex flex-col sm:flex-row gap-4 items-start">
+                  <div className="w-full sm:w-64 aspect-video rounded-sm border border-slate-200 bg-slate-50 overflow-hidden flex items-center justify-center shrink-0">
+                    {settings.aboutImageUrl ? (
+                      <img
+                        src={getAssetUrl(settings.aboutImageUrl)}
+                        alt="ภาพประกอบหน้าเกี่ยวกับคณะ"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex flex-col items-center gap-1.5 text-slate-400 text-xs p-4 text-center">
+                        <ImageIcon className="size-6 stroke-[1.5]" />
+                        <span>ยังไม่ได้อัปโหลดภาพคณะ</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex-1 space-y-2.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label className="inline-flex items-center gap-2 px-3 py-2 rounded-sm bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer transition-colors">
+                        {uploadingAboutImage ? (
+                          <RefreshCw className="size-3.5 animate-spin" />
+                        ) : (
+                          <Upload className="size-3.5" />
+                        )}
+                        <span>{uploadingAboutImage ? 'กำลังอัปโหลด...' : 'เลือกรูปภาพใหม่'}</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          disabled={uploadingAboutImage}
+                          onChange={handleAboutImageUpload}
+                        />
+                      </label>
+
+                      {settings.aboutImageUrl && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="rounded-sm text-xs text-red-600 border-red-200 hover:bg-red-50"
+                          onClick={() => setSettings({ ...settings, aboutImageUrl: '' })}
+                        >
+                          <Trash2 className="size-3.5 mr-1" />
+                          ลบรูปภาพ
+                        </Button>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-500">
+                      แนะนำภาพแนวนอนอัตราส่วน 16:9 หรือ 3:2 (ระบบแปลงเป็น WebP อัตโนมัติ) แล้วกด &ldquo;บันทึกข้อมูลทั้งหมด&rdquo; ด้านบน
+                    </p>
+                  </div>
+                </div>
               </div>
             </CardContent>
           </Card>

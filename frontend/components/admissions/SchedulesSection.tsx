@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { motion } from 'motion/react';
 import { CalendarDays, Clock, MapPin, ExternalLink, CalendarX, ArrowUpRight, Filter } from 'lucide-react';
 import { AdmissionSchedule } from '@/lib/admissions';
 
@@ -64,12 +65,19 @@ export default function SchedulesSection({ schedules, tableTitle }: SchedulesSec
     const openCount = schedules.filter((s) => s.status === 'OPEN' || s.status === 'ALWAYS').length;
 
     return (
-        <section id="schedules-table" className="space-y-6">
+        <motion.section
+            id="schedules-table"
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-40px' }}
+            transition={{ duration: 0.38 }}
+            className="space-y-6"
+        >
             {/* Section Header */}
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-5">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-border pb-5">
                 <div>
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0B132B]/5 text-[#0B132B] text-xs font-semibold mb-2">
-                        <CalendarDays className="w-3.5 h-3.5 text-[#C2410C]" />
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-slate-100 text-[#0B132B] border border-border text-xs font-mono font-semibold mb-2">
+                        <CalendarDays className="w-3.5 h-3.5 text-primary" />
                         ปฏิทินและกำหนดการ
                     </div>
                     <h2 className="text-2xl sm:text-3xl font-bold text-[#0B132B] font-heading">
@@ -81,14 +89,14 @@ export default function SchedulesSection({ schedules, tableTitle }: SchedulesSec
                 </div>
 
                 {/* Filter Pill Switcher */}
-                <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-lg border border-slate-200 self-start sm:self-auto">
+                <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-sm border border-border self-start sm:self-auto">
                     <button
                         type="button"
                         onClick={() => setFilterStatus('ALL')}
-                        className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
+                        className={`px-3 py-1.5 rounded-sm text-xs font-semibold transition-colors cursor-pointer ${
                             filterStatus === 'ALL'
-                                ? 'bg-white text-slate-900 shadow-xs'
-                                : 'text-slate-600 hover:text-slate-900'
+                                ? 'bg-[#0B132B] text-white'
+                                : 'text-slate-600 hover:text-[#0B132B]'
                         }`}
                     >
                         ทั้งหมด ({schedules.length})
@@ -96,22 +104,22 @@ export default function SchedulesSection({ schedules, tableTitle }: SchedulesSec
                     <button
                         type="button"
                         onClick={() => setFilterStatus('OPEN')}
-                        className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer flex items-center gap-1 ${
+                        className={`px-3 py-1.5 rounded-sm text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
                             filterStatus === 'OPEN'
-                                ? 'bg-white text-emerald-800 shadow-xs'
-                                : 'text-slate-600 hover:text-slate-900'
+                                ? 'bg-[#0B132B] text-white'
+                                : 'text-slate-600 hover:text-[#0B132B]'
                         }`}
                     >
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                         เปิดรับสมัคร ({openCount})
                     </button>
                     <button
                         type="button"
                         onClick={() => setFilterStatus('UPCOMING')}
-                        className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer ${
+                        className={`px-3 py-1.5 rounded-sm text-xs font-semibold transition-colors cursor-pointer ${
                             filterStatus === 'UPCOMING'
-                                ? 'bg-white text-slate-900 shadow-xs'
-                                : 'text-slate-600 hover:text-slate-900'
+                                ? 'bg-[#0B132B] text-white'
+                                : 'text-slate-600 hover:text-[#0B132B]'
                         }`}
                     >
                         เร็วๆ นี้
@@ -121,7 +129,7 @@ export default function SchedulesSection({ schedules, tableTitle }: SchedulesSec
 
             {/* Container for Desktop Table & Mobile Cards */}
             {filteredSchedules.length > 0 ? (
-                <div className="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
+                <div className="bg-white rounded-sm border border-border overflow-hidden">
                     {/* Desktop Table View (Hidden on mobile) */}
                     <div className="hidden md:block overflow-x-auto">
                         <table className="w-full text-left border-collapse">
@@ -177,7 +185,7 @@ export default function SchedulesSection({ schedules, tableTitle }: SchedulesSec
                                             </td>
                                             <td className="py-4 px-6 text-right">
                                                 <span
-                                                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-full border ${meta.badgeClass}`}
+                                                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs rounded-sm border ${meta.badgeClass}`}
                                                 >
                                                     <span className={`w-1.5 h-1.5 rounded-full ${meta.dotClass}`} />
                                                     {meta.label}
@@ -205,7 +213,7 @@ export default function SchedulesSection({ schedules, tableTitle }: SchedulesSec
                                             {sch.roundName}
                                         </h3>
                                         <span
-                                            className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 text-[11px] rounded-full border ${meta.badgeClass}`}
+                                            className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 text-[11px] rounded-sm border ${meta.badgeClass}`}
                                         >
                                             <span className={`w-1.5 h-1.5 rounded-full ${meta.dotClass}`} />
                                             {meta.label}
@@ -244,7 +252,7 @@ export default function SchedulesSection({ schedules, tableTitle }: SchedulesSec
                     </div>
                 </div>
             ) : (
-                <div className="bg-white rounded-xl border border-dashed border-slate-300 p-12 text-center space-y-3">
+                <div className="bg-white rounded-sm border border-dashed border-slate-300 p-12 text-center space-y-3">
                     <CalendarX className="w-10 h-10 text-slate-300 mx-auto" />
                     <p className="text-slate-700 font-medium text-sm">
                         ไม่พบรอบการรับสมัครที่ตรงกับตัวกรองที่เลือก
@@ -258,6 +266,6 @@ export default function SchedulesSection({ schedules, tableTitle }: SchedulesSec
                     </button>
                 </div>
             )}
-        </section>
+        </motion.section>
     );
 }
