@@ -292,6 +292,7 @@ export default function AdminUsersPage() {
                 headers: {
                     'Content-Type': 'application/json',
                 },
+                credentials: 'include',
                 body: JSON.stringify({ days: 365 }),
             });
             if (res.ok) {
@@ -460,6 +461,7 @@ export default function AdminUsersPage() {
                 headers: {
                     'Content-Type': 'application/json',
                 },
+                credentials: 'include',
                 body: JSON.stringify(payload),
             });
 
@@ -517,6 +519,7 @@ export default function AdminUsersPage() {
                 headers: {
                     'Content-Type': 'application/json',
                 },
+                credentials: 'include',
                 body: JSON.stringify(payload),
             });
 
@@ -557,6 +560,7 @@ export default function AdminUsersPage() {
                 headers: {
                     'Content-Type': 'application/json',
                 },
+                credentials: 'include',
                 body: JSON.stringify(newModuleData),
             });
 
@@ -624,6 +628,7 @@ export default function AdminUsersPage() {
                 headers: {
                     'Content-Type': 'application/json',
                 },
+                credentials: 'include',
                 body: JSON.stringify({ roles: newRoles }),
             });
 
@@ -633,6 +638,7 @@ export default function AdminUsersPage() {
                 headers: {
                     'Content-Type': 'application/json',
                 },
+                credentials: 'include',
                 body: JSON.stringify({ departmentId: deptId }),
             });
 
@@ -661,6 +667,7 @@ export default function AdminUsersPage() {
                 headers: {
                     'Content-Type': 'application/json',
                 },
+                credentials: 'include',
                 body: JSON.stringify({ isActive }),
             });
 
