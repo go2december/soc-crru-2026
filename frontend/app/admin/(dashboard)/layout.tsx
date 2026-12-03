@@ -31,6 +31,11 @@ import {
 
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import {
+    hasModulePermission,
+    type PermissionActionKey,
+    type PermissionsMap,
+} from '@/lib/permissions';
 
 interface User {
     id: string;
@@ -38,6 +43,7 @@ interface User {
     name: string;
     avatar: string | null;
     roles: string[];
+    permissions?: PermissionsMap;
 }
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
@@ -64,26 +70,36 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                 const userData = await res.json();
                 setUser(userData);
 
-                // If admin/editor, fetch pending review items count
-                if (userData?.roles?.includes('ADMIN') || userData?.roles?.includes('EDITOR')) {
+                // Fetch pending review items count based on user's dynamic permissions
+                const canReadNews = hasModulePermission(userData, 'news', 'canRead');
+                const canReadProcurement = hasModulePermission(userData, 'procurement', 'canRead');
+                const canReadStaff = hasModulePermission(userData, 'staff', 'canRead');
+
+                if (canReadNews || canReadProcurement || canReadStaff) {
                     try {
                         const [newsRes, procRes, reqRes] = await Promise.all([
-                            fetch(`${apiUrl}/api/news/admin/all?limit=100`, { credentials: 'include' }),
-                            fetch(`${apiUrl}/api/procurement/admin/all?limit=100`, { credentials: 'include' }),
-                            fetch(`${apiUrl}/api/staff/resume-requests?status=PENDING&limit=1`, { credentials: 'include' }),
+                            canReadNews
+                                ? fetch(`${apiUrl}/api/news/admin/all?limit=100`, { credentials: 'include' })
+                                : Promise.resolve(null),
+                            canReadProcurement
+                                ? fetch(`${apiUrl}/api/procurement/admin/all?limit=100`, { credentials: 'include' })
+                                : Promise.resolve(null),
+                            canReadStaff
+                                ? fetch(`${apiUrl}/api/staff/resume-requests?status=PENDING&limit=1`, { credentials: 'include' })
+                                : Promise.resolve(null),
                         ]);
                         let newsCount = 0;
                         let procCount = 0;
                         let reqCount = 0;
-                        if (newsRes.ok) {
+                        if (newsRes?.ok) {
                             const nData = await newsRes.json();
                             newsCount = (nData.data || []).filter((item: any) => item.publicationStatus === 'PENDING_REVIEW').length;
                         }
-                        if (procRes.ok) {
+                        if (procRes?.ok) {
                             const pData = await procRes.json();
                             procCount = (pData.data || []).filter((item: any) => item.publicationStatus === 'PENDING_REVIEW').length;
                         }
-                        if (reqRes.ok) {
+                        if (reqRes?.ok) {
                             const rData = await reqRes.json();
                             reqCount = rData.total || 0;
                         }
@@ -144,46 +160,57 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         }
     };
 
-    // Menu Definitions (Grouped with Lucide Icons)
-    const menuGroups = [
+    // Menu Definitions (Grouped with Lucide Icons + Dynamic RBAC)
+    const menuGroups: {
+        title: string;
+        items: {
+            href: string;
+            label: string;
+            icon: typeof LayoutDashboard;
+            minLevel: number;
+            moduleKey?: string;
+            requiredActions?: PermissionActionKey | PermissionActionKey[];
+            badgeKey?: 'news' | 'procurement' | 'resumeRequests';
+        }[];
+    }[] = [
         {
             title: 'Overview',
             items: [
-                { href: '/admin/dashboard', label: 'หน้าหลัก', icon: LayoutDashboard, minLevel: 1 },
+                { href: '/admin/dashboard', label: 'หน้าหลัก', icon: LayoutDashboard, minLevel: 1, moduleKey: 'dashboard' },
             ]
         },
         {
             title: 'Organization',
             items: [
-                { href: '/admin/staff', label: 'บุคลากร', icon: Users, minLevel: 2 },
-                { href: '/admin/staff/resume-requests', label: 'คำขอประวัติ/วิทยากร', icon: FileCheck, minLevel: 2, badgeKey: 'resumeRequests' as const },
-                { href: '/admin/positions', label: 'จัดการตำแหน่ง', icon: Briefcase, minLevel: 2 },
-                { href: '/admin/departments', label: 'จัดการสังกัด', icon: Building2, minLevel: 3 },
+                { href: '/admin/staff', label: 'บุคลากร', icon: Users, minLevel: 2, moduleKey: 'staff' },
+                { href: '/admin/staff/resume-requests', label: 'คำขอประวัติ/วิทยากร', icon: FileCheck, minLevel: 2, moduleKey: 'staff', badgeKey: 'resumeRequests' as const },
+                { href: '/admin/positions', label: 'จัดการตำแหน่ง', icon: Briefcase, minLevel: 2, moduleKey: 'staff' },
+                { href: '/admin/departments', label: 'จัดการสังกัด', icon: Building2, minLevel: 3, moduleKey: 'departments', requiredActions: ['canCreate', 'canUpdate', 'canDelete'] },
             ]
         },
         {
             title: 'Content',
             items: [
-                { href: '/admin/banners', label: 'แบนเนอร์สไลด์หน้าแรก', icon: Images, minLevel: 2 },
-                { href: '/admin/news', label: 'ข่าวสาร', icon: Newspaper, minLevel: 2, badgeKey: 'news' as const },
-                { href: '/admin/procurement', label: 'จัดซื้อจัดจ้าง', icon: ClipboardList, minLevel: 2, badgeKey: 'procurement' as const },
-                { href: '/admin/research', label: 'งานวิจัย', icon: FlaskConical, minLevel: 2 },
-                { href: '/admin/academic-services', label: 'บริการวิชาการ', icon: BookOpen, minLevel: 2 },
-                { href: '/admin/mou', label: 'ความร่วมมือและ MOU', icon: Handshake, minLevel: 2 },
-                { href: '/admin/journal', label: 'วารสารวิชาการ', icon: BookMarked, minLevel: 2 },
-                { href: '/admin/programs', label: 'หลักสูตร', icon: GraduationCap, minLevel: 2 },
-                { href: '/admin/short-courses', label: 'คอร์สระยะสั้น/Credit Bank', icon: Award, minLevel: 2 },
-                { href: '/admin/student-services', label: 'บริการนักศึกษา & เอกสาร', icon: Layers, minLevel: 2 },
-                { href: '/admin/staff-services', label: 'บริการบุคลากร & เอกสาร', icon: Briefcase, minLevel: 2 },
-                { href: '/admin/admissions', label: 'รับสมัคร', icon: CalendarDays, minLevel: 2 },
+                { href: '/admin/banners', label: 'แบนเนอร์สไลด์หน้าแรก', icon: Images, minLevel: 2, moduleKey: 'banners' },
+                { href: '/admin/news', label: 'ข่าวสาร', icon: Newspaper, minLevel: 2, moduleKey: 'news', badgeKey: 'news' as const },
+                { href: '/admin/procurement', label: 'จัดซื้อจัดจ้าง', icon: ClipboardList, minLevel: 2, moduleKey: 'procurement', badgeKey: 'procurement' as const },
+                { href: '/admin/research', label: 'งานวิจัย', icon: FlaskConical, minLevel: 2, moduleKey: 'research' },
+                { href: '/admin/academic-services', label: 'บริการวิชาการ', icon: BookOpen, minLevel: 2, moduleKey: 'academic_services' },
+                { href: '/admin/mou', label: 'ความร่วมมือและ MOU', icon: Handshake, minLevel: 2, moduleKey: 'mous' },
+                { href: '/admin/journal', label: 'วารสารวิชาการ', icon: BookMarked, minLevel: 2, moduleKey: 'journal' },
+                { href: '/admin/programs', label: 'หลักสูตร', icon: GraduationCap, minLevel: 2, moduleKey: 'programs' },
+                { href: '/admin/short-courses', label: 'คอร์สระยะสั้น/Credit Bank', icon: Award, minLevel: 2, moduleKey: 'short_courses' },
+                { href: '/admin/student-services', label: 'บริการนักศึกษา & เอกสาร', icon: Layers, minLevel: 2, moduleKey: 'student_services' },
+                { href: '/admin/staff-services', label: 'บริการบุคลากร & เอกสาร', icon: Briefcase, minLevel: 2, moduleKey: 'staff_services' },
+                { href: '/admin/admissions', label: 'รับสมัคร', icon: CalendarDays, minLevel: 3, moduleKey: 'admissions' },
             ]
         },
         {
             title: 'System',
             items: [
-                { href: '/admin/site-settings', label: 'ตั้งค่าหน้าเว็บ & ข้อมูลคณะ', icon: Settings, minLevel: 2 },
-                { href: '/admin/users', label: 'จัดการสิทธิ์และผู้ใช้', icon: ShieldCheck, minLevel: 3 },
-                { href: '/admin/profile', label: 'โปรไฟล์', icon: UserCircle, minLevel: 1 },
+                { href: '/admin/site-settings', label: 'ตั้งค่าหน้าเว็บ & ข้อมูลคณะ', icon: Settings, minLevel: 2, moduleKey: 'site_settings' },
+                { href: '/admin/users', label: 'จัดการสิทธิ์และผู้ใช้', icon: ShieldCheck, minLevel: 3, moduleKey: 'users' },
+                { href: '/admin/profile', label: 'โปรไฟล์', icon: UserCircle, minLevel: 0 },
             ]
         }
     ];
@@ -203,6 +230,20 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
     const userLevel = getUserRoleLevel(user.roles);
     const primaryRole = getPrimaryRole(user.roles);
+    const canAccessItem = (item: (typeof menuGroups)[number]['items'][number]) => {
+        if (item.minLevel === 0) return true;
+        if (item.moduleKey && user.permissions) {
+            return hasModulePermission(user, item.moduleKey, item.requiredActions || 'canRead');
+        }
+        return userLevel >= item.minLevel;
+    };
+    const allMenuItems = menuGroups.flatMap((g) => g.items);
+    const matchedMenuItem = allMenuItems
+        .filter((item) => pathname === item.href || pathname?.startsWith(`${item.href}/`))
+        .sort((a, b) => b.href.length - a.href.length)[0];
+    const hasRouteAccess = matchedMenuItem
+        ? canAccessItem(matchedMenuItem)
+        : userLevel >= 1;
 
     return (
         <div className="min-h-screen bg-background flex text-foreground font-sans">
@@ -232,7 +273,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                 {/* Menu Section */}
                 <nav className="flex-1 py-6 px-3 space-y-6 overflow-y-auto scrollbar-thin scrollbar-thumb-muted scrollbar-track-transparent">
                     {menuGroups.map((group, groupIdx) => {
-                        const validItems = group.items.filter(item => userLevel >= item.minLevel);
+                        const validItems = group.items.filter(canAccessItem);
                         if (validItems.length === 0) return null;
 
                         return (
@@ -380,7 +421,26 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                 {/* Content */}
                 <main className="flex-1 p-6 md:p-8 bg-muted/20">
                     <div className="max-w-7xl mx-auto space-y-6">
-                        {children}
+                        {hasRouteAccess ? (
+                            children
+                        ) : (
+                            <div className="bg-card border border-border rounded-sm p-8 text-center max-w-lg mx-auto mt-12 shadow-sm space-y-4">
+                                <div className="w-12 h-12 rounded-full bg-destructive/10 text-destructive flex items-center justify-center mx-auto">
+                                    <ShieldCheck className="w-6 h-6" />
+                                </div>
+                                <div className="space-y-1">
+                                    <h2 className="text-lg font-bold text-foreground">ไม่มีสิทธิ์เข้าถึงหน้านี้ (403)</h2>
+                                    <p className="text-sm text-muted-foreground">
+                                        บัญชีของคุณ ({getRoleLabel(primaryRole)}) ไม่มีสิทธิ์ใช้งานส่วนนี้ กรุณาติดต่อผู้ดูแลระบบหากต้องการขอสิทธิ์เพิ่มเติม
+                                    </p>
+                                </div>
+                                <Button asChild className="rounded-sm">
+                                    <Link href={userLevel >= 1 ? '/admin/dashboard' : '/admin/profile'}>
+                                        {userLevel >= 1 ? 'กลับไปหน้าหลัก' : 'ไปที่หน้าโปรไฟล์'}
+                                    </Link>
+                                </Button>
+                            </div>
+                        )}
                     </div>
                 </main>
             </div>

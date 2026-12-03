@@ -7,7 +7,7 @@ import {
   OnModuleInit,
 } from '@nestjs/common';
 import { DatabaseService, schema } from 'db/database';
-import { eq, desc, lt, sql, and } from 'drizzle-orm';
+import { eq, desc, lt, sql, and, inArray } from 'drizzle-orm';
 
 interface GoogleUser {
   googleId: string;
@@ -29,6 +29,333 @@ export class AuthService implements OnModuleInit {
   onModuleInit() {
     // Run automated cleanup check on server start and every 24 hours
     this.scheduleAutomatedCleanup();
+    void this.ensureCoreModulesAndPermissions().catch((err) => {
+      console.warn('[AuthService] Core RBAC seed skipped:', err?.message);
+    });
+  }
+
+  private async ensureCoreModulesAndPermissions() {
+    await this.databaseService.db.execute(sql`
+      CREATE TABLE IF NOT EXISTS "user_permissions" (
+        "id" serial PRIMARY KEY NOT NULL,
+        "user_id" uuid NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+        "module_key" varchar(50) NOT NULL REFERENCES "system_modules"("key") ON DELETE CASCADE,
+        "can_create" boolean DEFAULT false NOT NULL,
+        "can_read" boolean DEFAULT true NOT NULL,
+        "can_update" boolean DEFAULT false NOT NULL,
+        "can_delete" boolean DEFAULT false NOT NULL,
+        "can_approve" boolean DEFAULT false NOT NULL,
+        "scope_type" varchar(20) DEFAULT 'GLOBAL' NOT NULL,
+        "updated_at" timestamp DEFAULT now() NOT NULL
+      );
+    `);
+    await this.databaseService.db.execute(sql`
+      CREATE UNIQUE INDEX IF NOT EXISTS "user_permissions_user_module_idx"
+      ON "user_permissions" ("user_id", "module_key");
+    `);
+
+    type PermPreset = {
+      canCreate: boolean;
+      canRead: boolean;
+      canUpdate: boolean;
+      canDelete: boolean;
+      canApprove: boolean;
+      scopeType: string;
+    };
+
+    const allowAll: PermPreset = {
+      canCreate: true,
+      canRead: true,
+      canUpdate: true,
+      canDelete: true,
+      canApprove: true,
+      scopeType: 'GLOBAL',
+    };
+    const editorCrud: PermPreset = {
+      canCreate: true,
+      canRead: true,
+      canUpdate: true,
+      canDelete: true,
+      canApprove: false,
+      scopeType: 'GLOBAL',
+    };
+    const editorNoDelete: PermPreset = {
+      canCreate: true,
+      canRead: true,
+      canUpdate: true,
+      canDelete: false,
+      canApprove: false,
+      scopeType: 'GLOBAL',
+    };
+    const readOnly: PermPreset = {
+      canCreate: false,
+      canRead: true,
+      canUpdate: false,
+      canDelete: false,
+      canApprove: false,
+      scopeType: 'GLOBAL',
+    };
+    const staffDraft: PermPreset = {
+      canCreate: true,
+      canRead: true,
+      canUpdate: true,
+      canDelete: false,
+      canApprove: false,
+      scopeType: 'GLOBAL',
+    };
+    const denyAll: PermPreset = {
+      canCreate: false,
+      canRead: false,
+      canUpdate: false,
+      canDelete: false,
+      canApprove: false,
+      scopeType: 'GLOBAL',
+    };
+
+    const coreModules: Array<{
+      key: string;
+      nameTh: string;
+      description: string;
+      category: string;
+      routePath: string;
+      isWorkflowRequired: boolean;
+      editor: PermPreset;
+      staff: PermPreset;
+    }> = [
+      {
+        key: 'dashboard',
+        nameTh: 'แดชบอร์ดภาพรวม',
+        description: 'หน้าสถิติภาพรวมผู้เข้าชม และกิจกรรมระบบ',
+        category: 'System',
+        routePath: '/admin/dashboard',
+        isWorkflowRequired: false,
+        editor: readOnly,
+        staff: readOnly,
+      },
+      {
+        key: 'users',
+        nameTh: 'จัดการผู้ใช้และสิทธิ์ (RBAC)',
+        description: 'ศูนย์ควบคุมผู้ใช้งาน สิทธิ์การเข้าถึง และประวัติความปลอดภัย',
+        category: 'System',
+        routePath: '/admin/users',
+        isWorkflowRequired: false,
+        editor: denyAll,
+        staff: denyAll,
+      },
+      {
+        key: 'site_settings',
+        nameTh: 'ตั้งค่าหน้าเว็บ & ข้อมูลคณะ',
+        description: 'จัดการข้อมูลติดต่อ ลิงก์ภายนอก และการตั้งค่าเว็บไซต์',
+        category: 'System',
+        routePath: '/admin/site-settings',
+        isWorkflowRequired: false,
+        editor: editorNoDelete,
+        staff: denyAll,
+      },
+      {
+        key: 'departments',
+        nameTh: 'โครงสร้างและสาขาวิชา',
+        description: 'จัดการข้อมูลสาขาวิชาและสังกัดของคณะสังคมศาสตร์',
+        category: 'Organization',
+        routePath: '/admin/departments',
+        isWorkflowRequired: false,
+        editor: readOnly,
+        staff: readOnly,
+      },
+      {
+        key: 'staff',
+        nameTh: 'ข้อมูลบุคลากรและอาจารย์',
+        description: 'จัดการโปรไฟล์อาจารย์ ตำแหน่ง และคำขอประวัติวิทยากร',
+        category: 'Personnel',
+        routePath: '/admin/staff',
+        isWorkflowRequired: false,
+        editor: allowAll,
+        staff: readOnly,
+      },
+      {
+        key: 'banners',
+        nameTh: 'แบนเนอร์สไลด์หน้าแรก',
+        description: 'จัดการภาพแบนเนอร์และลำดับการแสดงผลหน้าแรก',
+        category: 'Content',
+        routePath: '/admin/banners',
+        isWorkflowRequired: false,
+        editor: editorCrud,
+        staff: denyAll,
+      },
+      {
+        key: 'news',
+        nameTh: 'ข่าวสารและประชาสัมพันธ์',
+        description: 'ข่าวสาร กิจกรรม ประกาศ มีระบบตรวจรับรอง Draft',
+        category: 'Public Relations',
+        routePath: '/admin/news',
+        isWorkflowRequired: true,
+        editor: editorCrud,
+        staff: staffDraft,
+      },
+      {
+        key: 'procurement',
+        nameTh: 'ประกาศจัดซื้อจัดจ้าง',
+        description: 'เอกสารประกวดราคา จัดซื้อจัดจ้าง มีระบบส่งตรวจ Draft',
+        category: 'Procurement',
+        routePath: '/admin/procurement',
+        isWorkflowRequired: true,
+        editor: editorCrud,
+        staff: staffDraft,
+      },
+      {
+        key: 'research',
+        nameTh: 'ฐานข้อมูลงานวิจัย',
+        description: 'บันทึกโครงการวิจัย ทุนวิจัย และเอกสารแนบ',
+        category: 'Academic',
+        routePath: '/admin/research',
+        isWorkflowRequired: false,
+        editor: editorCrud,
+        staff: staffDraft,
+      },
+      {
+        key: 'academic_services',
+        nameTh: 'บริการวิชาการ',
+        description: 'จัดการโครงการบริการวิชาการและการตั้งค่าหน้าบริการวิชาการ',
+        category: 'Academic',
+        routePath: '/admin/academic-services',
+        isWorkflowRequired: false,
+        editor: editorCrud,
+        staff: readOnly,
+      },
+      {
+        key: 'mous',
+        nameTh: 'เครือข่ายความร่วมมือและ MOU',
+        description: 'จัดการบันทึกข้อตกลงความร่วมมือและภาคีเครือข่าย',
+        category: 'Research',
+        routePath: '/admin/mou',
+        isWorkflowRequired: false,
+        editor: editorCrud,
+        staff: readOnly,
+      },
+      {
+        key: 'journal',
+        nameTh: 'วารสารและกองบรรณาธิการ',
+        description: 'จัดการข้อมูลวารสารวิชาการและรายนามกองบรรณาธิการ',
+        category: 'Research',
+        routePath: '/admin/journal',
+        isWorkflowRequired: false,
+        editor: editorCrud,
+        staff: readOnly,
+      },
+      {
+        key: 'programs',
+        nameTh: 'หลักสูตรการศึกษา',
+        description: 'จัดการหลักสูตร ป.ตรี ป.โท ป.เอก และแขนงวิชา',
+        category: 'Academic',
+        routePath: '/admin/programs',
+        isWorkflowRequired: false,
+        editor: editorCrud,
+        staff: {
+          canCreate: false,
+          canRead: true,
+          canUpdate: true,
+          canDelete: false,
+          canApprove: false,
+          scopeType: 'GLOBAL',
+        },
+      },
+      {
+        key: 'short_courses',
+        nameTh: 'คอร์สระยะสั้น / Credit Bank',
+        description: 'จัดการหลักสูตรสะสมหน่วยกิตและอบรมระยะสั้น',
+        category: 'Academic',
+        routePath: '/admin/short-courses',
+        isWorkflowRequired: false,
+        editor: editorCrud,
+        staff: readOnly,
+      },
+      {
+        key: 'student_services',
+        nameTh: 'บริการนักศึกษา & เอกสาร',
+        description: 'จัดการบริการและเอกสารสำหรับนักศึกษา',
+        category: 'Services',
+        routePath: '/admin/student-services',
+        isWorkflowRequired: false,
+        editor: editorCrud,
+        staff: readOnly,
+      },
+      {
+        key: 'staff_services',
+        nameTh: 'บริการบุคลากร & เอกสาร',
+        description: 'จัดการบริการและเอกสารสำหรับบุคลากร',
+        category: 'Services',
+        routePath: '/admin/staff-services',
+        isWorkflowRequired: false,
+        editor: editorCrud,
+        staff: readOnly,
+      },
+      {
+        key: 'admissions',
+        nameTh: 'ระบบรับสมัครนักศึกษา',
+        description: 'จัดการกำหนดการ เอกสาร และการตั้งค่าการรับสมัคร',
+        category: 'Academic',
+        routePath: '/admin/admissions',
+        isWorkflowRequired: false,
+        editor: denyAll,
+        staff: denyAll,
+      },
+      {
+        key: 'chiang_rai',
+        nameTh: 'ศูนย์เชียงรายศึกษา',
+        description: 'จัดการคลังข้อมูล บทความ กิจกรรม และแหล่งเรียนรู้เชียงรายศึกษา',
+        category: 'Content',
+        routePath: '/chiang-rai-studies/admin',
+        isWorkflowRequired: false,
+        editor: editorCrud,
+        staff: readOnly,
+      },
+    ];
+
+    for (const mod of coreModules) {
+      await this.databaseService.db
+        .insert(schema.systemModules)
+        .values({
+          key: mod.key,
+          nameTh: mod.nameTh,
+          description: mod.description,
+          category: mod.category,
+          routePath: mod.routePath,
+          isWorkflowRequired: mod.isWorkflowRequired,
+          isCore: true,
+        })
+        .onConflictDoNothing({ target: schema.systemModules.key });
+
+      const presets: Array<{
+        role: 'ADMIN' | 'EDITOR' | 'STAFF' | 'GUEST';
+        perm: PermPreset;
+      }> = [
+        { role: 'ADMIN', perm: allowAll },
+        { role: 'EDITOR', perm: mod.editor },
+        { role: 'STAFF', perm: mod.staff },
+        { role: 'GUEST', perm: denyAll },
+      ];
+
+      for (const { role, perm } of presets) {
+        const existing = await this.databaseService.db
+          .select({ id: schema.rolePermissions.id })
+          .from(schema.rolePermissions)
+          .where(
+            and(
+              eq(schema.rolePermissions.role, role),
+              eq(schema.rolePermissions.moduleKey, mod.key),
+            ),
+          )
+          .limit(1);
+
+        if (existing.length === 0) {
+          await this.databaseService.db.insert(schema.rolePermissions).values({
+            role,
+            moduleKey: mod.key,
+            ...perm,
+          });
+        }
+      }
+    }
   }
 
   private scheduleAutomatedCleanup() {
@@ -497,6 +824,65 @@ export class AuthService implements OnModuleInit {
     };
   }
 
+  private async computeRolePermissions(roles: string[]) {
+    const permissions: Record<
+      string,
+      {
+        canCreate: boolean;
+        canRead: boolean;
+        canUpdate: boolean;
+        canDelete: boolean;
+        canApprove: boolean;
+        scopeType: string;
+      }
+    > = {};
+
+    if (roles.includes('ADMIN')) {
+      const modules = await this.databaseService.db
+        .select({ key: schema.systemModules.key })
+        .from(schema.systemModules);
+      for (const mod of modules) {
+        permissions[mod.key] = {
+          canCreate: true,
+          canRead: true,
+          canUpdate: true,
+          canDelete: true,
+          canApprove: true,
+          scopeType: 'GLOBAL',
+        };
+      }
+      return permissions;
+    }
+
+    if (roles.length > 0) {
+      const validRoles = roles.filter(
+        (r): r is 'ADMIN' | 'EDITOR' | 'STAFF' | 'GUEST' =>
+          r === 'ADMIN' || r === 'EDITOR' || r === 'STAFF' || r === 'GUEST',
+      );
+      const rolePerms =
+        validRoles.length > 0
+          ? await this.databaseService.db
+              .select()
+              .from(schema.rolePermissions)
+              .where(inArray(schema.rolePermissions.role, validRoles))
+          : [];
+
+      for (const p of rolePerms) {
+        const prev = permissions[p.moduleKey];
+        permissions[p.moduleKey] = {
+          canCreate: (prev?.canCreate ?? false) || p.canCreate,
+          canRead: (prev?.canRead ?? false) || p.canRead,
+          canUpdate: (prev?.canUpdate ?? false) || p.canUpdate,
+          canDelete: (prev?.canDelete ?? false) || p.canDelete,
+          canApprove: (prev?.canApprove ?? false) || p.canApprove,
+          scopeType: prev?.scopeType === 'GLOBAL' ? 'GLOBAL' : p.scopeType,
+        };
+      }
+    }
+
+    return permissions;
+  }
+
   async getProfile(userId: string) {
     const result = await this.databaseService.db
       .select({
@@ -513,11 +899,38 @@ export class AuthService implements OnModuleInit {
       .from(schema.users)
       .where(eq(schema.users.id, userId));
 
-    return result[0];
+    const user = result[0];
+    if (!user) return undefined;
+
+    const roles = user.roles || [];
+    const permissions = await this.computeRolePermissions(roles);
+
+    if (!roles.includes('ADMIN')) {
+      const overrides = await this.databaseService.db
+        .select()
+        .from(schema.userPermissions)
+        .where(eq(schema.userPermissions.userId, userId));
+
+      for (const o of overrides) {
+        permissions[o.moduleKey] = {
+          canCreate: o.canCreate,
+          canRead: o.canRead,
+          canUpdate: o.canUpdate,
+          canDelete: o.canDelete,
+          canApprove: o.canApprove,
+          scopeType: o.scopeType,
+        };
+      }
+    }
+
+    return {
+      ...user,
+      permissions,
+    };
   }
 
   async getAllUsers() {
-    return this.databaseService.db
+    const allUsers = await this.databaseService.db
       .select({
         id: schema.users.id,
         email: schema.users.email,
@@ -530,6 +943,182 @@ export class AuthService implements OnModuleInit {
         createdAt: schema.users.createdAt,
       })
       .from(schema.users);
+
+    const overrideCounts = await this.databaseService.db
+      .select({
+        userId: schema.userPermissions.userId,
+        count: sql<number>`count(*)::int`,
+      })
+      .from(schema.userPermissions)
+      .groupBy(schema.userPermissions.userId);
+
+    const countMap = new Map(overrideCounts.map((c) => [c.userId, c.count]));
+    return allUsers.map((u) => ({
+      ...u,
+      customPermissionCount: countMap.get(u.id) || 0,
+    }));
+  }
+
+  async getUserPermissions(userId: string) {
+    const user = await this.databaseService.db
+      .select({
+        id: schema.users.id,
+        email: schema.users.email,
+        name: schema.users.name,
+        roles: schema.users.roles,
+      })
+      .from(schema.users)
+      .where(eq(schema.users.id, userId))
+      .then((r) => r[0]);
+
+    if (!user) {
+      throw new BadRequestException('ไม่พบผู้ใช้งานในระบบ');
+    }
+
+    const modules = await this.databaseService.db
+      .select()
+      .from(schema.systemModules)
+      .orderBy(schema.systemModules.id);
+
+    const inheritedMap = await this.computeRolePermissions(user.roles || []);
+    const overrides = await this.databaseService.db
+      .select()
+      .from(schema.userPermissions)
+      .where(eq(schema.userPermissions.userId, userId));
+    const overrideMap = new Map(overrides.map((o) => [o.moduleKey, o]));
+
+    const emptyPerm = {
+      canCreate: false,
+      canRead: false,
+      canUpdate: false,
+      canDelete: false,
+      canApprove: false,
+      scopeType: 'GLOBAL',
+    };
+
+    return {
+      user,
+      isAdmin: (user.roles || []).includes('ADMIN'),
+      modules: modules.map((mod) => {
+        const inherited = inheritedMap[mod.key] || emptyPerm;
+        const override = overrideMap.get(mod.key) || null;
+        return {
+          ...mod,
+          inherited,
+          override,
+          effective: override
+            ? {
+                canCreate: override.canCreate,
+                canRead: override.canRead,
+                canUpdate: override.canUpdate,
+                canDelete: override.canDelete,
+                canApprove: override.canApprove,
+                scopeType: override.scopeType,
+              }
+            : inherited,
+        };
+      }),
+    };
+  }
+
+  async updateUserPermission(
+    userId: string,
+    data: {
+      moduleKey: string;
+      canCreate: boolean;
+      canRead: boolean;
+      canUpdate: boolean;
+      canDelete: boolean;
+      canApprove: boolean;
+      scopeType?: string;
+    },
+    adminUser?: any,
+  ) {
+    const existing = await this.databaseService.db
+      .select()
+      .from(schema.userPermissions)
+      .where(
+        and(
+          eq(schema.userPermissions.userId, userId),
+          eq(schema.userPermissions.moduleKey, data.moduleKey),
+        ),
+      );
+
+    let updated;
+    if (existing.length > 0) {
+      updated = await this.databaseService.db
+        .update(schema.userPermissions)
+        .set({
+          canCreate: data.canCreate,
+          canRead: data.canRead,
+          canUpdate: data.canUpdate,
+          canDelete: data.canDelete,
+          canApprove: data.canApprove,
+          scopeType: data.scopeType || 'GLOBAL',
+          updatedAt: new Date(),
+        })
+        .where(eq(schema.userPermissions.id, existing[0].id))
+        .returning();
+    } else {
+      updated = await this.databaseService.db
+        .insert(schema.userPermissions)
+        .values({
+          userId,
+          moduleKey: data.moduleKey,
+          canCreate: data.canCreate,
+          canRead: data.canRead,
+          canUpdate: data.canUpdate,
+          canDelete: data.canDelete,
+          canApprove: data.canApprove,
+          scopeType: data.scopeType || 'GLOBAL',
+        })
+        .returning();
+    }
+
+    await this.logAction({
+      userId: adminUser?.id,
+      userEmail: adminUser?.email,
+      userName: adminUser?.name,
+      action: 'USER_PERMISSION_UPDATED',
+      targetResource: 'user_permissions',
+      targetId: `${userId}:${data.moduleKey}`,
+      details: data,
+    });
+
+    return updated[0];
+  }
+
+  async resetUserPermissions(
+    userId: string,
+    moduleKey?: string,
+    adminUser?: any,
+  ) {
+    if (moduleKey) {
+      await this.databaseService.db
+        .delete(schema.userPermissions)
+        .where(
+          and(
+            eq(schema.userPermissions.userId, userId),
+            eq(schema.userPermissions.moduleKey, moduleKey),
+          ),
+        );
+    } else {
+      await this.databaseService.db
+        .delete(schema.userPermissions)
+        .where(eq(schema.userPermissions.userId, userId));
+    }
+
+    await this.logAction({
+      userId: adminUser?.id,
+      userEmail: adminUser?.email,
+      userName: adminUser?.name,
+      action: 'USER_PERMISSION_RESET',
+      targetResource: 'user_permissions',
+      targetId: moduleKey ? `${userId}:${moduleKey}` : userId,
+      details: { userId, moduleKey: moduleKey || 'ALL' },
+    });
+
+    return { reset: true };
   }
 
   async updateUserDepartment(
@@ -656,7 +1245,7 @@ export class AuthService implements OnModuleInit {
     if (process.env.NODE_ENV === 'production') {
       throw new UnauthorizedException('Dev login is disabled in production');
     }
-    const devEmail = 'admin@soc.crru.ac.th';
+    const devEmail = 'social@crru.ac.th';
 
     // เช็คว่ามี user นี้หรือยัง
     const existing = await this.databaseService.db
@@ -667,19 +1256,35 @@ export class AuthService implements OnModuleInit {
     let user = existing[0];
 
     if (!user) {
-      // สร้าง Admin ใหม่
-      const newUser = await this.databaseService.db
-        .insert(schema.users)
-        .values({
-          email: devEmail,
-          googleId: 'dev-admin-id',
-          name: 'Dev Admin',
-          avatar: 'https://ui-avatars.com/api/?name=Admin&background=random',
-          roles: ['ADMIN'],
-          isActive: true,
-        })
-        .returning();
-      user = newUser[0];
+      // หากมีบัญชี Dev Admin เดิมที่ใช้ googleId = 'dev-admin-id' ให้อัปเดตอีเมลแทนการสร้างซ้ำ
+      const existingDev = await this.databaseService.db
+        .select()
+        .from(schema.users)
+        .where(eq(schema.users.googleId, 'dev-admin-id'));
+
+      if (existingDev[0]) {
+        const uniqueRoles = [...new Set([...(existingDev[0].roles || []), 'ADMIN'])];
+        const updated = await this.databaseService.db
+          .update(schema.users)
+          .set({ email: devEmail, roles: uniqueRoles, isActive: true, updatedAt: new Date() })
+          .where(eq(schema.users.id, existingDev[0].id))
+          .returning();
+        user = updated[0];
+      } else {
+        // สร้าง Admin ใหม่
+        const newUser = await this.databaseService.db
+          .insert(schema.users)
+          .values({
+            email: devEmail,
+            googleId: 'dev-admin-id',
+            name: 'Dev Admin',
+            avatar: 'https://ui-avatars.com/api/?name=Admin&background=random',
+            roles: ['ADMIN'],
+            isActive: true,
+          })
+          .returning();
+        user = newUser[0];
+      }
     } else if (!user.roles || !user.roles.includes('ADMIN')) {
       // บังคับเพิ่มสิทธิ์ ADMIN ถ้ายังไม่มี
       const newRoles = [...(user.roles || []), 'ADMIN'];

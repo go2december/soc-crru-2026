@@ -8,8 +8,12 @@ import { Textarea } from '@/components/ui/textarea';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { Upload, X, Loader2 } from 'lucide-react';
+import { useChiangRaiAdmin } from '../context';
+import { hasModulePermission } from '@/lib/permissions';
 
 export default function SettingsPage() {
+    const { user } = useChiangRaiAdmin();
+    const canUpdate = hasModulePermission(user, 'chiang_rai', 'canUpdate');
     const [config, setConfig] = useState({
         heroBgUrl: '',
         heroTitle: '',
@@ -56,7 +60,12 @@ export default function SettingsPage() {
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify(config)
+                body: JSON.stringify({
+                    heroBgUrl: config.heroBgUrl,
+                    heroTitle: config.heroTitle,
+                    heroSubtitle: config.heroSubtitle,
+                    digitalArchiveBgUrl: config.digitalArchiveBgUrl,
+                })
             });
             if (res.ok) {
                 toast.success('บันทึกการตั้งค่าเรียบร้อยแล้ว');
@@ -377,14 +386,16 @@ export default function SettingsPage() {
                         </div>
                     </div>
 
-                    <div className="pt-6 border-t border-purple-50 flex justify-end">
-                        <Button
-                            onClick={handleSave}
-                            className="bg-orange-600 hover:bg-orange-700 text-white min-w-[160px] h-12 text-base font-bold shadow-lg shadow-orange-200 transition-all hover:-translate-y-1"
-                        >
-                            บันทึกการเปลี่ยนแปลง
-                        </Button>
-                    </div>
+                    {canUpdate && (
+                        <div className="pt-6 border-t border-purple-50 flex justify-end">
+                            <Button
+                                onClick={handleSave}
+                                className="bg-orange-600 hover:bg-orange-700 text-white min-w-[160px] h-12 text-base font-bold shadow-lg shadow-orange-200 transition-all hover:-translate-y-1"
+                            >
+                                บันทึกการเปลี่ยนแปลง
+                            </Button>
+                        </div>
+                    )}
                 </CardContent>
             </Card>
         </div>

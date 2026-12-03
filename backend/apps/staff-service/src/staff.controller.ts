@@ -20,7 +20,7 @@ import {
   CreateResumeRequestDto,
   ApproveResumeRequestDto,
 } from './dto/create-resume-request.dto';
-import { JwtAuthGuard, RolesGuard, Roles } from 'shared/shared';
+import { JwtAuthGuard, PermissionGuard, RequirePermission } from 'shared/shared';
 
 @Controller('staff')
 export class StaffController {
@@ -30,8 +30,8 @@ export class StaffController {
   ) {}
 
   @Post()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('staff', 'CREATE')
   create(@Body() createStaffDto: CreateStaffDto) {
     return this.staffService.create(createStaffDto);
   }
@@ -51,15 +51,15 @@ export class StaffController {
   }
 
   @Post('academic-positions')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('staff', 'CREATE')
   createAcademicPosition(@Body() dto: CreatePositionDto) {
     return this.staffService.createAcademicPosition(dto);
   }
 
   @Patch('academic-positions/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('staff', 'UPDATE')
   updateAcademicPosition(
     @Param('id') id: string,
     @Body() dto: UpdatePositionDto,
@@ -68,8 +68,8 @@ export class StaffController {
   }
 
   @Delete('academic-positions/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('staff', 'DELETE')
   removeAcademicPosition(@Param('id') id: string) {
     return this.staffService.removeAcademicPosition(+id);
   }
@@ -82,22 +82,22 @@ export class StaffController {
   }
 
   @Post('admin-positions')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('staff', 'CREATE')
   createAdminPosition(@Body() dto: CreatePositionDto) {
     return this.staffService.createAdminPosition(dto);
   }
 
   @Patch('admin-positions/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('staff', 'UPDATE')
   updateAdminPosition(@Param('id') id: string, @Body() dto: UpdatePositionDto) {
     return this.staffService.updateAdminPosition(+id, dto);
   }
 
   @Delete('admin-positions/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('staff', 'DELETE')
   removeAdminPosition(@Param('id') id: string) {
     return this.staffService.removeAdminPosition(+id);
   }
@@ -115,8 +115,8 @@ export class StaffController {
   }
 
   @Get('resume-requests')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('staff', 'READ')
   findAllResumeRequests(
     @Query('page') page?: string,
     @Query('limit') limit?: string,
@@ -128,15 +128,15 @@ export class StaffController {
   }
 
   @Get('resume-requests/stats')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('staff', 'READ')
   getResumeRequestStats() {
     return this.staffService.getResumeRequestStats();
   }
 
   @Get('resume-requests/export')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('staff', 'READ')
   async exportResumeRequests(
     @Query('type') type: string = 'detailed',
     @Res() res: any,
@@ -156,16 +156,16 @@ export class StaffController {
   }
 
   @Post('resume-requests/:id/approve')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('staff', 'APPROVE')
   approveResumeRequest(@Param('id') id: string, @Req() req: any) {
     const userId = req.user?.id;
     return this.staffService.approveResumeRequest(id, userId);
   }
 
   @Post('resume-requests/:id/reject')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('staff', 'APPROVE')
   rejectResumeRequest(
     @Param('id') id: string,
     @Body() dto: ApproveResumeRequestDto,
@@ -180,8 +180,8 @@ export class StaffController {
   }
 
   @Get(':id/resume-preview')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('staff', 'READ')
   async previewResumePdf(@Param('id') id: string, @Res() res: any) {
     try {
       const { buffer, fileName } =
@@ -206,15 +206,15 @@ export class StaffController {
   }
 
   @Post('sync-openalex-all')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('staff', 'UPDATE')
   syncOpenAlexAll() {
     return this.openAlexService.syncAllStaff();
   }
 
   @Post(':id/sync-openalex')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('staff', 'UPDATE')
   syncOpenAlexOne(@Param('id') id: string) {
     return this.openAlexService.syncStaffById(id);
   }
@@ -225,15 +225,15 @@ export class StaffController {
   }
 
   @Patch(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('staff', 'UPDATE')
   update(@Param('id') id: string, @Body() updateStaffDto: UpdateStaffDto) {
     return this.staffService.update(id, updateStaffDto);
   }
 
   @Delete(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('staff', 'DELETE')
   remove(@Param('id') id: string) {
     return this.staffService.remove(id);
   }

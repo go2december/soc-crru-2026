@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Plus, Pencil, Trash2, Search, Loader2, BookOpen, Eye } from 'lucide-react';
+import { useChiangRaiAdmin } from '../context';
+import { hasModulePermission } from '@/lib/permissions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -33,6 +35,7 @@ const deleteImageFromServer = async (imageUrl: string) => {
     try {
         await fetch(`${API_BASE}/api/upload/chiang-rai`, {
             method: 'DELETE',
+            credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ url: imageUrl }),
         });
@@ -50,6 +53,10 @@ const extractImageUrls = (html: string): string[] => {
 
 
 export default function AdminLearningSitesPage() {
+    const { user } = useChiangRaiAdmin();
+    const canCreate = hasModulePermission(user, 'chiang_rai', 'canCreate');
+    const canUpdate = hasModulePermission(user, 'chiang_rai', 'canUpdate');
+    const canDelete = hasModulePermission(user, 'chiang_rai', 'canDelete');
     const [learningSites, setLearningSites] = useState<LearningSite[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState('');
@@ -77,7 +84,9 @@ export default function AdminLearningSitesPage() {
         if (!deleteTarget) return;
         try {
             // Fetch full data to collect all image URLs before deleting
-            const dataRes = await fetch(`${API_BASE}/api/chiang-rai/learning-sites/by-id/${deleteTarget.id}`);
+            const dataRes = await fetch(`${API_BASE}/api/chiang-rai/learning-sites/by-id/${deleteTarget.id}`, {
+                credentials: 'include',
+            });
             const imagesToDelete: string[] = [];
             if (dataRes.ok) {
                 const data = await dataRes.json();
@@ -122,11 +131,13 @@ export default function AdminLearningSitesPage() {
                     <h1 className="text-2xl font-bold text-stone-800">จัดการแหล่งเรียนรู้ทางวัฒนธรรม</h1>
                     <p className="text-stone-500 text-sm">Cultural Learning Sites Management</p>
                 </div>
-                <Button asChild className="gap-2 bg-purple-600 hover:bg-purple-700">
-                    <Link href="/chiang-rai-studies/admin/learning-sites/create">
-                        <Plus size={18} /> เพิ่มแหล่งเรียนรู้ใหม่
-                    </Link>
-                </Button>
+                {canCreate && (
+                    <Button asChild className="gap-2 bg-purple-600 hover:bg-purple-700">
+                        <Link href="/chiang-rai-studies/admin/learning-sites/create">
+                            <Plus size={18} /> เพิ่มแหล่งเรียนรู้ใหม่
+                        </Link>
+                    </Button>
+                )}
             </div>
 
             {/* Search Bar */}
@@ -177,12 +188,16 @@ export default function AdminLearningSitesPage() {
                                                 <Link href={`/chiang-rai-studies/learning-sites/${item.slug}`} target="_blank" className="inline-flex p-2 text-stone-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition" title="ดูหน้าเว็บ">
                                                     <Eye size={18} />
                                                 </Link>
-                                                <Link href={`/chiang-rai-studies/admin/learning-sites/edit/${item.id}`} className="inline-flex p-2 text-stone-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition" title="แก้ไข">
-                                                    <Pencil size={18} />
-                                                </Link>
-                                                <button onClick={() => setDeleteTarget(item)} className="inline-flex p-2 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition" title="ลบ">
-                                                    <Trash2 size={18} />
-                                                </button>
+                                                {canUpdate && (
+                                                    <Link href={`/chiang-rai-studies/admin/learning-sites/edit/${item.id}`} className="inline-flex p-2 text-stone-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition" title="แก้ไข">
+                                                        <Pencil size={18} />
+                                                    </Link>
+                                                )}
+                                                {canDelete && (
+                                                    <button onClick={() => setDeleteTarget(item)} className="inline-flex p-2 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition" title="ลบ">
+                                                        <Trash2 size={18} />
+                                                    </button>
+                                                )}
                                             </td>
                                         </tr>
                                     ))

@@ -247,6 +247,38 @@ export class AuthController {
     return this.authService.updateUserRoles(id, roles, req.user);
   }
 
+  // ดึงสิทธิ์รายบุคคลของ User (Admin เท่านั้น)
+  @Get('users/:id/permissions')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RolesEnum.ADMIN)
+  async getUserPermissions(@Param('id') id: string) {
+    return this.authService.getUserPermissions(id);
+  }
+
+  // กำหนดสิทธิ์รายบุคคลของ User ต่อโมดูล (Admin เท่านั้น)
+  @Patch('users/:id/permissions')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RolesEnum.ADMIN)
+  async updateUserPermission(
+    @Param('id') id: string,
+    @Body() body: any,
+    @Req() req: any,
+  ) {
+    return this.authService.updateUserPermission(id, body, req.user);
+  }
+
+  // รีเซ็ตสิทธิ์รายบุคคลกลับไปใช้สิทธิ์ตาม Role (Admin เท่านั้น)
+  @NestDelete('users/:id/permissions')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(RolesEnum.ADMIN)
+  async resetUserPermissions(
+    @Param('id') id: string,
+    @Query('moduleKey') moduleKey?: string,
+    @Req() req?: any,
+  ) {
+    return this.authService.resetUserPermissions(id, moduleKey, req?.user);
+  }
+
   // อัปเดต สังกัด/สาขาวิชา ของ User (Admin เท่านั้น)
   @Patch('users/:id/department')
   @UseGuards(JwtAuthGuard, RolesGuard)

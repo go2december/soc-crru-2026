@@ -89,15 +89,17 @@ export default async function LearningSitesPage({ searchParams }: { searchParams
                 )}
 
                 {learningSites.length > 0 ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8 max-w-6xl mx-auto">
-                        {learningSites.map((site, index) => (
-                            <div
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-7 max-w-6xl mx-auto">
+                        {learningSites.map((site) => (
+                            <article
                                 key={site.id}
-                                className="bg-white rounded-sm p-6 shadow-sm border border-stone-200 hover:shadow-lg hover:border-orange-300 transition-all duration-300 flex flex-col md:flex-row gap-6 group animate-fade-in-up"
-                                style={{ animationDelay: `${index * 0.1}s` }}
+                                className="bg-white rounded-sm p-5 sm:p-6 shadow-sm border border-purple-100/80 hover:shadow-md hover:border-orange-300 transition-all duration-300 flex flex-col sm:flex-row gap-6 group"
                             >
                                 {/* Thumbnail */}
-                                <div className="w-full md:w-48 h-48 bg-stone-100 rounded-sm overflow-hidden flex-shrink-0 relative">
+                                <Link
+                                    href={`/chiang-rai-studies/learning-sites/${site.slug}`}
+                                    className="w-full sm:w-44 h-48 sm:h-auto sm:min-h-[176px] bg-stone-100 rounded-sm overflow-hidden flex-shrink-0 relative block"
+                                >
                                     {site.thumbnailUrl ? (
                                         <Image
                                             src={getAssetUrl(site.thumbnailUrl)}
@@ -105,58 +107,61 @@ export default async function LearningSitesPage({ searchParams }: { searchParams
                                             fill
                                             unoptimized
                                             className="object-cover group-hover:scale-105 transition-transform duration-500"
-                                            sizes="(max-width: 768px) 100vw, 200px"
+                                            sizes="(max-width: 640px) 100vw, 180px"
                                         />
                                     ) : (
                                         <div className="w-full h-full flex items-center justify-center text-stone-300">
-                                            <BookOpen size={40} />
+                                            <BookOpen size={36} />
                                         </div>
                                     )}
                                     {site.tags && site.tags.length > 0 && (
-                                        <div className="absolute top-3 left-3">
-                                            <Link href={`/chiang-rai-studies/learning-sites?tag=${encodeURIComponent(site.tags[0])}`}
-                                                className="bg-white/90 backdrop-blur-sm text-purple-900 text-[10px] font-bold px-3 py-1 rounded-sm uppercase tracking-wide border border-stone-200 shadow-sm hover:bg-white transition">
-                                                {site.tags[0]}
-                                            </Link>
-                                        </div>
+                                        <span className="absolute top-2.5 left-2.5 bg-white/95 backdrop-blur-sm text-[#2e1065] text-[10px] font-bold px-2.5 py-1 rounded-sm uppercase tracking-wider border border-purple-100 shadow-sm">
+                                            {site.tags[0]}
+                                        </span>
                                     )}
-                                </div>
+                                </Link>
 
                                 {/* Content */}
-                                <div className="flex-1 flex flex-col">
-                                    <div className="flex items-center gap-4 mb-3 text-xs text-stone-400 font-normal">
+                                <div className="flex-1 min-w-0 flex flex-col">
+                                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2.5 text-xs text-stone-500">
                                         {site.publishedAt && (
-                                            <div className="flex items-center gap-1.5 bg-stone-50 px-2 py-1 rounded-sm border border-stone-100">
-                                                <Calendar size={12} className="text-orange-500" />
+                                            <span className="inline-flex items-center gap-1.5">
+                                                <Calendar size={12} className="text-orange-500 shrink-0" />
                                                 {format(new Date(site.publishedAt), 'd MMM yyyy', { locale: th })}
-                                            </div>
+                                            </span>
+                                        )}
+                                        {site.publishedAt && site.author && (
+                                            <span className="text-stone-300">•</span>
                                         )}
                                         {site.author && (
-                                            <div className="flex items-center gap-1.5 bg-stone-50 px-2 py-1 rounded-sm border border-stone-100">
-                                                <BookOpen size={12} className="text-[#702963]" />
-                                                {site.author}
-                                            </div>
+                                            <span className="inline-flex items-center gap-1.5 truncate max-w-[180px]">
+                                                <BookOpen size={12} className="text-[#702963] shrink-0" />
+                                                <span className="truncate">{site.author}</span>
+                                            </span>
                                         )}
                                     </div>
 
-                                    <h3 className="text-xl font-bold text-[#2e1065] mb-2 line-clamp-2 leading-tight group-hover:text-orange-600 transition-colors">
-                                        {site.title}
+                                    <h3 className="text-lg sm:text-xl font-bold text-[#2e1065] mb-2 line-clamp-2 leading-snug group-hover:text-orange-600 transition-colors">
+                                        <Link href={`/chiang-rai-studies/learning-sites/${site.slug}`}>
+                                            {site.title}
+                                        </Link>
                                     </h3>
 
-                                    <p className="text-stone-500 text-sm mb-6 line-clamp-2 leading-relaxed flex-grow">
+                                    <p className="text-stone-500 text-sm mb-5 line-clamp-2 leading-relaxed flex-grow">
                                         {site.description || 'ไม่มีคำอธิบาย'}
                                     </p>
 
-                                    <div className="mt-auto">
+                                    <div className="mt-auto pt-3 border-t border-stone-100 flex items-center justify-between">
                                         <Link
                                             href={`/chiang-rai-studies/learning-sites/${site.slug}`}
-                                            className="inline-flex items-center gap-2 text-[#2e1065] font-bold text-sm bg-purple-50 px-5 py-2.5 rounded-sm hover:bg-[#2e1065] hover:text-white transition-all duration-300"
+                                            className="inline-flex items-center gap-1.5 text-[#2e1065] font-bold text-sm hover:text-orange-600 transition-colors"
                                         >
-                                            อ่านบทความ <ArrowRight size={14} />
+                                            อ่านบทความ
+                                            <ArrowRight size={14} className="transition-transform duration-200 group-hover:translate-x-1" />
                                         </Link>
                                     </div>
                                 </div>
-                            </div>
+                            </article>
                         ))}
                     </div>
                 ) : (

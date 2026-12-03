@@ -12,15 +12,15 @@ import {
 import { ShortCoursesService } from './short-courses.service';
 import { CreateShortCourseDto } from './dto/create-short-course.dto';
 import { UpdateShortCourseDto } from './dto/update-short-course.dto';
-import { JwtAuthGuard, RolesGuard, Roles } from 'shared/shared';
+import { JwtAuthGuard, PermissionGuard, RequirePermission } from 'shared/shared';
 
 @Controller('short-courses')
 export class ShortCoursesController {
   constructor(private readonly shortCoursesService: ShortCoursesService) {}
 
   @Post()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('short_courses', 'CREATE')
   create(@Body() createShortCourseDto: CreateShortCourseDto) {
     return this.shortCoursesService.create(createShortCourseDto);
   }
@@ -41,8 +41,8 @@ export class ShortCoursesController {
   }
 
   @Get('admin/all')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('short_courses', 'READ')
   findAllAdmin() {
     return this.shortCoursesService.findAllAdmin();
   }
@@ -53,8 +53,8 @@ export class ShortCoursesController {
   }
 
   @Patch(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('short_courses', 'UPDATE')
   update(
     @Param('id') id: string,
     @Body() updateShortCourseDto: UpdateShortCourseDto,
@@ -63,8 +63,8 @@ export class ShortCoursesController {
   }
 
   @Delete(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('short_courses', 'DELETE')
   remove(@Param('id') id: string) {
     return this.shortCoursesService.remove(id);
   }

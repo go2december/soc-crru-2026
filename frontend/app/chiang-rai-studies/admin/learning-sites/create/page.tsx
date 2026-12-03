@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { ArrowLeft, Save, Loader2, ImagePlus, Video, Link2, X, Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import { useChiangRaiAdmin } from '../../context';
+import { useChiangRaiAdmin, ChiangRaiForbidden } from '../../context';
+import { hasModulePermission } from '@/lib/permissions';
 
 const ReactQuill = dynamic(() => import('react-quill-new'), { ssr: false });
 import 'react-quill-new/dist/quill.snow.css';
@@ -33,6 +34,8 @@ export default function CreateLearningSitePage() {
         description: '',
         content: '',
         author: '',
+        location: '',
+        mapUrl: '',
         thumbnailUrl: '',
         tags: [] as string[],
         isPublished: true,
@@ -145,6 +148,8 @@ export default function CreateLearningSitePage() {
                 thumbnailUrl: formData.thumbnailUrl || null,
                 tags: formData.tags.length > 0 ? formData.tags : null,
                 author: formData.author || user?.name || 'ศูนย์เชียงรายศึกษา',
+                location: formData.location.trim() || null,
+                mapUrl: formData.mapUrl.trim() || null,
                 isPublished: formData.isPublished,
                 publishedAt: formData.isPublished ? new Date().toISOString() : null,
                 mediaUrls: allMediaUrls.length > 0 ? allMediaUrls : [],
@@ -225,6 +230,10 @@ export default function CreateLearningSitePage() {
 
     const quillFormats = ['header', 'bold', 'italic', 'underline', 'list', 'color', 'background', 'link', 'image'];
 
+    if (!hasModulePermission(user, 'chiang_rai', 'canCreate')) {
+        return <ChiangRaiForbidden />;
+    }
+
     return (
         <div className="space-y-6 font-kanit">
             <div className="flex items-center gap-4">
@@ -260,6 +269,14 @@ export default function CreateLearningSitePage() {
                         <div className="md:col-span-2">
                             <label className="block text-sm font-medium text-stone-700 mb-1">ผู้เขียน (Author)</label>
                             <input type="text" value={formData.author} onChange={(e) => setFormData({ ...formData, author: e.target.value })} className="w-full px-4 py-2.5 rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder={user?.name || 'ศูนย์เชียงรายศึกษา'} />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-stone-700 mb-1">ชื่อสถานที่ / ที่ตั้ง (Location)</label>
+                            <input type="text" value={formData.location} onChange={(e) => setFormData({ ...formData, location: e.target.value })} className="w-full px-4 py-2.5 rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="เช่น ต.ป่าอ้อดอนชัย อ.เมือง จ.เชียงราย" />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-stone-700 mb-1">ลิงก์ Google Maps</label>
+                            <input type="url" value={formData.mapUrl} onChange={(e) => setFormData({ ...formData, mapUrl: e.target.value })} className="w-full px-4 py-2.5 rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="https://maps.app.goo.gl/..." />
                         </div>
                     </div>
                 </div>

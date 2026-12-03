@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Plus, Pencil, Trash2, Search, Loader2, BookOpen, Eye } from 'lucide-react';
+import { useChiangRaiAdmin } from '../context';
+import { hasModulePermission } from '@/lib/permissions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -27,6 +29,10 @@ interface Article {
 }
 
 export default function AdminArticlesPage() {
+    const { user } = useChiangRaiAdmin();
+    const canCreate = hasModulePermission(user, 'chiang_rai', 'canCreate');
+    const canUpdate = hasModulePermission(user, 'chiang_rai', 'canUpdate');
+    const canDelete = hasModulePermission(user, 'chiang_rai', 'canDelete');
     const [articles, setArticles] = useState<Article[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState('');
@@ -56,6 +62,7 @@ export default function AdminArticlesPage() {
         try {
             const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/chiang-rai/articles/${deleteTarget.id}`, {
                 method: 'DELETE',
+                credentials: 'include',
             });
 
             if (res.ok) {
@@ -90,11 +97,13 @@ export default function AdminArticlesPage() {
                     <h1 className="text-2xl font-bold text-stone-800">จัดการบทความวิชาการ</h1>
                     <p className="text-stone-500 text-sm">Academic Articles Management</p>
                 </div>
-                <Button asChild className="gap-2 bg-purple-600 hover:bg-purple-700">
-                    <Link href="/chiang-rai-studies/admin/articles/create">
-                        <Plus size={18} /> เพิ่มบทความใหม่
-                    </Link>
-                </Button>
+                {canCreate && (
+                    <Button asChild className="gap-2 bg-purple-600 hover:bg-purple-700">
+                        <Link href="/chiang-rai-studies/admin/articles/create">
+                            <Plus size={18} /> เพิ่มบทความใหม่
+                        </Link>
+                    </Button>
+                )}
             </div>
 
             {/* Search Bar */}
@@ -156,20 +165,24 @@ export default function AdminArticlesPage() {
                                             >
                                                 <Eye size={18} />
                                             </Link>
-                                            <Link
-                                                href={`/chiang-rai-studies/admin/articles/edit/${item.id}`}
-                                                className="inline-flex p-2 text-stone-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition"
-                                                title="แก้ไข"
-                                            >
-                                                <Pencil size={18} />
-                                            </Link>
-                                            <button
-                                                onClick={() => setDeleteTarget(item)}
-                                                className="inline-flex p-2 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
-                                                title="ลบ"
-                                            >
-                                                <Trash2 size={18} />
-                                            </button>
+                                            {canUpdate && (
+                                                <Link
+                                                    href={`/chiang-rai-studies/admin/articles/edit/${item.id}`}
+                                                    className="inline-flex p-2 text-stone-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition"
+                                                    title="แก้ไข"
+                                                >
+                                                    <Pencil size={18} />
+                                                </Link>
+                                            )}
+                                            {canDelete && (
+                                                <button
+                                                    onClick={() => setDeleteTarget(item)}
+                                                    className="inline-flex p-2 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition"
+                                                    title="ลบ"
+                                                >
+                                                    <Trash2 size={18} />
+                                                </button>
+                                            )}
                                         </td>
                                     </tr>
                                 ))

@@ -14,7 +14,7 @@ import { AcademicServicesService } from './academic-services.service';
 import { CreateAcademicServiceDto } from './dto/create-academic-service.dto';
 import { UpdateAcademicServiceDto } from './dto/update-academic-service.dto';
 import { UpdateAcademicServiceConfigDto } from './dto/update-academic-service-config.dto';
-import { JwtAuthGuard, RolesGuard, Roles } from 'shared/shared';
+import { JwtAuthGuard, PermissionGuard, RequirePermission } from 'shared/shared';
 
 @Controller('academic-services')
 export class AcademicServicesController {
@@ -33,15 +33,15 @@ export class AcademicServicesController {
   }
 
   @Put('config')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('academic_services', 'UPDATE')
   updateConfig(@Body() updateConfigDto: UpdateAcademicServiceConfigDto) {
     return this.academicServicesService.updateConfig(updateConfigDto);
   }
 
   @Get('admin')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('academic_services', 'READ')
   findAllAdmin(@Query('departmentId') departmentId?: string, @Req() req?: any) {
     let deptId = departmentId ? Number(departmentId) : undefined;
     if (
@@ -60,8 +60,8 @@ export class AcademicServicesController {
   }
 
   @Post()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('academic_services', 'CREATE')
   create(
     @Body() createAcademicServiceDto: CreateAcademicServiceDto,
     @Req() req: any,
@@ -73,8 +73,8 @@ export class AcademicServicesController {
   }
 
   @Put(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('academic_services', 'UPDATE')
   update(
     @Param('id') id: string,
     @Body() updateAcademicServiceDto: UpdateAcademicServiceDto,
@@ -88,8 +88,8 @@ export class AcademicServicesController {
   }
 
   @Delete(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('academic_services', 'DELETE')
   remove(@Param('id') id: string, @Req() req: any) {
     return this.academicServicesService.remove(id, req?.user);
   }

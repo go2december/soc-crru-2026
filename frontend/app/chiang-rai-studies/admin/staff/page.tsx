@@ -1,6 +1,8 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
 import { UserPlus, Trash2, Loader2, Save, Edit3, X, Users, Crown, Shield, Plus, Search } from 'lucide-react';
+import { useChiangRaiAdmin } from '../context';
+import { hasModulePermission } from '@/lib/permissions';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -72,6 +74,10 @@ const ACADEMIC_MAP: Record<string, string> = {
 };
 
 export default function AdminStaffPage() {
+    const { user } = useChiangRaiAdmin();
+    const canCreate = hasModulePermission(user, 'chiang_rai', 'canCreate');
+    const canUpdate = hasModulePermission(user, 'chiang_rai', 'canUpdate');
+    const canDelete = hasModulePermission(user, 'chiang_rai', 'canDelete');
     const [activeTab, setActiveTab] = useState<StaffGroup>('ADVISOR');
     const [staffData, setStaffData] = useState<{ advisors: StaffMember[]; executives: StaffMember[]; committee: StaffMember[] }>({ advisors: [], executives: [], committee: [] });
     const [facultyList, setFacultyList] = useState<FacultyStaff[]>([]);
@@ -111,7 +117,9 @@ export default function AdminStaffPage() {
 
     const fetchFaculty = useCallback(async () => {
         try {
-            const res = await fetch(`${API_URL}/api/chiang-rai/admin/faculty-staff`);
+            const res = await fetch(`${API_URL}/api/chiang-rai/admin/faculty-staff`, {
+                credentials: 'include',
+            });
             if (res.ok) setFacultyList(await res.json());
         } catch (e) {
             console.error('Failed to fetch faculty', e);
@@ -127,7 +135,7 @@ export default function AdminStaffPage() {
     const handleDeleteConfirm = async () => {
         if (!deleteTargetId) return;
         try {
-            await fetch(`${API_URL}/api/chiang-rai/staff/${deleteTargetId}`, { method: 'DELETE' });
+            await fetch(`${API_URL}/api/chiang-rai/staff/${deleteTargetId}`, { method: 'DELETE', credentials: 'include' });
             fetchStaff();
         } catch (e) { 
             console.error(e);
@@ -141,6 +149,7 @@ export default function AdminStaffPage() {
         try {
             await fetch(`${API_URL}/api/chiang-rai/staff/${id}`, {
                 method: 'PUT',
+                credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ position: editPosition, sortOrder: editSortOrder })
             });
@@ -154,6 +163,7 @@ export default function AdminStaffPage() {
         try {
             const res = await fetch(`${API_URL}/api/chiang-rai/staff`, {
                 method: 'POST',
+                credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     staffGroup: 'ADVISOR',
@@ -179,6 +189,7 @@ export default function AdminStaffPage() {
         try {
             const res = await fetch(`${API_URL}/api/chiang-rai/staff/import`, {
                 method: 'POST',
+                credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     facultyStaffId: selectedFaculty.id,
@@ -251,19 +262,21 @@ export default function AdminStaffPage() {
             </div>
 
             {/* Action Buttons */}
-            <div className="flex gap-2">
-                {activeTab === 'ADVISOR' ? (
-                    <Button onClick={() => setShowAdvisorForm(true)}
-                        className="gap-2 bg-amber-600 hover:bg-amber-700 text-white shadow-sm font-bold pt-2.5 pb-2.5 h-auto">
-                        <Plus size={16} /> เพิ่มที่ปรึกษา
-                    </Button>
-                ) : (
-                    <Button onClick={openImportPanel}
-                        className="gap-2 bg-purple-600 hover:bg-purple-700 text-white shadow-sm font-bold pt-2.5 pb-2.5 h-auto">
-                        <UserPlus size={16} /> นำเข้าจากคณะสังคมศาสตร์
-                    </Button>
-                )}
-            </div>
+            {canCreate && (
+                <div className="flex gap-2">
+                    {activeTab === 'ADVISOR' ? (
+                        <Button onClick={() => setShowAdvisorForm(true)}
+                            className="gap-2 bg-amber-600 hover:bg-amber-700 text-white shadow-sm font-bold pt-2.5 pb-2.5 h-auto">
+                            <Plus size={16} /> เพิ่มที่ปรึกษา
+                        </Button>
+                    ) : (
+                        <Button onClick={openImportPanel}
+                            className="gap-2 bg-purple-600 hover:bg-purple-700 text-white shadow-sm font-bold pt-2.5 pb-2.5 h-auto">
+                            <UserPlus size={16} /> นำเข้าจากคณะสังคมศาสตร์
+                        </Button>
+                    )}
+                </div>
+            )}
 
             {/* Loading */}
             {loading && (
@@ -505,14 +518,18 @@ export default function AdminStaffPage() {
                                                         </div>
                                                     ) : (
                                                         <div className="flex justify-end gap-1">
-                                                            <Button variant="ghost" size="icon" onClick={() => { setEditingId(staff.id); setEditPosition(staff.position || ''); setEditSortOrder(staff.sortOrder || 0); }}
-                                                                className="h-8 w-8 text-blue-500 hover:bg-blue-50 hover:text-blue-600" title="แก้ไข">
-                                                                <Edit3 size={16} />
-                                                            </Button>
-                                                            <Button variant="ghost" size="icon" onClick={() => setDeleteTargetId(staff.id)}
-                                                                className="h-8 w-8 text-rose-500 hover:bg-rose-50 hover:text-rose-600" title="ลบ">
-                                                                <Trash2 size={16} />
-                                                            </Button>
+                                                            {canUpdate && (
+                                                                <Button variant="ghost" size="icon" onClick={() => { setEditingId(staff.id); setEditPosition(staff.position || ''); setEditSortOrder(staff.sortOrder || 0); }}
+                                                                    className="h-8 w-8 text-blue-500 hover:bg-blue-50 hover:text-blue-600" title="แก้ไข">
+                                                                    <Edit3 size={16} />
+                                                                </Button>
+                                                            )}
+                                                            {canDelete && (
+                                                                <Button variant="ghost" size="icon" onClick={() => setDeleteTargetId(staff.id)}
+                                                                    className="h-8 w-8 text-rose-500 hover:bg-rose-50 hover:text-rose-600" title="ลบ">
+                                                                    <Trash2 size={16} />
+                                                                </Button>
+                                                            )}
                                                         </div>
                                                     )}
                                                 </td>

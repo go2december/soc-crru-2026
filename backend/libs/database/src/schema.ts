@@ -793,6 +793,8 @@ export const chiangRaiLearningSites = pgTable(
 
     tags: text('tags').array(),
     author: varchar('author', { length: 255 }),
+    location: varchar('location', { length: 500 }),
+    mapUrl: text('map_url'),
 
     isPublished: boolean('is_published').default(true),
     publishedAt: timestamp('published_at').defaultNow(),
@@ -1162,6 +1164,36 @@ export const rolePermissions = pgTable(
     return {
       roleModuleIdx: index('role_permissions_role_module_idx').on(
         table.role,
+        table.moduleKey,
+      ),
+    };
+  },
+);
+
+export const userPermissions = pgTable(
+  'user_permissions',
+  {
+    id: serial('id').primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    moduleKey: varchar('module_key', { length: 50 })
+      .notNull()
+      .references(() => systemModules.key, { onDelete: 'cascade' }),
+    canCreate: boolean('can_create').default(false).notNull(),
+    canRead: boolean('can_read').default(true).notNull(),
+    canUpdate: boolean('can_update').default(false).notNull(),
+    canDelete: boolean('can_delete').default(false).notNull(),
+    canApprove: boolean('can_approve').default(false).notNull(),
+    scopeType: varchar('scope_type', { length: 20 })
+      .default('GLOBAL')
+      .notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (table) => {
+    return {
+      userModuleIdx: uniqueIndex('user_permissions_user_module_idx').on(
+        table.userId,
         table.moduleKey,
       ),
     };

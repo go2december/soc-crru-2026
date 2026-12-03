@@ -99,57 +99,57 @@ export default async function ChiangRaiHomePage() {
     const heroBg = config?.heroBgUrl || 'https://images.unsplash.com/photo-1598502287823-3b10b769601d?q=80&w=1920&auto=format&fit=crop';
 
     return (
-        <div className="min-h-screen bg-white font-kanit text-slate-800">
+        <div className="min-h-screen bg-[#faf5ff] font-kanit text-stone-800">
             {/* Hero Section */}
-            <section className="relative min-h-[90vh] flex items-center overflow-hidden bg-gradient-to-br from-sky-50 via-white to-blue-50">
+            <section className="relative min-h-[90vh] flex items-center overflow-hidden bg-gradient-to-br from-[#faf5ff] via-white to-purple-50">
                 {/* Background Image & Overlay */}
                 <div className="absolute inset-0">
                     <div
                         className="absolute inset-0 bg-cover bg-center opacity-80"
                         style={{ backgroundImage: `url('${heroBg}')` }}
                     ></div>
-                    <div className="absolute inset-0 bg-gradient-to-r from-white/90 via-sky-50/80 to-transparent"></div>
-                    <div className="absolute inset-0 bg-gradient-to-t from-white via-transparent to-sky-50/30"></div>
-                    <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white to-transparent"></div>
+                    <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-[#faf5ff]/85 to-transparent"></div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#faf5ff] via-transparent to-purple-50/30"></div>
+                    <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-[#faf5ff] to-transparent"></div>
                 </div>
 
                 <div className="container mx-auto px-4 sm:px-6 relative z-10 pb-16">
                     <div className="max-w-4xl animate-fade-in-up">
-                        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-sky-100/80 text-sky-700 text-xs font-bold tracking-widest uppercase mb-8 border border-sky-200/60 backdrop-blur-sm shadow-sm">
-                            <span className="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
+                        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-100/80 text-[#2e1065] text-xs font-bold tracking-widest uppercase mb-8 border border-purple-200/70 backdrop-blur-sm shadow-sm">
+                            <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse"></span>
                             The Wisdom of Lanna
                         </div>
 
                         <h1 className="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-black mb-8 leading-tight tracking-tight">
                             {config?.heroTitle ? (
-                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#1e3a5f] to-sky-700">
+                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#2e1065] to-purple-700">
                                     {config.heroTitle}
                                 </span>
                             ) : (
                                 <>
-                                    <span className="text-[#1e3a5f]">ศูนย์เชียงราย</span><br />
-                                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-blue-600">
+                                    <span className="text-[#2e1065]">ศูนย์เชียงราย</span><br />
+                                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-purple-700">
                                         ศึกษา
                                     </span>
                                 </>
                             )}
                         </h1>
 
-                        <p className="text-lg sm:text-xl md:text-2xl text-slate-600 font-light mb-12 max-w-2xl leading-relaxed border-l-4 border-sky-400 pl-4 sm:pl-6">
+                        <p className="text-lg sm:text-xl md:text-2xl text-stone-600 font-light mb-12 max-w-2xl leading-relaxed border-l-4 border-orange-500 pl-4 sm:pl-6">
                             {config?.heroSubtitle || "แหล่งรวบรวม อนุรักษ์ และต่อยอดองค์ความรู้อัตลักษณ์เชียงราย เพื่อการพัฒนาท้องถิ่นอย่างยั่งยืน ผ่าน 5 มิติทางวัฒนธรรม"}
                         </p>
 
                         <div className="flex flex-col sm:flex-row gap-4">
                             <Link href="/chiang-rai-studies/archive">
-                                <Button size="lg" className="h-14 px-8 rounded-full bg-sky-600 hover:bg-sky-700 text-white font-bold text-lg shadow-lg hover:shadow-sky-600/30 transition-all w-full sm:w-auto transform hover:-translate-y-1">
-                                    <Search className="mr-2 h-5 w-5" />
+                                <Button size="lg" className="h-14 px-8 rounded-full bg-[#2e1065] hover:bg-purple-900 text-white font-bold text-lg shadow-lg hover:shadow-purple-900/30 transition-all w-full sm:w-auto transform hover:-translate-y-1">
+                                    <Search className="mr-2 h-5 w-5 text-orange-400" />
                                     สืบค้นคลังข้อมูล
                                 </Button>
                             </Link>
                             <Link href="/chiang-rai-studies/about/history">
-                                <Button variant="outline" size="lg" className="h-14 px-8 rounded-full bg-white text-[#1e3a5f] hover:bg-sky-50 border border-sky-200 font-bold text-lg shadow-lg hover:shadow-sky-200/40 w-full sm:w-auto transform hover:-translate-y-1 transition-all">
+                                <Button variant="outline" size="lg" className="h-14 px-8 rounded-full bg-white text-[#2e1065] hover:bg-purple-50 border border-purple-200 font-bold text-lg shadow-lg hover:shadow-purple-200/40 w-full sm:w-auto transform hover:-translate-y-1 transition-all">
                                     รู้จักศูนย์ฯ
-                                    <ChevronRight className="ml-2 h-5 w-5" />
+                                    <ChevronRight className="ml-2 h-5 w-5 text-orange-500" />
                                 </Button>
                             </Link>
                         </div>

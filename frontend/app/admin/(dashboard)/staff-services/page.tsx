@@ -107,6 +107,7 @@ export default function AdminStaffServicesPage() {
   const [deleteTarget, setDeleteTarget] = useState<{ type: 'service' | 'doc'; id: string; title: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   // Toast Notice
   const [notice, setNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -125,14 +126,22 @@ export default function AdminStaffServicesPage() {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
 
     try {
-      const [svcRes, docRes] = await Promise.all([
+      const [svcRes, docRes, profileRes] = await Promise.all([
         fetch(`${apiUrl}/api/staff-services/admin/all`, {
           credentials: 'include',
         }),
         fetch(`${apiUrl}/api/staff-services/admin/documents`, {
           credentials: 'include',
         }),
+        fetch(`${apiUrl}/api/auth/profile`, {
+          credentials: 'include',
+        }),
       ]);
+
+      if (profileRes.ok) {
+        const profile = await profileRes.json();
+        setIsAdmin(Boolean(profile?.roles?.includes('ADMIN')));
+      }
 
       if (svcRes.ok) {
         const svcData = await svcRes.json();
@@ -835,20 +844,22 @@ export default function AdminStaffServicesPage() {
                             >
                               <Pencil className="w-4 h-4" />
                             </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() =>
-                                setDeleteTarget({
-                                  type: 'service',
-                                  id: service.id,
-                                  title: service.title,
-                                })
-                              }
-                              className="h-8 w-8 p-0 text-rose-500 hover:text-rose-700 hover:bg-rose-50"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
+                            {isAdmin && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() =>
+                                  setDeleteTarget({
+                                    type: 'service',
+                                    id: service.id,
+                                    title: service.title,
+                                  })
+                                }
+                                className="h-8 w-8 p-0 text-rose-500 hover:text-rose-700 hover:bg-rose-50"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -957,20 +968,22 @@ export default function AdminStaffServicesPage() {
                             >
                               <Pencil className="w-4 h-4" />
                             </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() =>
-                                setDeleteTarget({
-                                  type: 'doc',
-                                  id: doc.id,
-                                  title: doc.title,
-                                })
-                              }
-                              className="h-8 w-8 p-0 text-rose-500 hover:text-rose-700 hover:bg-rose-50"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </Button>
+                            {isAdmin && (
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() =>
+                                  setDeleteTarget({
+                                    type: 'doc',
+                                    id: doc.id,
+                                    title: doc.title,
+                                  })
+                                }
+                                className="h-8 w-8 p-0 text-rose-500 hover:text-rose-700 hover:bg-rose-50"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            )}
                           </div>
                         </td>
                       </tr>

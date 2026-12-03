@@ -13,7 +13,7 @@ import {
 import { MousService } from './mous.service';
 import { CreateMouDto } from './dto/create-mou.dto';
 import { UpdateMouDto } from './dto/update-mou.dto';
-import { JwtAuthGuard, RolesGuard, Roles } from 'shared/shared';
+import { JwtAuthGuard, PermissionGuard, RequirePermission } from 'shared/shared';
 
 @Controller('mous')
 export class MousController {
@@ -28,8 +28,8 @@ export class MousController {
   }
 
   @Get('admin/all')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('mous', 'READ')
   findAllAdmin(
     @Query('partnerType') partnerType?: string,
     @Query('search') search?: string,
@@ -43,15 +43,15 @@ export class MousController {
   }
 
   @Post()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('mous', 'CREATE')
   create(@Body() createMouDto: CreateMouDto, @Req() req: any) {
     return this.mousService.create(createMouDto, req?.user);
   }
 
   @Put(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('mous', 'UPDATE')
   update(
     @Param('id') id: string,
     @Body() updateMouDto: UpdateMouDto,
@@ -61,8 +61,8 @@ export class MousController {
   }
 
   @Delete(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('mous', 'DELETE')
   remove(@Param('id') id: string, @Req() req: any) {
     return this.mousService.remove(id, req?.user);
   }

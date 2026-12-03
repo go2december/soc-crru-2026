@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { ArrowLeft, Save, Loader2, Upload, X, Plus, ImagePlus, Video, Link2, User, Calendar, MapPin } from 'lucide-react';
 import { useRouter, useParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import { useChiangRaiAdmin } from '../../../context';
+import { useChiangRaiAdmin, ChiangRaiForbidden } from '../../../context';
+import { hasModulePermission } from '@/lib/permissions';
 
 const ReactQuill = dynamic(() => import('react-quill-new'), { ssr: false });
 import 'react-quill-new/dist/quill.snow.css';
@@ -85,6 +86,7 @@ export default function EditActivityPage() {
         try {
             await fetch(`${API_URL}/api/upload/chiang-rai`, {
                 method: 'DELETE',
+                credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ url: imageUrl }),
             });
@@ -160,7 +162,9 @@ export default function EditActivityPage() {
 
     const fetchActivity = async () => {
         try {
-            const res = await fetch(`${API_URL}/api/chiang-rai/activities/by-id/${activityId}`);
+            const res = await fetch(`${API_URL}/api/chiang-rai/activities/by-id/${activityId}`, {
+                credentials: 'include',
+            });
             if (res.ok) {
                 const data = await res.json();
                 const content = data.content || '';
@@ -283,6 +287,7 @@ export default function EditActivityPage() {
 
             const res = await fetch(`${API_URL}/api/chiang-rai/activities/${activityId}`, {
                 method: 'PUT',
+                credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
             });
@@ -315,6 +320,10 @@ export default function EditActivityPage() {
             setSaving(false);
         }
     };
+
+    if (!hasModulePermission(user, 'chiang_rai', 'canUpdate')) {
+        return <ChiangRaiForbidden />;
+    }
 
     if (loading) {
         return (

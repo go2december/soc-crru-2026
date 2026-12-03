@@ -14,7 +14,7 @@ import { CreateStudentServiceDto } from './dto/create-student-service.dto';
 import { UpdateStudentServiceDto } from './dto/update-student-service.dto';
 import { CreateStudentDocumentDto } from './dto/create-student-document.dto';
 import { UpdateStudentDocumentDto } from './dto/update-student-document.dto';
-import { JwtAuthGuard, RolesGuard, Roles } from 'shared/shared';
+import { JwtAuthGuard, PermissionGuard, RequirePermission } from 'shared/shared';
 
 @Controller('student-services')
 export class StudentServicesController {
@@ -47,29 +47,29 @@ export class StudentServicesController {
   // ==========================================
 
   @Get('admin/all')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('student_services', 'READ')
   findAllAdmin() {
     return this.studentServicesService.findAllAdmin();
   }
 
   @Get('admin/documents')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('student_services', 'READ')
   findAllDocsAdmin() {
     return this.studentServicesService.findAllDocsAdmin();
   }
 
   @Post()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('student_services', 'CREATE')
   create(@Body() createDto: CreateStudentServiceDto) {
     return this.studentServicesService.create(createDto);
   }
 
   @Post('documents')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('student_services', 'CREATE')
   createDoc(@Body() createDto: CreateStudentDocumentDto) {
     return this.studentServicesService.createDoc(createDto);
   }
@@ -80,22 +80,22 @@ export class StudentServicesController {
   }
 
   @Patch(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('student_services', 'UPDATE')
   update(@Param('id') id: string, @Body() updateDto: UpdateStudentServiceDto) {
     return this.studentServicesService.update(id, updateDto);
   }
 
   @Delete(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('student_services', 'DELETE')
   remove(@Param('id') id: string) {
     return this.studentServicesService.remove(id);
   }
 
   @Patch('documents/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('student_services', 'UPDATE')
   updateDoc(
     @Param('id') id: string,
     @Body() updateDto: UpdateStudentDocumentDto,
@@ -104,8 +104,8 @@ export class StudentServicesController {
   }
 
   @Delete('documents/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('student_services', 'DELETE')
   removeDoc(@Param('id') id: string) {
     return this.studentServicesService.removeDoc(id);
   }

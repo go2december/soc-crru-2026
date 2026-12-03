@@ -9,7 +9,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { AdmissionsService } from './admissions.service';
-import { JwtAuthGuard, RolesGuard, Roles } from 'shared/shared';
+import { JwtAuthGuard, PermissionGuard, RequirePermission } from 'shared/shared';
 
 @Controller('admissions')
 export class AdmissionsController {
@@ -23,8 +23,8 @@ export class AdmissionsController {
     return this.admissionsService.getConfig();
   }
 
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('admissions', 'UPDATE')
   @Patch('config')
   updateConfig(@Body() body: any) {
     return this.admissionsService.updateConfig(body);
@@ -38,29 +38,29 @@ export class AdmissionsController {
     return this.admissionsService.getSchedules();
   }
 
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('admissions', 'CREATE')
   @Post('schedules')
   createSchedule(@Body() body: any) {
     return this.admissionsService.createSchedule(body);
   }
 
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('admissions', 'UPDATE')
   @Patch('schedules/order')
   updateSchedulesOrder(@Body() body: any[]) {
     return this.admissionsService.updateSchedulesOrder(body);
   }
 
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('admissions', 'UPDATE')
   @Patch('schedules/:id')
   updateSchedule(@Param('id') id: string, @Body() body: any) {
     return this.admissionsService.updateSchedule(id, body);
   }
 
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('admissions', 'DELETE')
   @Delete('schedules/:id')
   deleteSchedule(@Param('id') id: string) {
     return this.admissionsService.deleteSchedule(id);
@@ -74,29 +74,29 @@ export class AdmissionsController {
     return this.admissionsService.getDocuments();
   }
 
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('admissions', 'CREATE')
   @Post('documents')
   createDocument(@Body() body: any) {
     return this.admissionsService.createDocument(body);
   }
 
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('admissions', 'UPDATE')
   @Patch('documents/order')
   updateDocumentsOrder(@Body() body: any[]) {
     return this.admissionsService.updateDocumentsOrder(body);
   }
 
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('admissions', 'UPDATE')
   @Patch('documents/:id')
   updateDocument(@Param('id') id: string, @Body() body: any) {
     return this.admissionsService.updateDocument(id, body);
   }
 
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('admissions', 'DELETE')
   @Delete('documents/:id')
   deleteDocument(@Param('id') id: string) {
     return this.admissionsService.deleteDocument(id);

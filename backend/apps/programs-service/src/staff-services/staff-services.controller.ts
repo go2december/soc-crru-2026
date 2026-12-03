@@ -14,7 +14,7 @@ import { CreateStaffServiceDto } from './dto/create-staff-service.dto';
 import { UpdateStaffServiceDto } from './dto/update-staff-service.dto';
 import { CreateStaffDocumentDto } from './dto/create-staff-document.dto';
 import { UpdateStaffDocumentDto } from './dto/update-staff-document.dto';
-import { JwtAuthGuard, RolesGuard, Roles } from 'shared/shared';
+import { JwtAuthGuard, PermissionGuard, RequirePermission } from 'shared/shared';
 
 @Controller('staff-services')
 export class StaffServicesController {
@@ -45,29 +45,29 @@ export class StaffServicesController {
   // ==========================================
 
   @Get('admin/all')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('staff_services', 'READ')
   findAllAdmin() {
     return this.staffServicesService.findAllAdmin();
   }
 
   @Get('admin/documents')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('staff_services', 'READ')
   findAllDocsAdmin() {
     return this.staffServicesService.findAllDocsAdmin();
   }
 
   @Post()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('staff_services', 'CREATE')
   create(@Body() createDto: CreateStaffServiceDto) {
     return this.staffServicesService.create(createDto);
   }
 
   @Post('documents')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('staff_services', 'CREATE')
   createDoc(@Body() createDto: CreateStaffDocumentDto) {
     return this.staffServicesService.createDoc(createDto);
   }
@@ -78,22 +78,22 @@ export class StaffServicesController {
   }
 
   @Patch(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('staff_services', 'UPDATE')
   update(@Param('id') id: string, @Body() updateDto: UpdateStaffServiceDto) {
     return this.staffServicesService.update(id, updateDto);
   }
 
   @Delete(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('staff_services', 'DELETE')
   remove(@Param('id') id: string) {
     return this.staffServicesService.remove(id);
   }
 
   @Patch('documents/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('staff_services', 'UPDATE')
   updateDoc(
     @Param('id') id: string,
     @Body() updateDto: UpdateStaffDocumentDto,
@@ -102,8 +102,8 @@ export class StaffServicesController {
   }
 
   @Delete('documents/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('staff_services', 'DELETE')
   removeDoc(@Param('id') id: string) {
     return this.staffServicesService.removeDoc(id);
   }

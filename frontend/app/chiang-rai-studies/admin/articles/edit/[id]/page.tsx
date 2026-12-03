@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { ArrowLeft, Save, Loader2, Upload, X, Plus, ImagePlus, Video, Link2, User } from 'lucide-react';
 import { useRouter, useParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import { useChiangRaiAdmin } from '../../../context';
+import { useChiangRaiAdmin, ChiangRaiForbidden } from '../../../context';
+import { hasModulePermission } from '@/lib/permissions';
 
 const ReactQuill = dynamic(() => import('react-quill-new'), { ssr: false });
 import 'react-quill-new/dist/quill.snow.css';
@@ -77,6 +78,7 @@ export default function EditArticlePage() {
         try {
             await fetch(`${API_URL}/api/upload/chiang-rai`, {
                 method: 'DELETE',
+                credentials: 'include',
                 headers: {
                     'Content-Type': 'application/json',
                 },
@@ -147,7 +149,9 @@ export default function EditArticlePage() {
 
     const fetchArticle = async () => {
         try {
-            const res = await fetch(`${API_URL}/api/chiang-rai/articles/by-id/${articleId}`);
+            const res = await fetch(`${API_URL}/api/chiang-rai/articles/by-id/${articleId}`, {
+                credentials: 'include',
+            });
             if (res.ok) {
                 const data = await res.json();
                 const content = data.content || '';
@@ -286,6 +290,7 @@ export default function EditArticlePage() {
 
             const res = await fetch(`${API_URL}/api/chiang-rai/articles/${articleId}`, {
                 method: 'PUT',
+                credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
             });
@@ -303,6 +308,10 @@ export default function EditArticlePage() {
             setSaving(false);
         }
     };
+
+    if (!hasModulePermission(user, 'chiang_rai', 'canUpdate')) {
+        return <ChiangRaiForbidden />;
+    }
 
     if (loading) {
         return (

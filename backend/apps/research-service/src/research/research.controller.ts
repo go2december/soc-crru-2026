@@ -15,7 +15,7 @@ import {
 import { ResearchService } from './research.service';
 import { CreateResearchProjectDto } from './dto/create-research-project.dto';
 import { UpdateResearchProjectDto } from './dto/update-research-project.dto';
-import { JwtAuthGuard, RolesGuard, Roles } from 'shared/shared';
+import { JwtAuthGuard, PermissionGuard, RequirePermission } from 'shared/shared';
 
 @Controller('research')
 export class ResearchController {
@@ -68,8 +68,8 @@ export class ResearchController {
   }
 
   @Get('admin/projects')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('research', 'READ')
   findAllAdmin(
     @Query('q') q?: string,
     @Query('year') year?: string,
@@ -106,8 +106,8 @@ export class ResearchController {
   }
 
   @Get('admin/export')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('research', 'READ')
   @Header('Content-Type', 'text/csv; charset=utf-8')
   @Header('Content-Disposition', 'attachment; filename="research-export.csv"')
   async exportCsv(
@@ -131,22 +131,22 @@ export class ResearchController {
   }
 
   @Get('admin/projects/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('research', 'READ')
   findOneAdmin(@Param('id') id: string) {
     return this.researchService.findOneAdmin(id);
   }
 
   @Post('projects')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('research', 'CREATE')
   create(@Body() dto: CreateResearchProjectDto, @Req() req: any) {
     return this.researchService.create(dto, req?.user);
   }
 
   @Put('projects/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('research', 'UPDATE')
   update(
     @Param('id') id: string,
     @Body() dto: UpdateResearchProjectDto,
@@ -156,8 +156,8 @@ export class ResearchController {
   }
 
   @Delete('projects/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('research', 'DELETE')
   remove(@Param('id') id: string, @Req() req: any) {
     return this.researchService.remove(id, req?.user);
   }

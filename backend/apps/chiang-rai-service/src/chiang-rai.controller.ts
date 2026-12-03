@@ -10,7 +10,21 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ChiangRaiService } from './chiang-rai.service';
-import { JwtAuthGuard, RolesGuard, Roles } from 'shared/shared';
+import { JwtAuthGuard, PermissionGuard, RequirePermission } from 'shared/shared';
+import {
+  CreateActivityDto,
+  CreateArticleDto,
+  CreateArtifactDto,
+  CreateChiangRaiStaffDto,
+  CreateLearningSiteDto,
+  ImportChiangRaiStaffDto,
+  UpdateActivityDto,
+  UpdateArticleDto,
+  UpdateArtifactDto,
+  UpdateChiangRaiConfigDto,
+  UpdateChiangRaiStaffDto,
+  UpdateLearningSiteDto,
+} from './dto/chiang-rai.dto';
 
 @Controller('chiang-rai')
 export class ChiangRaiController {
@@ -47,23 +61,25 @@ export class ChiangRaiController {
   }
 
   @Post('artifacts')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
-  async createArtifact(@Body() body: any) {
-    // In production, add DTO validation here
-    return this.service.createArtifact(body);
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('chiang_rai', 'CREATE')
+  async createArtifact(@Body() body: CreateArtifactDto) {
+    return this.service.createArtifact(body as any);
   }
 
   @Put('artifacts/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
-  async updateArtifact(@Param('id') id: string, @Body() body: any) {
-    return this.service.updateArtifact(id, body);
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('chiang_rai', 'UPDATE')
+  async updateArtifact(
+    @Param('id') id: string,
+    @Body() body: UpdateArtifactDto,
+  ) {
+    return this.service.updateArtifact(id, body as any);
   }
 
   @Delete('artifacts/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('chiang_rai', 'DELETE')
   async deleteArtifact(@Param('id') id: string) {
     return this.service.deleteArtifact(id);
   }
@@ -74,8 +90,8 @@ export class ChiangRaiController {
   }
 
   @Get('articles/by-id/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('chiang_rai', 'READ')
   async getArticleById(@Param('id') id: string) {
     return this.service.getArticleById(id);
   }
@@ -86,22 +102,25 @@ export class ChiangRaiController {
   }
 
   @Post('articles')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
-  async createArticle(@Body() body: any) {
-    return this.service.createArticle(body);
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('chiang_rai', 'CREATE')
+  async createArticle(@Body() body: CreateArticleDto) {
+    return this.service.createArticle(body as any);
   }
 
   @Put('articles/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
-  async updateArticle(@Param('id') id: string, @Body() body: any) {
-    return this.service.updateArticle(id, body);
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('chiang_rai', 'UPDATE')
+  async updateArticle(
+    @Param('id') id: string,
+    @Body() body: UpdateArticleDto,
+  ) {
+    return this.service.updateArticle(id, body as any);
   }
 
   @Delete('articles/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('chiang_rai', 'DELETE')
   async deleteArticle(@Param('id') id: string) {
     return this.service.deleteArticle(id);
   }
@@ -116,8 +135,8 @@ export class ChiangRaiController {
   }
 
   @Get('activities/by-id/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('chiang_rai', 'READ')
   async getActivityById(@Param('id') id: string) {
     return this.service.getActivityById(id);
   }
@@ -128,22 +147,25 @@ export class ChiangRaiController {
   }
 
   @Post('activities')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
-  async createActivity(@Body() body: any) {
-    return this.service.createActivity(body);
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('chiang_rai', 'CREATE')
+  async createActivity(@Body() body: CreateActivityDto) {
+    return this.service.createActivity(body as any);
   }
 
   @Put('activities/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
-  async updateActivity(@Param('id') id: string, @Body() body: any) {
-    return this.service.updateActivity(id, body);
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('chiang_rai', 'UPDATE')
+  async updateActivity(
+    @Param('id') id: string,
+    @Body() body: UpdateActivityDto,
+  ) {
+    return this.service.updateActivity(id, body as any);
   }
 
   @Delete('activities/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('chiang_rai', 'DELETE')
   async deleteActivity(@Param('id') id: string) {
     return this.service.deleteActivity(id);
   }
@@ -161,44 +183,43 @@ export class ChiangRaiController {
   }
 
   @Post('staff')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
-  async createStaff(@Body() body: any) {
-    return this.service.createStaff(body);
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('chiang_rai', 'CREATE')
+  async createStaff(@Body() body: CreateChiangRaiStaffDto) {
+    return this.service.createStaff({
+      ...body,
+      lastName: body.lastName ?? '',
+    } as any);
   }
 
   @Put('staff/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
-  async updateStaff(@Param('id') id: string, @Body() body: any) {
-    return this.service.updateStaff(id, body);
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('chiang_rai', 'UPDATE')
+  async updateStaff(
+    @Param('id') id: string,
+    @Body() body: UpdateChiangRaiStaffDto,
+  ) {
+    return this.service.updateStaff(id, body as any);
   }
 
   @Delete('staff/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('chiang_rai', 'DELETE')
   async deleteStaff(@Param('id') id: string) {
     return this.service.deleteStaff(id);
   }
 
   @Get('admin/faculty-staff')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('chiang_rai', 'READ')
   async getFacultyStaffList() {
     return this.service.getFacultyStaffList();
   }
 
   @Post('staff/import')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
-  async importStaff(
-    @Body()
-    body: {
-      facultyStaffId: string;
-      staffGroup: 'EXECUTIVE' | 'COMMITTEE';
-      position: string;
-    },
-  ) {
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('chiang_rai', 'CREATE')
+  async importStaff(@Body() body: ImportChiangRaiStaffDto) {
     return this.service.importStaffFromFaculty(
       body.facultyStaffId,
       body.staffGroup,
@@ -212,10 +233,10 @@ export class ChiangRaiController {
   }
 
   @Put('config')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
-  async updateConfig(@Body() body: any) {
-    return this.service.updateConfig(body);
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('chiang_rai', 'UPDATE')
+  async updateConfig(@Body() body: UpdateChiangRaiConfigDto) {
+    return this.service.updateConfig(body as any);
   }
 
   // --- Learning Sites (แหล่งเรียนรู้ทางวัฒนธรรม - Blog) ---
@@ -229,8 +250,8 @@ export class ChiangRaiController {
   }
 
   @Get('learning-sites/by-id/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('chiang_rai', 'READ')
   async getLearningSiteById(@Param('id') id: string) {
     return this.service.getLearningSiteById(id);
   }
@@ -241,22 +262,25 @@ export class ChiangRaiController {
   }
 
   @Post('learning-sites')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
-  async createLearningSite(@Body() body: any) {
-    return this.service.createLearningSite(body);
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('chiang_rai', 'CREATE')
+  async createLearningSite(@Body() body: CreateLearningSiteDto) {
+    return this.service.createLearningSite(body as any);
   }
 
   @Put('learning-sites/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
-  async updateLearningSite(@Param('id') id: string, @Body() body: any) {
-    return this.service.updateLearningSite(id, body);
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('chiang_rai', 'UPDATE')
+  async updateLearningSite(
+    @Param('id') id: string,
+    @Body() body: UpdateLearningSiteDto,
+  ) {
+    return this.service.updateLearningSite(id, body as any);
   }
 
   @Delete('learning-sites/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('chiang_rai', 'DELETE')
   async deleteLearningSite(@Param('id') id: string) {
     return this.service.deleteLearningSite(id);
   }

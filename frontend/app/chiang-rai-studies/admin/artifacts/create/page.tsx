@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { ArrowLeft, Save, Loader2, Upload, X, Plus, ImagePlus, Video, Link2, User } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import { useChiangRaiAdmin } from '../../context';
+import { useChiangRaiAdmin, ChiangRaiForbidden } from '../../context';
+import { hasModulePermission } from '@/lib/permissions';
 
 const ReactQuill = dynamic(() => import('react-quill-new'), { ssr: false });
 import 'react-quill-new/dist/quill.snow.css';
@@ -71,6 +72,7 @@ export default function CreateArtifactPage() {
         try {
             await fetch(`${API_URL}/api/upload/chiang-rai`, {
                 method: 'DELETE',
+                credentials: 'include',
                 headers: {
                     'Content-Type': 'application/json',
                 },
@@ -221,6 +223,7 @@ export default function CreateArtifactPage() {
         try {
             const res = await fetch(`${API_URL}/api/chiang-rai/artifacts`, {
                 method: 'POST',
+                credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(formData),
             });
@@ -238,6 +241,10 @@ export default function CreateArtifactPage() {
             setLoading(false);
         }
     };
+
+    if (!hasModulePermission(user, 'chiang_rai', 'canCreate')) {
+        return <ChiangRaiForbidden />;
+    }
 
     return (
         <div className="space-y-6 font-kanit">

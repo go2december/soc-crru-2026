@@ -4,7 +4,8 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { ArrowLeft, Save, Loader2, ImagePlus, Video, Link2, X, Plus } from 'lucide-react';
 import dynamic from 'next/dynamic';
-import { useChiangRaiAdmin } from '../../../context';
+import { useChiangRaiAdmin, ChiangRaiForbidden } from '../../../context';
+import { hasModulePermission } from '@/lib/permissions';
 
 const ReactQuill = dynamic(() => import('react-quill-new'), { ssr: false });
 import 'react-quill-new/dist/quill.snow.css';
@@ -32,6 +33,8 @@ export default function EditLearningSitePage() {
         description: '',
         content: '',
         author: '',
+        location: '',
+        mapUrl: '',
         thumbnailUrl: '',
         tags: [] as string[],
         isPublished: true,
@@ -48,6 +51,7 @@ export default function EditLearningSitePage() {
         try {
             await fetch(`${API_URL}/api/upload/chiang-rai`, {
                 method: 'DELETE',
+                credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ url: imageUrl }),
             });
@@ -86,13 +90,17 @@ export default function EditLearningSitePage() {
     const fetchLearningSite = async () => {
         try {
             console.log('Fetching learning site from:', `${API_URL}/api/chiang-rai/learning-sites/by-id/${id}`);
-            const res = await fetch(`${API_URL}/api/chiang-rai/learning-sites/by-id/${id}`);
+            const res = await fetch(`${API_URL}/api/chiang-rai/learning-sites/by-id/${id}`, {
+                credentials: 'include',
+            });
             console.log('Fetch response status:', res.status, 'OK:', res.ok);
             if (res.ok) {
                 const data = await res.json();
                 console.log('Fetched data:', data);
                 setFormData({
                     ...data,
+                    location: data.location || '',
+                    mapUrl: data.mapUrl || '',
                     tags: data.tags || [],
                     mediaUrls: data.mediaUrls || [],
                     externalLinks: [], // Backend doesn't return externalLinks separately
@@ -189,6 +197,8 @@ export default function EditLearningSitePage() {
                 thumbnailUrl: formData.thumbnailUrl || null,
                 tags: formData.tags.length > 0 ? formData.tags : null,
                 author: formData.author || user?.name || 'ศูนย์เชียงรายศึกษา',
+                location: formData.location?.trim() || null,
+                mapUrl: formData.mapUrl?.trim() || null,
                 isPublished: formData.isPublished,
                 publishedAt: formData.isPublished ? new Date().toISOString() : null,
                 mediaUrls: allMediaUrls.length > 0 ? allMediaUrls : [],
@@ -284,6 +294,10 @@ export default function EditLearningSitePage() {
     }, []);
     const quillFormats = ['header', 'bold', 'italic', 'underline', 'list', 'color', 'background', 'link', 'image'];
 
+    if (!hasModulePermission(user, 'chiang_rai', 'canUpdate')) {
+        return <ChiangRaiForbidden />;
+    }
+
     if (loading) return (<div className="flex justify-center items-center h-64"><Loader2 className="animate-spin text-purple-600" size={32} /></div>);
 
     return (
@@ -318,6 +332,14 @@ export default function EditLearningSitePage() {
                         <div className="md:col-span-2">
                             <label className="block text-sm font-medium text-stone-700 mb-1">ผู้เขียน (Author)</label>
                             <input type="text" value={formData.author} onChange={(e) => setFormData({ ...formData, author: e.target.value })} className="w-full px-4 py-2.5 rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-stone-700 mb-1">ชื่อสถานที่ / ที่ตั้ง (Location)</label>
+                            <input type="text" value={formData.location} onChange={(e) => setFormData({ ...formData, location: e.target.value })} className="w-full px-4 py-2.5 rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="เช่น ต.ป่าอ้อดอนชัย อ.เมือง จ.เชียงราย" />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-stone-700 mb-1">ลิงก์ Google Maps</label>
+                            <input type="url" value={formData.mapUrl} onChange={(e) => setFormData({ ...formData, mapUrl: e.target.value })} className="w-full px-4 py-2.5 rounded-lg border border-stone-200 focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="https://maps.app.goo.gl/..." />
                         </div>
                     </div>
                 </div>

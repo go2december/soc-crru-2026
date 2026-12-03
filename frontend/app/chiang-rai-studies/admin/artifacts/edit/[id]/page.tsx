@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { ArrowLeft, Save, Loader2, Upload, X, Plus, ImagePlus, Video, Link2, User } from 'lucide-react';
 import { useRouter, useParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import { useChiangRaiAdmin } from '../../../context';
+import { useChiangRaiAdmin, ChiangRaiForbidden } from '../../../context';
+import { hasModulePermission } from '@/lib/permissions';
 
 const ReactQuill = dynamic(() => import('react-quill-new'), { ssr: false });
 import 'react-quill-new/dist/quill.snow.css';
@@ -72,6 +73,7 @@ export default function EditArtifactPage() {
         try {
             await fetch(`${API_URL}/api/upload/chiang-rai`, {
                 method: 'DELETE',
+                credentials: 'include',
                 headers: {
                     'Content-Type': 'application/json',
                 },
@@ -245,6 +247,7 @@ export default function EditArtifactPage() {
         try {
             const res = await fetch(`${API_URL}/api/chiang-rai/artifacts/${id}`, {
                 method: 'PUT',
+                credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(formData),
             });
@@ -262,6 +265,10 @@ export default function EditArtifactPage() {
             setLoading(false);
         }
     };
+
+    if (!hasModulePermission(user, 'chiang_rai', 'canUpdate')) {
+        return <ChiangRaiForbidden />;
+    }
 
     if (initialLoading) {
         return (

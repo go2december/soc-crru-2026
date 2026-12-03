@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, Calendar, User2, Tag, ExternalLink, Play, Clock, ChevronRight, Images } from 'lucide-react';
+import { ArrowLeft, Calendar, User2, Tag, ExternalLink, Play, Clock, ChevronRight, Images, MapPin } from 'lucide-react';
 import { format } from 'date-fns';
 import { th } from 'date-fns/locale';
 
@@ -24,6 +24,8 @@ interface LearningSite {
     mediaUrls: string[] | null;
     tags: string[] | null;
     author: string | null;
+    location: string | null;
+    mapUrl: string | null;
     publishedAt: string | null;
     createdAt: string;
 }
@@ -94,6 +96,16 @@ function getYouTubeId(url: string): string | null {
     return match ? match[1] : null;
 }
 
+function getSafeExternalUrl(url: string | null | undefined): string | null {
+    if (!url) return null;
+    try {
+        const parsed = new URL(url);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.toString() : null;
+    } catch {
+        return null;
+    }
+}
+
 export default async function LearningSiteDetailPage({ params }: { params: Promise<{ slug: string }> }) {
     const { slug } = await params;
     const site = await getLearningSite(slug);
@@ -108,6 +120,7 @@ export default async function LearningSiteDetailPage({ params }: { params: Promi
     const photos = allMediaUrls.filter(u => !u.includes('youtube') && !u.includes('youtu.be') && !u.includes('vimeo') && !u.startsWith('http'));
     const videos = allMediaUrls.filter(u => u.includes('youtube') || u.includes('youtu.be') || u.includes('vimeo'));
     const extLinks = allMediaUrls.filter(u => u.startsWith('http') && !u.includes('youtube') && !u.includes('youtu.be') && !u.includes('vimeo'));
+    const safeMapUrl = getSafeExternalUrl(site.mapUrl);
     const hasMedia = photos.length > 0 || videos.length > 0 || extLinks.length > 0;
 
     const jsonLd = {
@@ -192,6 +205,12 @@ export default async function LearningSiteDetailPage({ params }: { params: Promi
                                 <Clock size={14} className="text-orange-400" />
                                 <span>อ่าน {readTime} นาที</span>
                             </span>
+                            {site.location && (
+                                <span className="flex items-center gap-1.5">
+                                    <MapPin size={14} className="text-orange-400" />
+                                    <span>{site.location}</span>
+                                </span>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -218,6 +237,35 @@ export default async function LearningSiteDetailPage({ params }: { params: Promi
                         <ArticleActions title={site.title} description={site.description || undefined} />
                     </div>
                 </div>
+
+                {/* Location & Google Maps Banner */}
+                {(site.location || safeMapUrl) && (
+                    <div className="bg-white border border-purple-100 rounded-sm p-5 mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+                        <div className="flex items-start gap-3">
+                            <div className="w-10 h-10 rounded-sm bg-purple-50 text-[#2e1065] flex items-center justify-center shrink-0 border border-purple-100">
+                                <MapPin size={20} className="text-orange-500" />
+                            </div>
+                            <div>
+                                <p className="text-xs font-bold uppercase tracking-wider text-orange-600">สถานที่ตั้งแหล่งเรียนรู้</p>
+                                <p className="text-sm font-medium text-[#2e1065] mt-0.5">
+                                    {site.location || 'ดูตำแหน่งบนแผนที่'}
+                                </p>
+                            </div>
+                        </div>
+                        {safeMapUrl && (
+                            <a
+                                href={safeMapUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-[#2e1065] hover:bg-purple-900 text-white text-sm font-bold transition-colors shrink-0 shadow-sm"
+                            >
+                                <MapPin size={16} className="text-orange-400" />
+                                เปิดใน Google Maps
+                                <ExternalLink size={14} />
+                            </a>
+                        )}
+                    </div>
+                )}
 
                 {/* Description / Abstract */}
                 {site.description && (

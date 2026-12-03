@@ -12,7 +12,13 @@ import {
 import { JournalService } from './journal.service';
 import { CreateEditorialMemberDto } from './dto/create-editorial-member.dto';
 import { UpdateEditorialMemberDto } from './dto/update-editorial-member.dto';
-import { JwtAuthGuard, RolesGuard, Roles } from 'shared/shared';
+import {
+  JwtAuthGuard,
+  RolesGuard,
+  Roles,
+  PermissionGuard,
+  RequirePermission,
+} from 'shared/shared';
 
 @Controller('journal/editorial-board')
 export class JournalController {
@@ -24,8 +30,8 @@ export class JournalController {
   }
 
   @Get('admin/all')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('journal', 'READ')
   findAllAdmin() {
     return this.journalService.findAllAdmin();
   }
@@ -36,15 +42,15 @@ export class JournalController {
   }
 
   @Post()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('journal', 'CREATE')
   create(@Body() createDto: CreateEditorialMemberDto) {
     return this.journalService.create(createDto);
   }
 
   @Put(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('journal', 'UPDATE')
   update(
     @Param('id', ParseIntPipe) id: number,
     @Body() updateDto: UpdateEditorialMemberDto,
@@ -53,8 +59,8 @@ export class JournalController {
   }
 
   @Delete(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('journal', 'DELETE')
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.journalService.remove(id);
   }

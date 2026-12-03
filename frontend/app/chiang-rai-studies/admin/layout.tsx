@@ -23,6 +23,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Kanit } from 'next/font/google';
 import { ChiangRaiAdminContext } from './context';
+import { hasModulePermission, type PermissionsMap } from '@/lib/permissions';
 
 // Use same font as public site
 const kanit = Kanit({
@@ -38,6 +39,7 @@ interface User {
     name: string;
     avatar: string | null;
     roles: string[];
+    permissions?: PermissionsMap;
 }
 
 export default function ChiangRaiAdminLayout({ children }: { children: ReactNode }) {
@@ -299,7 +301,24 @@ export default function ChiangRaiAdminLayout({ children }: { children: ReactNode
                 <main className="flex-1 p-6 md:p-8 overflow-x-hidden">
                     <ChiangRaiAdminContext.Provider value={{ user }}>
                         <div className="max-w-6xl mx-auto space-y-6 animate-fade-in-up">
-                            {children}
+                            {hasModulePermission(user, 'chiang_rai', 'canRead') ? (
+                                children
+                            ) : (
+                                <div className="bg-white border border-purple-100 rounded-sm p-8 text-center max-w-lg mx-auto mt-12 shadow-sm space-y-4">
+                                    <div className="w-12 h-12 rounded-full bg-red-50 text-red-600 flex items-center justify-center mx-auto">
+                                        <ShieldCheck className="w-6 h-6" />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <h2 className="text-lg font-bold text-stone-900">ไม่มีสิทธิ์เข้าถึงส่วนนี้ (403)</h2>
+                                        <p className="text-sm text-stone-600">
+                                            บัญชีของคุณไม่มีสิทธิ์ใช้งานระบบเชียงรายศึกษา กรุณาติดต่อผู้ดูแลระบบ
+                                        </p>
+                                    </div>
+                                    <Button asChild className="rounded-sm">
+                                        <Link href="/admin/dashboard">กลับสู่หน้าหลัก Admin</Link>
+                                    </Button>
+                                </div>
+                            )}
                         </div>
                     </ChiangRaiAdminContext.Provider>
                 </main>

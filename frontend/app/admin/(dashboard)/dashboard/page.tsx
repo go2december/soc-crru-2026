@@ -16,6 +16,7 @@ import {
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { hasModulePermission, type PermissionsMap } from '@/lib/permissions';
 
 interface User {
     id: string;
@@ -23,6 +24,7 @@ interface User {
     name: string;
     avatar: string | null;
     roles: string[];
+    permissions?: PermissionsMap;
     lastLoginAt: string;
 }
 
@@ -45,28 +47,40 @@ export default function AdminDashboardPage() {
 
             try {
                 // Fetch user profile
+                let canReadAdminNews = false;
                 const profileRes = await fetch(`${apiUrl}/api/auth/profile`, {
                     credentials: 'include',
                 });
                 if (profileRes.ok) {
-                    setUser(await profileRes.json());
+                    const profileData = await profileRes.json();
+                    setUser(profileData);
+                    canReadAdminNews = hasModulePermission(profileData, 'news', 'canRead');
                 }
 
-                // Fetch stats (staff count)
-                const staffRes = await fetch(`${apiUrl}/api/staff`);
+                // Fetch stats in parallel
+                const newsUrl = canReadAdminNews ? `${apiUrl}/api/news/admin/all?limit=1` : `${apiUrl}/api/news?limit=1`;
+                const [staffRes, newsRes, researchRes, programsRes] = await Promise.all([
+                    fetch(`${apiUrl}/api/staff`),
+                    fetch(newsUrl, { credentials: 'include' }),
+                    fetch(`${apiUrl}/api/research/stats`),
+                    fetch(`${apiUrl}/api/programs`),
+                ]);
+
                 if (staffRes.ok) {
                     const staffJson = await staffRes.json();
                     setStats(prev => ({ ...prev, totalStaff: staffJson.meta?.total || staffJson.data?.length || 0 }));
                 }
 
-                const researchRes = await fetch(`${apiUrl}/api/research/stats`);
+                if (newsRes.ok) {
+                    const newsJson = await newsRes.json();
+                    setStats(prev => ({ ...prev, totalNews: newsJson.meta?.total || newsJson.total || newsJson.data?.length || 0 }));
+                }
+
                 if (researchRes.ok) {
                     const researchJson = await researchRes.json();
                     setStats(prev => ({ ...prev, totalResearch: researchJson.total || 0 }));
                 }
 
-                // Fetch programs count
-                const programsRes = await fetch(`${apiUrl}/api/programs`);
                 if (programsRes.ok) {
                     const programsJson = await programsRes.json();
                     setStats(prev => ({ ...prev, totalPrograms: programsJson.meta?.total || programsJson.data?.length || programsJson.length || 0 }));
@@ -98,10 +112,6 @@ export default function AdminDashboardPage() {
         }
     };
 
-    const hasPermission = (roles: string[] | undefined, requiredRoles: string[]) => {
-        if (!roles) return false;
-        return requiredRoles.some(r => roles.includes(r));
-    };
 
     if (loading) {
         return (
@@ -203,50 +213,98 @@ export default function AdminDashboardPage() {
                     </CardHeader>
                     <CardContent>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            {hasModulePermission(user, 'staff', 'canRead') && (
+                                <Button variant="outline" className="h-auto py-4 justify-start gap-4 hover:bg-primary/5 hover:border-primary/30 group" asChild>
+                                    <Link href="/admin/staff">
+                                        <div className="bg-primary/10 p-2 rounded-lg group-hover:bg-primary/20 transition-colors">
+                                            <Plus className="w-5 h-5 text-primary" />
+                                        </div>
+                                        <div className="text-left">
+                                            <div className="font-semibold text-foreground">บุคลากร</div>
+                                            <div className="text-xs text-muted-foreground">จัดการข้อมูลอาจารย์/จนท.</div>
+                                        </div>
+                                    </Link>
+                                </Button>
+                            )}
+
+                            {hasModulePermission(user, 'news', 'canRead') && (
+                                <Button variant="outline" className="h-auto py-4 justify-start gap-4 hover:bg-orange-500/5 hover:border-orange-500/30 group" asChild>
+                                    <Link href="/admin/news">
+                                        <div className="bg-orange-500/10 p-2 rounded-lg group-hover:bg-orange-500/20 transition-colors">
+                                            <PenTool className="w-5 h-5 text-orange-600" />
+                                        </div>
+                                        <div className="text-left">
+                                            <div className="font-semibold text-foreground">ข่าวสาร</div>
+                                            <div className="text-xs text-muted-foreground">ประชาสัมพันธ์กิจกรรม</div>
+                                        </div>
+                                    </Link>
+                                </Button>
+                            )}
+
+                            {hasModulePermission(user, 'programs', 'canRead') && (
+                                <Button variant="outline" className="h-auto py-4 justify-start gap-4 hover:bg-blue-500/5 hover:border-blue-500/30 group" asChild>
+                                    <Link href="/admin/programs">
+                                        <div className="bg-blue-500/10 p-2 rounded-lg group-hover:bg-blue-500/20 transition-colors">
+                                            <LayoutTemplate className="w-5 h-5 text-blue-600" />
+                                        </div>
+                                        <div className="text-left">
+                                            <div className="font-semibold text-foreground">หลักสูตร</div>
+                                            <div className="text-xs text-muted-foreground">แก้ไขข้อมูลรายวิชา</div>
+                                        </div>
+                                    </Link>
+                                </Button>
+                            )}
+
+                            {hasModulePermission(user, 'research', 'canRead') && (
+                                <Button variant="outline" className="h-auto py-4 justify-start gap-4 hover:bg-violet-500/5 hover:border-violet-500/30 group" asChild>
+                                    <Link href="/admin/research">
+                                        <div className="bg-violet-500/10 p-2 rounded-lg group-hover:bg-violet-500/20 transition-colors">
+                                            <FlaskConical className="w-5 h-5 text-violet-600" />
+                                        </div>
+                                        <div className="text-left">
+                                            <div className="font-semibold text-foreground">งานวิจัย</div>
+                                            <div className="text-xs text-muted-foreground">โครงการ ทีมวิจัย และผลผลิต</div>
+                                        </div>
+                                    </Link>
+                                </Button>
+                            )}
+
+                            {hasModulePermission(user, 'users', 'canRead') && (
+                                <Button variant="outline" className="h-auto py-4 justify-start gap-4 hover:bg-emerald-500/5 hover:border-emerald-500/30 group" asChild>
+                                    <Link href="/admin/users">
+                                        <div className="bg-emerald-500/10 p-2 rounded-lg group-hover:bg-emerald-500/20 transition-colors">
+                                            <ShieldCheck className="w-5 h-5 text-emerald-600" />
+                                        </div>
+                                        <div className="text-left">
+                                            <div className="font-semibold text-foreground">จัดการผู้ใช้และสิทธิ์</div>
+                                            <div className="text-xs text-muted-foreground">กำหนด Role และ Audit Logs</div>
+                                        </div>
+                                    </Link>
+                                </Button>
+                            )}
+
+                            {hasModulePermission(user, 'chiang_rai', 'canRead') && (
+                                <Button variant="outline" className="h-auto py-4 justify-start gap-4 hover:bg-orange-500/5 hover:border-orange-500/30 group" asChild>
+                                    <Link href="/chiang-rai-studies/admin">
+                                        <div className="bg-orange-500/10 p-2 rounded-lg group-hover:bg-orange-500/20 transition-colors">
+                                            <LayoutTemplate className="w-5 h-5 text-orange-600" />
+                                        </div>
+                                        <div className="text-left">
+                                            <div className="font-semibold text-foreground">ศูนย์เชียงรายศึกษา</div>
+                                            <div className="text-xs text-muted-foreground">จัดการคลังข้อมูลและบทความ</div>
+                                        </div>
+                                    </Link>
+                                </Button>
+                            )}
+
                             <Button variant="outline" className="h-auto py-4 justify-start gap-4 hover:bg-primary/5 hover:border-primary/30 group" asChild>
-                                <Link href="/admin/staff">
+                                <Link href="/admin/profile">
                                     <div className="bg-primary/10 p-2 rounded-lg group-hover:bg-primary/20 transition-colors">
-                                        <Plus className="w-5 h-5 text-primary" />
+                                        <Users className="w-5 h-5 text-primary" />
                                     </div>
                                     <div className="text-left">
-                                        <div className="font-semibold text-foreground">เพิ่มบุคลากร</div>
-                                        <div className="text-xs text-muted-foreground">จัดการข้อมูลอาจารย์/จนท.</div>
-                                    </div>
-                                </Link>
-                            </Button>
-
-                            <Button variant="outline" className="h-auto py-4 justify-start gap-4 hover:bg-orange-500/5 hover:border-orange-500/30 group" asChild>
-                                <Link href="/admin/news">
-                                    <div className="bg-orange-500/10 p-2 rounded-lg group-hover:bg-orange-500/20 transition-colors">
-                                        <PenTool className="w-5 h-5 text-orange-600" />
-                                    </div>
-                                    <div className="text-left">
-                                        <div className="font-semibold text-foreground">เขียนข่าวใหม่</div>
-                                        <div className="text-xs text-muted-foreground">ประชาสัมพันธ์กิจกรรม</div>
-                                    </div>
-                                </Link>
-                            </Button>
-
-                            <Button variant="outline" className="h-auto py-4 justify-start gap-4 hover:bg-blue-500/5 hover:border-blue-500/30 group" asChild>
-                                <Link href="/admin/programs">
-                                    <div className="bg-blue-500/10 p-2 rounded-lg group-hover:bg-blue-500/20 transition-colors">
-                                        <LayoutTemplate className="w-5 h-5 text-blue-600" />
-                                    </div>
-                                    <div className="text-left">
-                                        <div className="font-semibold text-foreground">จัดการหลักสูตร</div>
-                                        <div className="text-xs text-muted-foreground">แก้ไขข้อมูลรายวิชา</div>
-                                    </div>
-                                </Link>
-                            </Button>
-
-                            <Button variant="outline" className="h-auto py-4 justify-start gap-4 hover:bg-violet-500/5 hover:border-violet-500/30 group" asChild>
-                                <Link href="/admin/research">
-                                    <div className="bg-violet-500/10 p-2 rounded-lg group-hover:bg-violet-500/20 transition-colors">
-                                        <FlaskConical className="w-5 h-5 text-violet-600" />
-                                    </div>
-                                    <div className="text-left">
-                                        <div className="font-semibold text-foreground">จัดการงานวิจัย</div>
-                                        <div className="text-xs text-muted-foreground">โครงการ ทีมวิจัย และผลผลิต</div>
+                                        <div className="font-semibold text-foreground">โปรไฟล์ของฉัน</div>
+                                        <div className="text-xs text-muted-foreground">ตรวจสอบบัญชีและสิทธิ์</div>
                                     </div>
                                 </Link>
                             </Button>
@@ -274,22 +332,26 @@ export default function AdminDashboardPage() {
                     <CardContent>
                         <div className="space-y-4">
                             <div className="flex items-center justify-between p-2 rounded-lg bg-muted/40">
-                                <span className="text-sm font-medium">จัดการบุคลากร</span>
-                                {hasPermission(user?.roles, ['ADMIN', 'EDITOR'])
+                                <span className="text-sm font-medium">จัดการเนื้อหา (ข่าว/หลักสูตร/วิจัย)</span>
+                                {(hasModulePermission(user, 'news', ['canCreate', 'canUpdate']) ||
+                                    hasModulePermission(user, 'programs', ['canCreate', 'canUpdate']) ||
+                                    hasModulePermission(user, 'research', ['canCreate', 'canUpdate']))
                                     ? <span className="text-xs bg-green-500/15 text-green-600 px-2 py-0.5 rounded-full font-medium">อนุญาต</span>
                                     : <span className="text-xs bg-red-500/15 text-red-600 px-2 py-0.5 rounded-full font-medium">ไม่อนุญาต</span>
                                 }
                             </div>
                             <div className="flex items-center justify-between p-2 rounded-lg bg-muted/40">
-                                <span className="text-sm font-medium">จัดการข่าวสาร</span>
-                                {hasPermission(user?.roles, ['ADMIN', 'EDITOR'])
+                                <span className="text-sm font-medium">อนุมัติเผยแพร่ / รับสมัคร</span>
+                                {(hasModulePermission(user, 'news', 'canApprove') ||
+                                    hasModulePermission(user, 'admissions', 'canUpdate'))
                                     ? <span className="text-xs bg-green-500/15 text-green-600 px-2 py-0.5 rounded-full font-medium">อนุญาต</span>
-                                    : <span className="text-xs bg-red-500/15 text-red-600 px-2 py-0.5 rounded-full font-medium">ไม่อนุญาต</span>
+                                    : <span className="text-xs bg-red-500/15 text-red-600 px-2 py-0.5 rounded-full font-medium">จำกัดสิทธิ์</span>
                                 }
                             </div>
                             <div className="flex items-center justify-between p-2 rounded-lg bg-muted/40">
-                                <span className="text-sm font-medium">จัดการผู้ใช้</span>
-                                {hasPermission(user?.roles, ['ADMIN'])
+                                <span className="text-sm font-medium">จัดการผู้ใช้และสังกัด</span>
+                                {(hasModulePermission(user, 'users', 'canRead') ||
+                                    hasModulePermission(user, 'departments', ['canCreate', 'canUpdate', 'canDelete']))
                                     ? <span className="text-xs bg-green-500/15 text-green-600 px-2 py-0.5 rounded-full font-medium">อนุญาต</span>
                                     : <span className="text-xs bg-red-500/15 text-red-600 px-2 py-0.5 rounded-full font-medium">ไม่อนุญาต</span>
                                 }

@@ -13,7 +13,7 @@ import {
 import { NewsService } from './news.service';
 import { CreateNewsDto } from './dto/create-news.dto';
 import { UpdateNewsDto } from './dto/update-news.dto';
-import { JwtAuthGuard, RolesGuard, Roles } from 'shared/shared';
+import { JwtAuthGuard, PermissionGuard, RequirePermission } from 'shared/shared';
 
 @Controller('news')
 export class NewsController {
@@ -21,8 +21,8 @@ export class NewsController {
 
   // Create News (ADMIN, EDITOR)
   @Post()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('news', 'CREATE')
   create(@Body() createNewsDto: CreateNewsDto, @Req() req: any) {
     // Automatically set authorId from logged in user if not provided
     if (!createNewsDto.authorId) {
@@ -45,8 +45,8 @@ export class NewsController {
 
   // Admin: Get List (includes drafts)
   @Get('admin/all')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('news', 'READ')
   findAllAdmin(@Query('page') page?: string, @Query('limit') limit?: string) {
     const pageNum = page ? parseInt(page, 10) : 1;
     const limitNum = limit ? Math.min(parseInt(limit, 10), 100) : 10;
@@ -61,16 +61,16 @@ export class NewsController {
 
   // Admin: Get by ID
   @Get(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('news', 'READ')
   findOne(@Param('id') id: string) {
     return this.newsService.findOne(id);
   }
 
   // Update News (ADMIN, EDITOR)
   @Patch(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('news', 'UPDATE')
   update(
     @Param('id') id: string,
     @Body() updateNewsDto: UpdateNewsDto,
@@ -81,16 +81,16 @@ export class NewsController {
 
   // Approve News (ADMIN only)
   @Patch(':id/approve')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('news', 'APPROVE')
   approve(@Param('id') id: string, @Req() req: any) {
     return this.newsService.approve(id, req.user.id);
   }
 
   // Reject News (ADMIN only)
   @Patch(':id/reject')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('news', 'APPROVE')
   reject(
     @Param('id') id: string,
     @Body('reason') reason: string,
@@ -101,16 +101,16 @@ export class NewsController {
 
   // Submit News for Review (EDITOR, ADMIN)
   @Patch(':id/submit-review')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('news', 'UPDATE')
   submitForReview(@Param('id') id: string) {
     return this.newsService.submitForReview(id);
   }
 
   // Delete News (ADMIN, EDITOR)
   @Delete(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('news', 'DELETE')
   remove(@Param('id') id: string, @Req() req: any) {
     return this.newsService.remove(id, req.user);
   }

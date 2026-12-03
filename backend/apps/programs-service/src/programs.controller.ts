@@ -14,7 +14,7 @@ import {
 import { ProgramsService } from './programs.service';
 import { CreateProgramDto } from './dto/create-program.dto';
 import { UpdateProgramDto } from './dto/update-program.dto';
-import { JwtAuthGuard, RolesGuard, Roles } from 'shared/shared';
+import { JwtAuthGuard, PermissionGuard, RequirePermission } from 'shared/shared';
 import { Req } from '@nestjs/common';
 
 @Controller('programs')
@@ -25,8 +25,8 @@ export class ProgramsController {
    * POST /programs - Create a new program
    */
   @Post()
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('programs', 'CREATE')
   create(@Body() createProgramDto: CreateProgramDto, @Req() req: any) {
     return this.programsService.create(createProgramDto, req?.user);
   }
@@ -66,8 +66,8 @@ export class ProgramsController {
    * PATCH /programs/:id - Update a program
    */
   @Patch(':id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('programs', 'UPDATE')
   update(
     @Param('id') id: string,
     @Body() updateProgramDto: UpdateProgramDto,
@@ -81,8 +81,8 @@ export class ProgramsController {
    */
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('programs', 'DELETE')
   remove(@Param('id') id: string, @Req() req: any) {
     return this.programsService.remove(id, req?.user);
   }
@@ -109,8 +109,8 @@ export class ProgramsController {
    * POST /programs/:id/tracks - Create a track for a program
    */
   @Post(':id/tracks')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('programs', 'UPDATE')
   createTrack(@Param('id') id: string, @Body() trackDto: any, @Req() req: any) {
     return this.programsService.createTrack(id, trackDto, req?.user);
   }
@@ -139,8 +139,8 @@ export class ProgramsController {
    * PATCH /programs/tracks/:trackId - Update a track
    */
   @Patch('tracks/:trackId')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('programs', 'UPDATE')
   updateTrack(
     @Param('trackId') trackId: string,
     @Body() trackDto: any,
@@ -154,8 +154,8 @@ export class ProgramsController {
    */
   @Delete('tracks/:trackId')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'EDITOR', 'STAFF')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('programs', 'UPDATE')
   removeTrack(@Param('trackId') trackId: string, @Req() req: any) {
     return this.programsService.removeTrack(trackId, req?.user);
   }
