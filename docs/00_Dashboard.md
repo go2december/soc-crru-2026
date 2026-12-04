@@ -15,6 +15,8 @@ aliases: ["Index", "Home"]
 โฟลเดอร์นี้ใช้เป็นจุดพักไฟล์สำหรับฟีเจอร์หรือบัคที่เรากำลังแก้อยู่ **(ห้ามเก็บของเก่าไว้เด็ดขาด)**
 - `[[Project_Tracker.base|📊 Project Tracker (.base — Tasks & Architecture)]]` (ตาราง/Kanban ติดตามสถานะงานอัตโนมัติ)
 - `[[Project_Map.canvas|🗺️ Project Visual Map]]` (แผนที่เชื่อมโยงโปรเจกต์เชิงภาพ)
+- `[[log|📜 Wiki & Decision Log]]` (บันทึกประวัติการอัปเดตความรู้และการตัดสินใจแบบ append-only)
+- `[[raw/README|📥 Raw Sources]]` (คลังเอกสารต้นฉบับดิบสำหรับให้ AI สังเคราะห์เข้า Wiki)
 - `[[01_Active_Tasks/Current_Status.md]]` (ภาพรวมสถานะล่าสุด)
 - `[[01_Active_Tasks/audit-database-admin-gap-analysis.md|🔍 Audit: Database & Admin Dashboard Content Gap Analysis]]`
 - `[[01_Active_Tasks/plan-program-tracks-first-class-entity.md|📋 Plan: Decoupled Academic Program Tracks & Concentrations]]`
