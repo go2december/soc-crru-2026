@@ -226,27 +226,34 @@ export default async function ResearchDetailPage(props: { params: Promise<{ slug
             </div>
 
             {/* ── Key Metrics HUD ── */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-slate-200 border border-slate-200 rounded-sm overflow-hidden shadow-sm mt-8">
-              <div className="bg-white p-4">
-                <span className="block text-[10px] uppercase tracking-wider text-slate-400 font-bold">ปีงบประมาณ</span>
-                <span className="block text-base font-extrabold text-slate-800 mt-1">{project.year}</span>
-              </div>
-              <div className="bg-white p-4">
-                <span className="block text-[10px] uppercase tracking-wider text-slate-400 font-bold">งบประมาณวิจัย</span>
-                <span className="block text-base font-extrabold text-slate-800 mt-1">{formatBudget(project.budget)} บาท</span>
-              </div>
-              <div className="bg-white p-4">
-                <span className="block text-[10px] uppercase tracking-wider text-slate-400 font-bold">แหล่งทุนสนับสนุน</span>
-                <span className="block text-base font-extrabold text-slate-800 mt-1 truncate" title={project.fundingSource || 'ไม่ระบุ'}>{project.fundingSource || 'ไม่ระบุ'}</span>
-              </div>
-              <div className="bg-white p-4">
-                <span className="block text-[10px] uppercase tracking-wider text-slate-400 font-bold">สถานะโครงการ</span>
-                <span className="inline-flex items-center gap-1.5 text-sm font-bold mt-1 text-slate-800">
-                  <span className={`h-2.5 w-2.5 rounded-full ${project.status === 'COMPLETED' || project.status === 'PUBLISHED' ? 'bg-emerald-500' : project.status === 'CANCELLED' ? 'bg-rose-500' : 'bg-blue-500'}`} />
-                  {RESEARCH_STATUS_LABELS[project.status]}
-                </span>
-              </div>
-            </div>
+            {(() => {
+              const showBudget = Boolean(project.isBudgetPublic && project.budget);
+              return (
+                <div className={`grid grid-cols-2 ${showBudget ? 'md:grid-cols-4' : 'md:grid-cols-3'} gap-px bg-slate-200 border border-slate-200 rounded-sm overflow-hidden shadow-sm mt-8`}>
+                  <div className="bg-white p-4">
+                    <span className="block text-[10px] uppercase tracking-wider text-slate-400 font-bold">ปีงบประมาณ</span>
+                    <span className="block text-base font-extrabold text-slate-800 mt-1">{project.year}</span>
+                  </div>
+                  {showBudget && (
+                    <div className="bg-white p-4">
+                      <span className="block text-[10px] uppercase tracking-wider text-slate-400 font-bold">งบประมาณวิจัย</span>
+                      <span className="block text-base font-extrabold text-slate-800 mt-1">{formatBudget(project.budget)} บาท</span>
+                    </div>
+                  )}
+                  <div className="bg-white p-4">
+                    <span className="block text-[10px] uppercase tracking-wider text-slate-400 font-bold">แหล่งทุนสนับสนุน</span>
+                    <span className="block text-base font-extrabold text-slate-800 mt-1 truncate" title={project.fundingSource || 'ไม่ระบุ'}>{project.fundingSource || 'ไม่ระบุ'}</span>
+                  </div>
+                  <div className="bg-white p-4">
+                    <span className="block text-[10px] uppercase tracking-wider text-slate-400 font-bold">สถานะโครงการ</span>
+                    <span className="inline-flex items-center gap-1.5 text-sm font-bold mt-1 text-slate-800">
+                      <span className={`h-2.5 w-2.5 rounded-full ${project.status === 'COMPLETED' || project.status === 'PUBLISHED' ? 'bg-emerald-500' : project.status === 'CANCELLED' ? 'bg-rose-500' : 'bg-blue-500'}`} />
+                      {RESEARCH_STATUS_LABELS[project.status]}
+                    </span>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         </div>
       </header>

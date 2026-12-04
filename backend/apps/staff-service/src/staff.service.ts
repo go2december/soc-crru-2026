@@ -220,6 +220,7 @@ export class StaffService {
         status: academicServices.status,
         coverImageUrl: academicServices.coverImageUrl,
         budget: academicServices.budget,
+        isBudgetPublic: academicServices.isBudgetPublic,
         fundingSource: academicServices.fundingSource,
         role: academicServiceMembers.role,
         createdAt: academicServices.createdAt,
@@ -263,7 +264,10 @@ export class StaffService {
     return {
       ...result[0],
       researchProjects: projects,
-      academicServices: services,
+      academicServices: services.map((service) => ({
+        ...service,
+        budget: service.isBudgetPublic ? service.budget : null,
+      })),
       publications,
     };
   }

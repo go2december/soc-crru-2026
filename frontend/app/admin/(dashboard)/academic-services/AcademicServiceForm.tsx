@@ -58,6 +58,7 @@ export default function AcademicServiceForm({ initialData }: { initialData?: any
     galleryImages: [] as string[],
     isPublished: true,
     budget: '',
+    isBudgetPublic: false,
     fundingSource: '',
     sdgIds: [] as number[],
     documentUrl: '',
@@ -94,6 +95,7 @@ export default function AcademicServiceForm({ initialData }: { initialData?: any
         galleryImages: initialData.galleryImages || [],
         isPublished: initialData.isPublished ?? true,
         budget: initialData.budget || '',
+        isBudgetPublic: initialData.isBudgetPublic ?? false,
         fundingSource: initialData.fundingSource || '',
         sdgIds: initialData.sdgIds || [],
         documentUrl: initialData.documentUrl || '',
@@ -290,11 +292,13 @@ export default function AcademicServiceForm({ initialData }: { initialData?: any
 
       const res = await fetch(url, {
         method: initialData ? 'PUT' : 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           ...formData,
+          budget: formData.budget?.toString().trim() || undefined,
           members: cleanMembers,
           publishedAt:
             formData.isPublished && !initialData?.publishedAt
@@ -765,6 +769,16 @@ export default function AcademicServiceForm({ initialData }: { initialData?: any
                 {validationErrors.budget && (
                   <p className="text-[11px] text-destructive">{validationErrors.budget}</p>
                 )}
+                <label className="flex items-center gap-2 pt-1 text-xs text-muted-foreground cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    name="isBudgetPublic"
+                    checked={formData.isBudgetPublic}
+                    onChange={handleChange}
+                    className="h-4 w-4 rounded-sm border-input accent-primary"
+                  />
+                  <span>แสดงงบประมาณต่อสาธารณะ</span>
+                </label>
               </div>
 
               <div className="space-y-1.5">

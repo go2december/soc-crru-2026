@@ -556,12 +556,16 @@ export class ResearchService {
   }
 
   async findBySlug(slug: string) {
-    return this.getProjectDetailByCondition(
+    const project = await this.getProjectDetailByCondition(
       and(
         eq(researchProjects.slug, slug),
         eq(researchProjects.isPublished, true),
       ),
     );
+    return {
+      ...project,
+      budget: project.isBudgetPublic ? project.budget : null,
+    };
   }
 
   async findAllAdmin(params: AdminListParams) {
@@ -847,6 +851,7 @@ export class ResearchService {
         abstractEn: dto.abstractEn?.trim() || null,
         year: dto.year,
         budget: dto.budget ?? null,
+        isBudgetPublic: dto.isBudgetPublic ?? false,
         fundingSource: dto.fundingSource?.trim() || null,
         status: dto.status ?? 'ONGOING',
         isSocialService: dto.isSocialService ?? false,
@@ -920,6 +925,7 @@ export class ResearchService {
         year: dto.year ?? existing.year,
         budget:
           dto.budget !== undefined ? (dto.budget ?? null) : existing.budget,
+        isBudgetPublic: dto.isBudgetPublic ?? existing.isBudgetPublic,
         fundingSource:
           dto.fundingSource !== undefined
             ? dto.fundingSource?.trim() || null

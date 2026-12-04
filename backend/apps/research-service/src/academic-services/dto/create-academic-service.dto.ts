@@ -66,6 +66,10 @@ export class CreateAcademicServiceDto {
   @IsOptional()
   budget?: string;
 
+  @IsBoolean()
+  @IsOptional()
+  isBudgetPublic?: boolean;
+
   @IsString()
   @IsOptional()
   @MaxLength(255)

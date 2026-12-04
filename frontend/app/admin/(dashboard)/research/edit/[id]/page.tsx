@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import ResearchForm, { ResearchFormValues } from '../../ResearchForm';
+import ResearchForm, { ResearchFormSubmitPayload } from '../../ResearchForm';
 import { ResearchProjectDetail } from '@/lib/research';
 
 export default function EditResearchPage() {
@@ -46,12 +46,13 @@ export default function EditResearchPage() {
     }
   }, [apiUrl, id, router]);
 
-  const handleSubmit = async (formData: ResearchFormValues) => {
+  const handleSubmit = async (formData: ResearchFormSubmitPayload) => {
     setSubmitting(true);
 
     try {
       const res = await fetch(`${apiUrl}/api/research/projects/${id}`, {
         method: 'PUT',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
         },
@@ -61,7 +62,7 @@ export default function EditResearchPage() {
       if (!res.ok) {
         const errorText = await res.text();
         console.error(errorText);
-        alert('เกิดข้อผิดพลาดในการแก้ไขโครงการวิจัย');
+        alert(`เกิดข้อผิดพลาดในการแก้ไขโครงการวิจัย: ${errorText || res.status}`);
         return;
       }
 

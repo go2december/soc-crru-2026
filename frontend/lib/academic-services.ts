@@ -19,6 +19,7 @@ export interface AcademicServiceItem {
   coverImageUrl: string | null;
   galleryImages?: string[] | null;
   budget?: string | number | null;
+  isBudgetPublic?: boolean;
   fundingSource?: string | null;
   sdgIds?: number[] | null;
   documentUrl?: string | null;

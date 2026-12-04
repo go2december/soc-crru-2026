@@ -86,6 +86,7 @@ export interface ResearchProjectDetail {
   abstractEn?: string | null;
   year: number;
   budget?: string | null;
+  isBudgetPublic?: boolean;
   fundingSource?: string | null;
   status: ResearchProjectStatus;
   isSocialService: boolean;

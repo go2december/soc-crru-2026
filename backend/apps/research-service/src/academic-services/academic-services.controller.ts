@@ -54,6 +54,13 @@ export class AcademicServicesController {
     return this.academicServicesService.findAllAdmin(deptId);
   }
 
+  @Get('admin/:id')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('academic_services', 'READ')
+  findOneAdmin(@Param('id') id: string) {
+    return this.academicServicesService.findOne(id, true);
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.academicServicesService.findOne(id);

@@ -106,11 +106,12 @@ export default async function AcademicServiceDetailPage(props: {
     ...(project.coverImageUrl ? { image: project.coverImageUrl } : {}),
   };
 
-  const formattedBudget = project.budget
-    ? new Intl.NumberFormat('th-TH', { style: 'currency', currency: 'THB' }).format(
-        Number(project.budget)
-      )
-    : null;
+  const formattedBudget =
+    project.isBudgetPublic && project.budget
+      ? new Intl.NumberFormat('th-TH', { style: 'currency', currency: 'THB' }).format(
+          Number(project.budget)
+        )
+      : null;
 
   return (
     <div className="bg-[#F8FAFC] min-h-screen font-sans text-slate-800 pb-24">

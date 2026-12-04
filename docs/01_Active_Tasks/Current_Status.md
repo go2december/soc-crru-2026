@@ -2,7 +2,7 @@
 title: "Project Status Overview"
 type: "moc"
 status: "active"
-updated: 2026-11-26
+updated: 2026-12-04
 tags: [status, overview]
 ---
 
@@ -19,7 +19,7 @@ tags: [status, overview]
 | **ศูนย์เชียงรายศึกษา** | `🟢 100%` | หน้าบ้าน, ข้อมูลคลังดิจิทัล 5 มิติ (25 รายการ), แกลเลอรี Lightbox, กิจกรรม, แหล่งเรียนรู้ และระบบ Admin เสร็จสมบูรณ์ |
 | **Backend API** | `🟢 95%` | NestJS Microservices / API Gateway พร้อม Unified Asset & URL Resolver สมบูรณ์ |
 | **เว็บคณะสังคมศาสตร์** | `🟢 95%` | ระบบจัดการบุคลากร ข่าวสาร และระบบบริการวิชาการ (Academic Services CRUD) เสร็จสมบูรณ์ |
-| **ระบบวิจัย & บริการวิชาการ (Research & Academic)** | `🟢 100%` | CRUD, File Upload, Export CSV, Slug Mgmt, Dashboard Stats, Dynamic Filter (SDGs/ปี), UI Sharp Theme, Seeding ครบถ้วน 100% |
+| **ระบบวิจัย & บริการวิชาการ (Research & Academic)** | `🟢 100%` | CRUD, File Upload, Export CSV, Slug Mgmt, Dashboard Stats, Dynamic Filter (SDGs/ปี), Budget Visibility Toggle (`isBudgetPublic`), UI Sharp Theme, Seeding ครบถ้วน 100% |
 
 ---
 

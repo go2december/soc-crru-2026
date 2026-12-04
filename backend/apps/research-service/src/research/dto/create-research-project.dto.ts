@@ -192,6 +192,11 @@ export class CreateResearchProjectDto {
   budget?: string;
 
   @IsOptional()
+  @Type(() => Boolean)
+  @IsBoolean()
+  isBudgetPublic?: boolean;
+
+  @IsOptional()
   @IsString()
   @MaxLength(255)
   fundingSource?: string;

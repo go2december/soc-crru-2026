@@ -58,6 +58,7 @@ export type ResearchFormValues = {
   abstractEn: string;
   year: number;
   budget: string;
+  isBudgetPublic: boolean;
   fundingSource: string;
   status: ResearchProjectStatus;
   isSocialService: boolean;
@@ -75,9 +76,14 @@ export type ResearchFormValues = {
 interface ResearchFormProps {
   mode: 'create' | 'edit';
   initialData?: ResearchProjectDetail | null;
-  onSubmit: (data: ResearchFormValues) => Promise<void>;
+  onSubmit: (data: ResearchFormSubmitPayload) => Promise<void>;
   submitting: boolean;
 }
+
+export type ResearchFormSubmitPayload = Omit<ResearchFormValues, 'slug' | 'budget'> & {
+  slug?: string;
+  budget?: string;
+};
 
 const defaultValues: ResearchFormValues = {
   slug: '',
@@ -87,6 +93,7 @@ const defaultValues: ResearchFormValues = {
   abstractEn: '',
   year: new Date().getFullYear(),
   budget: '',
+  isBudgetPublic: false,
   fundingSource: '',
   status: 'ONGOING',
   isSocialService: false,
@@ -179,6 +186,7 @@ function normalizeInitialData(initialData?: ResearchProjectDetail | null): Resea
     abstractEn: initialData.abstractEn || '',
     year: initialData.year,
     budget: initialData.budget || '',
+    isBudgetPublic: initialData.isBudgetPublic ?? false,
     fundingSource: initialData.fundingSource || '',
     status: initialData.status,
     isSocialService: initialData.isSocialService,
@@ -405,9 +413,10 @@ export default function ResearchForm({ mode, initialData, onSubmit, submitting }
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    const payload: ResearchFormValues = {
+    const payload: ResearchFormSubmitPayload = {
       ...values,
-      slug: values.slug.trim() || '',
+      slug: values.slug.trim() || undefined,
+      budget: values.budget.trim() || undefined,
       members: values.members.map((member, index) => ({
         ...member,
         staffProfileId: member.staffProfileId?.trim() || undefined,
@@ -511,6 +520,15 @@ export default function ResearchForm({ mode, initialData, onSubmit, submitting }
               <div className="space-y-2">
                 <Label>งบประมาณ</Label>
                 <Input value={values.budget} onChange={(e) => setValues((prev) => ({ ...prev, budget: e.target.value }))} placeholder="เช่น 250000.00" />
+                <label className="flex items-center gap-2 pt-1 text-xs text-muted-foreground cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 rounded-sm border-input accent-primary"
+                    checked={values.isBudgetPublic}
+                    onChange={(e) => setValues((prev) => ({ ...prev, isBudgetPublic: e.target.checked }))}
+                  />
+                  <span>แสดงงบประมาณต่อสาธารณะ</span>
+                </label>
               </div>
               <div className="space-y-2">
                 <Label>แหล่งทุน</Label>

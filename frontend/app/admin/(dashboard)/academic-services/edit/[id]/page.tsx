@@ -19,7 +19,9 @@ export default function EditAcademicServicePage() {
 
     const fetchService = async () => {
       try {
-        const res = await fetch(`${API_URL}/api/academic-services/${id}`);
+        const res = await fetch(`${API_URL}/api/academic-services/admin/${id}`, {
+          credentials: 'include',
+        });
         if (res.ok) {
           const data = await res.json();
           setInitialData(data);

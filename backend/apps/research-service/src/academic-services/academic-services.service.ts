@@ -133,7 +133,11 @@ export class AcademicServicesService {
             eq(academicServiceMembers.staffId, staffProfiles.id),
           )
           .where(eq(academicServiceMembers.academicServiceId, service.id));
-        return { ...service, members };
+        return {
+          ...service,
+          budget: service.isBudgetPublic ? service.budget : null,
+          members,
+        };
       }),
     );
   }
@@ -170,7 +174,7 @@ export class AcademicServicesService {
     );
   }
 
-  async findOne(id: string) {
+  async findOne(id: string, includePrivateBudget = false) {
     const [service] = await this.drizzleService.db
       .select()
       .from(academicServices)
@@ -200,12 +204,14 @@ export class AcademicServicesService {
 
     return {
       ...service,
+      budget:
+        includePrivateBudget || service.isBudgetPublic ? service.budget : null,
       members,
     };
   }
 
   async update(id: string, updateDto: UpdateAcademicServiceDto, user?: any) {
-    const existing = await this.findOne(id); // Check exists
+    const existing = await this.findOne(id, true); // Check exists
     this.checkScope(user, existing.departmentId);
 
     const { members, ...data } = updateDto;
