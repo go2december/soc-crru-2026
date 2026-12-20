@@ -50,6 +50,7 @@ module.exports = {
         GOOGLE_CLIENT_ID: googleClientId,
         GOOGLE_CLIENT_SECRET: googleClientSecret,
         GOOGLE_CALLBACK_URL: 'http://localhost:4201/api/auth/google/callback',
+        INITIAL_ADMIN_EMAILS: rootEnv.INITIAL_ADMIN_EMAILS || '',
         NODE_OPTIONS: '--max-old-space-size=256',
       },
     },

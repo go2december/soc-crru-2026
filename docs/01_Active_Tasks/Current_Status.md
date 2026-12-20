@@ -2,14 +2,14 @@
 title: "Project Status Overview"
 type: "moc"
 status: "active"
-updated: 2026-12-04
+updated: 2026-12-20
 tags: [status, overview]
 ---
 
 # 📊 สถานะโปรเจกต์ปัจจุบัน (Project Status)
 
-> [!info] สรุปภาพรวม (กันยายน 2026)
-> ระบบโครงสร้างและเครื่องยนต์หลังบ้าน (Infrastructure) เสร็จสมบูรณ์แล้ว คลังข้อมูลดิจิทัลอัตลักษณ์เชียงรายศึกษา 5 มิติ ได้รับการขัดเกลาและตรวจสอบครบถ้วน 100% ตามมาตรฐาน Sharp Theme พร้อมรองรับการใช้งานและการสืบค้นอย่างเต็มรูปแบบ
+> [!info] สรุปภาพรวม (ธันวาคม 2026)
+> ระบบโครงสร้างและเครื่องยนต์หลังบ้าน (Infrastructure) เสร็จสมบูรณ์แล้ว ทั้งเว็บคณะสังคมศาสตร์และศูนย์เชียงรายศึกษา พร้อมระบบ RBAC, Google OAuth (@crru.ac.th), OpenAlex Sync, Program Tracks, และการค้นหาแบบ `pg_trgm` GIN Index ครบถ้วนพร้อมเตรียมขึ้น Production
 
 ## 🚀 ความคืบหน้าระบบหลัก (Core Systems)
 
@@ -54,15 +54,12 @@ tags: [status, overview]
 - [x] **Researcher Profiles & Webometrics Linking:** ปรับปรุงหน้ารายละเอียดอาจารย์ (Researcher Profile) เชื่อมโยง Google Scholar, ORCID, Scopus ID, เชื่อมโยงโครงการวิจัยจริงจากฐานข้อมูล, อัปเกรด Schema.org JSON-LD และปรับ UI สู่ Sharp Theme (เสร็จสมบูรณ์ 2026-09-21)
 
 ### 🔄 แผนงานที่เปิดอยู่ (Active & Planned)
-- `[[01_Active_Tasks/audit-database-admin-gap-analysis|🔍 Audit: Database & Admin Dashboard Content Gap Analysis]]`
-- `[[01_Active_Tasks/plan-program-tracks-first-class-entity|📋 Plan: Decoupled Academic Program Tracks & Concentrations]]`
-- `[[01_Active_Tasks/plan-staff-profile-data-minimization|📋 Plan: Staff Profile Data Minimization]]`
-- `[[01_Active_Tasks/plan-short-courses-strategy|📋 Plan: Short Courses Strategy]]`
+- `[[01_Active_Tasks/plan-short-courses-strategy|📋 Plan: Short Courses Strategy]]` (Freeze ฟีเจอร์ — รอเนื้อหาหลักสูตรจริงจากคณะ)
 
-### 💤 Low Priority (รอให้ระบบนิ่งก่อน)
-- [ ] **Full-text search:** ปรับปรุงระบบค้นหาให้ไวขึ้น
-- [ ] **Performance Testing:** ทดสอบความเร็วในการโหลด
-- [ ] **Deployment Plan:** เตรียมย้ายขึ้น Server จริง (Production) — *ดูคู่มือใน `[[02_Architecture/WINDOWS_DEPLOYMENT]]` และ OpenAlex Production Deploy Checklist ใน `[[99_Archive/plan-openalex-integration]]`*
+### 💤 Low Priority / Production Readiness
+- [x] **Full-text search:** เพิ่ม Migration `0009_pg_trgm_search_indexes.sql` (`pg_trgm` + GIN Index) สำหรับงานวิจัย, บริการวิชาการ, ข่าวสาร และบุคลากรแล้ว
+- [ ] **Frontend E2E Tests (Playwright):** เพิ่มชุดทดสอบ E2E สำหรับหน้าสาธารณะและระบบ Admin
+- [ ] **Performance Testing & Production Deploy:** ทดสอบโหลดและย้ายขึ้น Windows Server Production ตามคู่มือ `[[02_Architecture/WINDOWS_DEPLOYMENT]]` และ OpenAlex Production Deploy Checklist ใน `[[99_Archive/plan-openalex-integration]]`
 
 ---
 *👉 อ้างอิงจากไฟล์เดิม: `[[99_Archive/WORKFLOW-project-status]]`*

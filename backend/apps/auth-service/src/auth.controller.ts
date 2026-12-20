@@ -5,6 +5,7 @@ import {
   Req,
   Res,
   UseGuards,
+  UseFilters,
   Param,
   Patch,
   Body,
@@ -14,7 +15,10 @@ import {
 } from '@nestjs/common';
 import { RolesEnum } from './roles.enum';
 import { AuthService } from './auth.service';
-import { GoogleAuthGuard } from './guards/google-auth.guard';
+import {
+  GoogleAuthGuard,
+  GoogleAuthExceptionFilter,
+} from './guards/google-auth.guard';
 import { JwtAuthGuard, RolesGuard, Roles } from 'shared/shared';
 import { extractTokenFromCookie } from 'shared/shared/strategies/jwt.strategy';
 import type { Request, Response } from 'express';
@@ -26,8 +30,8 @@ export class AuthController {
   private isSecureRequest(req: any): boolean {
     return Boolean(
       req?.secure ||
-        req?.headers?.['x-forwarded-proto'] === 'https' ||
-        process.env.COOKIE_SECURE === 'true',
+      req?.headers?.['x-forwarded-proto'] === 'https' ||
+      process.env.COOKIE_SECURE === 'true',
     );
   }
 
@@ -140,6 +144,7 @@ export class AuthController {
   // Callback หลังจาก Google OAuth สำเร็จ
   @Get('google/callback')
   @UseGuards(GoogleAuthGuard)
+  @UseFilters(GoogleAuthExceptionFilter)
   async googleAuthCallback(@Req() req: any, @Res() res: Response) {
     try {
       const user = await this.authService.validateOrCreateUser(req.user);
@@ -151,7 +156,7 @@ export class AuthController {
     } catch (error) {
       const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:4000';
       res.redirect(
-        `${frontendUrl}/admin/login?error=${encodeURIComponent(error.message)}`,
+        `${frontendUrl}/admin/auth-error?error=${encodeURIComponent(error.message)}`,
       );
     }
   }

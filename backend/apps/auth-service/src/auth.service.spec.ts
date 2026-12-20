@@ -11,6 +11,7 @@ const mockUser = {
   name: 'Test User',
   avatar: 'avatar.png',
   roles: ['STAFF'],
+  isActive: true,
 };
 
 const mockRefreshTokens: any[] = [];
@@ -155,5 +156,66 @@ describe('AuthService (database-backed token logic)', () => {
     // Refresh token should be removed
     const stored = mockRefreshTokens.find((t) => t.token === refreshToken);
     expect(stored).toBeUndefined();
+  });
+
+  it('should reject refresh token when user is deactivated', async () => {
+    const refreshToken = await service.issueRefreshToken(mockUser.id);
+    mockUser.isActive = false;
+    try {
+      await expect(service.refreshAccessToken(refreshToken)).rejects.toThrow(
+        UnauthorizedException,
+      );
+    } finally {
+      mockUser.isActive = true;
+    }
+  });
+
+  it('should reject non-@crru.ac.th emails in validateOrCreateUser', async () => {
+    await expect(
+      service.validateOrCreateUser({
+        googleId: 'g-1',
+        email: 'outsider@gmail.com',
+        name: 'Outsider',
+        avatar: '',
+      }),
+    ).rejects.toThrow(UnauthorizedException);
+  });
+
+  it('should require admin approval for newly registered @crru.ac.th users', async () => {
+    const upsertSpy = jest
+      .spyOn(service, 'upsertUserFromGoogle')
+      .mockResolvedValue({
+        id: 'new-user',
+        email: 'newstaff@crru.ac.th',
+        roles: ['GUEST'],
+        isActive: false,
+      } as any);
+
+    await expect(
+      service.validateOrCreateUser({
+        googleId: 'g-2',
+        email: 'newstaff@crru.ac.th',
+        name: 'New Staff',
+        avatar: '',
+      }),
+    ).rejects.toThrow('อนุมัติ');
+
+    upsertSpy.mockRestore();
+  });
+
+  it('should allow active @crru.ac.th users in validateOrCreateUser', async () => {
+    const upsertSpy = jest
+      .spyOn(service, 'upsertUserFromGoogle')
+      .mockResolvedValue(mockUser as any);
+
+    const user = await service.validateOrCreateUser({
+      googleId: 'g-3',
+      email: 'test@crru.ac.th',
+      name: 'Test User',
+      avatar: '',
+    });
+
+    expect(user.id).toBe(mockUser.id);
+    upsertSpy.mockRestore();
   });
 });

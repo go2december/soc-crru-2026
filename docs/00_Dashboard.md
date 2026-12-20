@@ -18,10 +18,7 @@ aliases: ["Index", "Home"]
 - `[[log|📜 Wiki & Decision Log]]` (บันทึกประวัติการอัปเดตความรู้และการตัดสินใจแบบ append-only)
 - `[[raw/README|📥 Raw Sources]]` (คลังเอกสารต้นฉบับดิบสำหรับให้ AI สังเคราะห์เข้า Wiki)
 - `[[01_Active_Tasks/Current_Status.md]]` (ภาพรวมสถานะล่าสุด)
-- `[[01_Active_Tasks/audit-database-admin-gap-analysis.md|🔍 Audit: Database & Admin Dashboard Content Gap Analysis]]`
-- `[[01_Active_Tasks/plan-program-tracks-first-class-entity.md|📋 Plan: Decoupled Academic Program Tracks & Concentrations]]`
-- `[[01_Active_Tasks/plan-short-courses-strategy.md|📋 Plan: Short Courses Strategy]]`
-- `[[01_Active_Tasks/plan-staff-profile-data-minimization.md|📋 Plan: Staff Profile Data Minimization]]`
+- `[[01_Active_Tasks/plan-short-courses-strategy.md|📋 Plan: Short Courses Strategy]]` (Freeze ฟีเจอร์ — รอเนื้อหาหลักสูตรจริงจากคณะ)
 - **วิธีสั่ง AI:** "เข้าไปอ่านรายละเอียดที่ `01_Active_Tasks/<ชื่อไฟล์>.md` แล้วเริ่มทำงานได้เลย"
 
 ---
@@ -63,6 +60,9 @@ aliases: ["Index", "Home"]
 - `[[99_Archive/admin-rbac-workflow-plan.md]]` (ระบบกำหนดสิทธิ์ RBAC & Approval Workflow - ✅ เสร็จสมบูรณ์เมื่อ October 12, 2026)
 - `[[99_Archive/eservice-calendar-plan.md]]` (ระบบปฏิทินกิจกรรมคณะสังคมศาสตร์ Google Calendar iCal - ✅ เสร็จสมบูรณ์)
 - `[[99_Archive/plan-openalex-integration.md]]` (เชื่อมต่อ OpenAlex Publications Sync - ✅ เสร็จสมบูรณ์)
+- `[[99_Archive/audit-database-admin-gap-analysis.md]]` (Audit & อุดช่องว่าง Site Settings, Banners, Chiang Rai Admin, RBAC/Audit Logs - ✅ เสร็จสมบูรณ์)
+- `[[99_Archive/plan-program-tracks-first-class-entity.md]]` (ระบบ Program Tracks แขนงวิชาแยกอิสระ - ✅ เสร็จสมบูรณ์)
+- `[[99_Archive/plan-staff-profile-data-minimization.md]]` (จำกัดการแสดงผลงานวิจัย/บริการวิชาการล่าสุด 3 เรื่อง & Resume PDF - ✅ เสร็จสมบูรณ์)
 
 ---
 > **💡 Tip for AI:** เมื่อหลงทาง ให้ AI กลับมาตั้งหลักอ่านไฟล์นี้เพื่อทำความเข้าใจเป้าหมายของโปรเจกต์

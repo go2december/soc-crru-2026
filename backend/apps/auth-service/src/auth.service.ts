@@ -528,9 +528,7 @@ export class AuthService implements OnModuleInit {
       .where(eq(schema.systemModules.key, sanitizedKey));
 
     if (existing.length > 0) {
-      throw new BadRequestException(
-        `โมดูลรหัส '${sanitizedKey}' มีอยู่ในระบบแล้ว`,
-      );
+      throw new BadRequestException(`โมดูลรหัส '${sanitizedKey}' มีอยู่ในระบบแล้ว`);
     }
 
     const inserted = await this.databaseService.db
@@ -746,6 +744,9 @@ export class AuthService implements OnModuleInit {
     if (!user) {
       throw new UnauthorizedException('User not found');
     }
+    if (!user.isActive) {
+      throw new UnauthorizedException('บัญชีผู้ใช้นี้ยังไม่ถูกเปิดใช้งานหรือถูกระงับสิทธิ์');
+    }
     const accessToken = (await this.generateToken(user)).accessToken;
     // Return same refresh token (static)
     return { accessToken, refreshToken };
@@ -799,6 +800,17 @@ export class AuthService implements OnModuleInit {
     }
     // Upsert user based on Google info
     const user = await this.upsertUserFromGoogle(googleUser);
+    if (!user.isActive) {
+      const isPendingApproval =
+        Array.isArray(user.roles) &&
+        user.roles.length === 1 &&
+        user.roles[0] === 'GUEST';
+      throw new UnauthorizedException(
+        isPendingApproval
+          ? 'บัญชีของคุณอยู่ระหว่างรอผู้ดูแลระบบ (Admin) อนุมัติสิทธิ์การใช้งาน'
+          : 'บัญชีผู้ใช้นี้ถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ',
+      );
+    }
     return user;
   }
 
@@ -1263,10 +1275,17 @@ export class AuthService implements OnModuleInit {
         .where(eq(schema.users.googleId, 'dev-admin-id'));
 
       if (existingDev[0]) {
-        const uniqueRoles = [...new Set([...(existingDev[0].roles || []), 'ADMIN'])];
+        const uniqueRoles = [
+          ...new Set([...(existingDev[0].roles || []), 'ADMIN']),
+        ];
         const updated = await this.databaseService.db
           .update(schema.users)
-          .set({ email: devEmail, roles: uniqueRoles, isActive: true, updatedAt: new Date() })
+          .set({
+            email: devEmail,
+            roles: uniqueRoles,
+            isActive: true,
+            updatedAt: new Date(),
+          })
           .where(eq(schema.users.id, existingDev[0].id))
           .returning();
         user = updated[0];
@@ -1308,6 +1327,15 @@ export class AuthService implements OnModuleInit {
     };
   }
 
+  private isInitialAdminEmail(email: string): boolean {
+    const raw = process.env.INITIAL_ADMIN_EMAILS || '';
+    const allowlist = raw
+      .split(',')
+      .map((e) => e.trim().toLowerCase())
+      .filter(Boolean);
+    return allowlist.includes(email.trim().toLowerCase());
+  }
+
   // Helper method to upsert user based on Google info
   async upsertUserFromGoogle(googleUser: GoogleUser) {
     // Find existing user by email
@@ -1318,7 +1346,8 @@ export class AuthService implements OnModuleInit {
 
     let user;
     if (existing.length === 0) {
-      // Create new user with default STAFF role
+      const isInitialAdmin = this.isInitialAdminEmail(googleUser.email);
+      // New users require Admin approval (isActive: false) unless listed in INITIAL_ADMIN_EMAILS
       const inserted = await this.databaseService.db
         .insert(schema.users)
         .values({
@@ -1326,8 +1355,8 @@ export class AuthService implements OnModuleInit {
           googleId: googleUser.googleId,
           name: googleUser.name,
           avatar: googleUser.avatar,
-          roles: ['STAFF'],
-          isActive: true,
+          roles: isInitialAdmin ? ['ADMIN', 'EDITOR', 'STAFF'] : ['GUEST'],
+          isActive: isInitialAdmin,
           lastLoginAt: new Date(),
         })
         .returning();

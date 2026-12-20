@@ -83,7 +83,7 @@ interface AuditLog {
     action: string;
     targetResource: string;
     targetId: string | null;
-    details: any;
+    details: Record<string, unknown> | null;
     ipAddress: string | null;
     userAgent: string | null;
     createdAt: string;
@@ -204,12 +204,6 @@ export default function AdminUsersPage() {
         activeCount: users.filter(u => u.isActive).length,
     };
 
-    useEffect(() => {
-        fetchUsers();
-        fetchDepartments();
-        fetchModulesPermissions();
-    }, []);
-
     const fetchDepartments = async () => {
         try {
             const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
@@ -328,6 +322,16 @@ export default function AdminUsersPage() {
             setLoadingModules(false);
         }
     };
+
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            void fetchUsers();
+            void fetchDepartments();
+            void fetchModulesPermissions();
+        }, 0);
+        return () => clearTimeout(timer);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const openUserPermissionsModal = async (user: User) => {
         setPermUser(user);
@@ -944,7 +948,7 @@ export default function AdminUsersPage() {
                                                     key={user.id}
                                                     className={cn(
                                                         'align-middle transition-colors hover:bg-muted/20',
-                                                        !user.isActive && 'opacity-50 bg-muted/10'
+                                                        !user.isActive && 'opacity-75 bg-amber-50/40 dark:bg-amber-950/10'
                                                     )}
                                                 >
                                                     <td className="px-4 py-3">
@@ -957,7 +961,14 @@ export default function AdminUsersPage() {
                                                                 )}
                                                             </div>
                                                             <div className="min-w-0">
-                                                                <div className="font-bold truncate text-foreground">{user.name || '-'}</div>
+                                                                <div className="flex items-center gap-2">
+                                                                    <span className="font-bold truncate text-foreground">{user.name || '-'}</span>
+                                                                    {!user.isActive && (
+                                                                        <span className="inline-flex items-center rounded-full border border-amber-300 bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800 shrink-0">
+                                                                            รออนุมัติ / ปิดใช้งาน
+                                                                        </span>
+                                                                    )}
+                                                                </div>
                                                                 <div className="text-xs text-muted-foreground truncate">{user.email}</div>
                                                             </div>
                                                         </div>

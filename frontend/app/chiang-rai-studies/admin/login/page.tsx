@@ -3,7 +3,7 @@
 
 import { useEffect, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Shield, ArrowLeft, Info, AlertCircle, Lock, Loader2 } from 'lucide-react';
+import { ArrowLeft, Info, AlertCircle, Lock, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
@@ -16,14 +16,11 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL ?? '';
 function ChiangRaiAdminLoginContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const [error, setError] = useState<string | null>(null);
+    const [devError, setDevError] = useState<string | null>(null);
+    const errorParam = searchParams.get('error');
+    const error = devError ?? (errorParam ? decodeURIComponent(errorParam) : null);
 
     useEffect(() => {
-        const errorParam = searchParams.get('error');
-        if (errorParam) {
-            setError(decodeURIComponent(errorParam));
-        }
-
         // ถ้ามี session (HttpOnly cookie) อยู่แล้ว redirect ไป dashboard
         fetch(`${API_URL}/api/auth/profile`, { credentials: 'include' })
             .then((res) => {
@@ -32,7 +29,7 @@ function ChiangRaiAdminLoginContent() {
                 }
             })
             .catch(() => {});
-    }, [searchParams, router]);
+    }, [router]);
 
     // Get redirect destination from URL query param (set by layout.tsx when auth fails)
     const redirectTarget = searchParams.get('redirect') || '/chiang-rai-studies/admin';
@@ -44,6 +41,7 @@ function ChiangRaiAdminLoginContent() {
     };
 
     const handleDevLogin = async () => {
+        if (process.env.NODE_ENV === 'production') return;
         try {
             const res = await fetch(`${API_URL}/api/auth/dev/token`, {
                 method: 'POST',
@@ -51,8 +49,8 @@ function ChiangRaiAdminLoginContent() {
             });
             if (!res.ok) throw new Error('Dev login failed');
             router.push(safeRedirectPath(redirectTarget, '/chiang-rai-studies/admin'));
-        } catch (err: any) {
-            setError(err.message || 'Dev login failed');
+        } catch (err: unknown) {
+            setDevError(err instanceof Error ? err.message : 'Dev login failed');
         }
     };
 
@@ -111,25 +109,29 @@ function ChiangRaiAdminLoginContent() {
                         </div>
                     </Button>
 
-                    <div className="relative py-2">
-                        <div className="absolute inset-0 flex items-center">
-                            <span className="w-full border-t border-purple-100" />
-                        </div>
-                        <div className="relative flex justify-center text-xs uppercase tracking-widest">
-                            <span className="bg-white px-3 text-purple-300 font-bold">
-                                For Developers
-                            </span>
-                        </div>
-                    </div>
+                    {process.env.NODE_ENV !== 'production' && (
+                        <>
+                            <div className="relative py-2">
+                                <div className="absolute inset-0 flex items-center">
+                                    <span className="w-full border-t border-purple-100" />
+                                </div>
+                                <div className="relative flex justify-center text-xs uppercase tracking-widest">
+                                    <span className="bg-white px-3 text-purple-300 font-bold">
+                                        For Developers
+                                    </span>
+                                </div>
+                            </div>
 
-                    <Button
-                        onClick={handleDevLogin}
-                        variant="ghost"
-                        size="sm"
-                        className="w-full text-orange-400 hover:text-orange-600 hover:bg-orange-50 font-medium tracking-wide"
-                    >
-                        <Lock className="w-3 h-3 mr-2" /> Developer Bypass
-                    </Button>
+                            <Button
+                                onClick={handleDevLogin}
+                                variant="ghost"
+                                size="sm"
+                                className="w-full text-orange-400 hover:text-orange-600 hover:bg-orange-50 font-medium tracking-wide"
+                            >
+                                <Lock className="w-3 h-3 mr-2" /> Developer Bypass
+                            </Button>
+                        </>
+                    )}
                 </CardContent>
 
                 <CardFooter className="flex flex-col gap-4 border-t border-purple-50 bg-purple-50/30 pt-6 pb-8">

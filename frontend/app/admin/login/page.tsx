@@ -1,44 +1,38 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Shield, ArrowLeft, Info, AlertCircle } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL || '';
+
 function AdminLoginForm() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const [error, setError] = useState<string | null>(null);
-    const [apiUrl, setApiUrl] = useState<string>('');
+    const errorParam = searchParams.get('error');
+    const error = errorParam ? decodeURIComponent(errorParam) : null;
 
     useEffect(() => {
-        // Set API URL from environment
-        const url = process.env.NEXT_PUBLIC_API_URL || '';
-        setApiUrl(url);
-
-        const errorParam = searchParams.get('error');
-        if (errorParam) {
-            setError(decodeURIComponent(errorParam));
-        }
-
         // ถ้ามี session (HttpOnly cookie) อยู่แล้ว redirect ไป dashboard
-        fetch(`${url}/api/auth/profile`, { credentials: 'include' })
+        fetch(`${API_URL}/api/auth/profile`, { credentials: 'include' })
             .then((res) => {
                 if (res.ok) {
                     router.push('/admin/dashboard');
                 }
             })
             .catch(() => {});
-    }, [searchParams, router]);
+    }, [router]);
 
     const handleGoogleLogin = () => {
-        window.location.href = `${apiUrl}/api/auth/google`;
+        window.location.href = `${API_URL}/api/auth/google`;
     };
 
     const handleDevLogin = () => {
-        window.location.href = `${apiUrl}/api/auth/dev/login`;
+        if (process.env.NODE_ENV === 'production') return;
+        window.location.href = `${API_URL}/api/auth/dev/login`;
     };
 
     return (
@@ -88,25 +82,29 @@ function AdminLoginForm() {
                     เข้าสู่ระบบด้วย Google
                 </Button>
 
-                <div className="relative">
-                    <div className="absolute inset-0 flex items-center">
-                        <span className="w-full border-t border-slate-200 dark:border-slate-700" />
-                    </div>
-                    <div className="relative flex justify-center text-xs uppercase">
-                        <span className="bg-white dark:bg-slate-900 px-2 text-muted-foreground">
-                            สำหรับนักพัฒนา
-                        </span>
-                    </div>
-                </div>
+                {process.env.NODE_ENV !== 'production' && (
+                    <>
+                        <div className="relative">
+                            <div className="absolute inset-0 flex items-center">
+                                <span className="w-full border-t border-slate-200 dark:border-slate-700" />
+                            </div>
+                            <div className="relative flex justify-center text-xs uppercase">
+                                <span className="bg-white dark:bg-slate-900 px-2 text-muted-foreground">
+                                    สำหรับนักพัฒนา
+                                </span>
+                            </div>
+                        </div>
 
-                <Button
-                    onClick={handleDevLogin}
-                    variant="ghost"
-                    size="sm"
-                    className="w-full text-amber-600 hover:text-amber-700 hover:bg-amber-50 dark:text-amber-500 dark:hover:bg-amber-950/30"
-                >
-                    Developer Login (Bypass)
-                </Button>
+                        <Button
+                            onClick={handleDevLogin}
+                            variant="ghost"
+                            size="sm"
+                            className="w-full text-amber-600 hover:text-amber-700 hover:bg-amber-50 dark:text-amber-500 dark:hover:bg-amber-950/30"
+                        >
+                            Developer Login (Bypass)
+                        </Button>
+                    </>
+                )}
             </CardContent>
 
             <CardFooter className="flex flex-col gap-4 border-t border-slate-100 dark:border-slate-800 pt-6">

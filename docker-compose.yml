@@ -65,6 +65,7 @@ services:
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
       - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
       - GOOGLE_CALLBACK_URL=http://localhost:${BACKEND_PORT:-4001}/api/auth/google/callback
+      - INITIAL_ADMIN_EMAILS=${INITIAL_ADMIN_EMAILS:-}
       - NODE_OPTIONS=--max-old-space-size=256
     volumes:
       - ./backend/uploads:/usr/src/app/uploads
