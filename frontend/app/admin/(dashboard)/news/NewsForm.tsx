@@ -138,6 +138,7 @@ export default function NewsForm({ mode, initialData, onSubmit, submitting }: Ne
     if (!url?.startsWith('/uploads/news/')) return;
     await fetch(`${API_URL}/api/upload/news`, {
       method: 'DELETE',
+      credentials: 'include',
       headers: {
         'Content-Type': 'application/json',
       },
@@ -441,13 +442,15 @@ export default function NewsForm({ mode, initialData, onSubmit, submitting }: Ne
 
             <div className="space-y-2">
               <Label>เนื้อหา</Label>
-              <ReactQuill
-                theme="snow"
-                value={values.content}
-                onChange={(content) => setValues((prev) => ({ ...prev, content }))}
-                modules={quillModules}
-                formats={quillFormats}
-              />
+              <div className="overflow-hidden rounded-md">
+                <ReactQuill
+                  theme="snow"
+                  value={values.content}
+                  onChange={(content) => setValues((prev) => ({ ...prev, content }))}
+                  modules={quillModules}
+                  formats={quillFormats}
+                />
+              </div>
               <Textarea
                 className="hidden"
                 value={values.content}
@@ -457,7 +460,7 @@ export default function NewsForm({ mode, initialData, onSubmit, submitting }: Ne
           </CardContent>
         </Card>
 
-        <div className="flex justify-end gap-2">
+        <div className="relative z-10 flex justify-end gap-2">
           <Button asChild type="button" variant="ghost">
             <Link href="/admin/news">ยกเลิก</Link>
           </Button>

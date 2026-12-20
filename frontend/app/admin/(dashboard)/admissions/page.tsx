@@ -49,6 +49,7 @@ export default function AdminAdmissionsPage() {
         try {
             const res = await fetch(`${API_URL}/api/admissions/config`, {
                 method: 'PATCH',
+                credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(config)
             });
@@ -152,6 +153,7 @@ export default function AdminAdmissionsPage() {
         try {
             const res = await fetch(url, {
                 method,
+                credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             });
@@ -192,6 +194,7 @@ export default function AdminAdmissionsPage() {
         try {
             const res = await fetch(url, {
                 method,
+                credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(editingDoc)
             });

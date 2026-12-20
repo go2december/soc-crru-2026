@@ -89,6 +89,7 @@ export default function AdminDepartmentsPage() {
             if (editingDepartment) {
                 res = await fetch(`${apiUrl}/api/departments/${editingDepartment.id}`, {
                     method: 'PATCH',
+                    credentials: 'include',
                     headers: {
                         'Content-Type': 'application/json',
                     },
@@ -97,6 +98,7 @@ export default function AdminDepartmentsPage() {
             } else {
                 res = await fetch(`${apiUrl}/api/departments`, {
                     method: 'POST',
+                    credentials: 'include',
                     headers: {
                         'Content-Type': 'application/json',
                     },

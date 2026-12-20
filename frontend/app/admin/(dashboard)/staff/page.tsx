@@ -59,6 +59,7 @@ export default function AdminStaffPage() {
             if (editingStaff) {
                 res = await fetch(`${apiUrl}/api/staff/${editingStaff.id}`, {
                     method: 'PATCH',
+                    credentials: 'include',
                     headers: {
                         'Content-Type': 'application/json',
                     },
@@ -67,6 +68,7 @@ export default function AdminStaffPage() {
             } else {
                 res = await fetch(`${apiUrl}/api/staff`, {
                     method: 'POST',
+                    credentials: 'include',
                     headers: {
                         'Content-Type': 'application/json',
                     },

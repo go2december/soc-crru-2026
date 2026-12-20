@@ -141,6 +141,7 @@ export default function MouForm({ initialData }: { initialData?: MouItem }) {
     try {
       const res = await fetch(url, {
         method,
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
         },

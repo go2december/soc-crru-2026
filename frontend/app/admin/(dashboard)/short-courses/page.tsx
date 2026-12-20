@@ -192,6 +192,7 @@ export default function AdminShortCoursesPage() {
             if (editingCourse) {
                 res = await fetch(`${apiUrl}/api/short-courses/${editingCourse.id}`, {
                     method: 'PATCH',
+                    credentials: 'include',
                     headers: {
                         'Content-Type': 'application/json',
                     },
@@ -200,6 +201,7 @@ export default function AdminShortCoursesPage() {
             } else {
                 res = await fetch(`${apiUrl}/api/short-courses`, {
                     method: 'POST',
+                    credentials: 'include',
                     headers: {
                         'Content-Type': 'application/json',
                     },

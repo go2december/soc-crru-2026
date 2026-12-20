@@ -53,6 +53,12 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     const [loading, setLoading] = useState(true);
     const [sidebarOpen, setSidebarOpen] = useState(true);
 
+    useEffect(() => {
+        if (typeof window !== 'undefined' && window.innerWidth < 768) {
+            setSidebarOpen(false);
+        }
+    }, []);
+
     const [pendingCounts, setPendingCounts] = useState<{ news: number; procurement: number; resumeRequests: number }>({ news: 0, procurement: 0, resumeRequests: 0 });
 
     useEffect(() => {

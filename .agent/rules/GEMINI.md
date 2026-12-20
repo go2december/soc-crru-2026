@@ -208,6 +208,13 @@ Not lazy about: Input validation at trust boundaries, error handling that preven
 3. **Wait:** Do NOT invoke subagents or write code until the user clears the Gate.
 4. **Reference:** Full protocol in `@[skills/brainstorming]`.
 
+### 🧪 Auto-UAT & E2E Expansion Rule (เมื่อสร้าง Model/Module หรือเพิ่มฟีเจอร์ใหม่)
+
+เมื่อมีการสร้างหรือแก้ไข Model, Module, หน้าเว็บ, หรือระบบ Upload ใหม่ใน `soc-crru-web` **ไม่ต้องถามซ้ำ** ให้โหลด `@[skills/soc-crru-persona-uat]` และดำเนินการตาม Checklist อัตโนมัติ:
+1. เพิ่ม/อัปเดตเทสต์ครอบคลุม 4 ด้านตามจริง: Public route (`expectHealthyPage`), Auth Guard (`/login` redirect), Admin CRUD (`[UAT-TEST]` + cleanup), และ Upload (ถ้ามี)
+2. ตรวจสอบ `credentials: 'include'` บน `fetch` ฝั่ง Admin และ Mobile layout เสมอ
+3. รัน Playwright E2E เฉพาะไฟล์หรือ tag ที่เกี่ยวข้องบน Sandbox (`Desktop + Mobile`) ก่อนสรุปงาน
+
 ### 🏁 Final Checklist Protocol
 
 **Trigger:** When the user says "son kontrolleri yap", "final checks", "çalıştır tüm testleri", or similar phrases.

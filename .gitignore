@@ -52,6 +52,9 @@ logs/
 # ----- Testing -----
 coverage/
 .nyc_output/
+playwright-report/
+test-results/
+frontend/e2e/.auth/
 
 # ----- Docker -----
 # Uncomment if you don't want to track docker volumes

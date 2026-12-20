@@ -280,6 +280,7 @@ export default function ProgramEditorPage() {
 
             const res = await fetch(url, {
                 method,
+                credentials: 'include',
                 headers: {
                     'Content-Type': 'application/json',
                 },

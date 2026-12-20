@@ -23,6 +23,7 @@ export default function CreateNewsPage() {
         try {
             const res = await fetch(`${apiUrl}/api/news`, {
                 method: 'POST',
+                credentials: 'include',
                 headers: {
                     'Content-Type': 'application/json',
                 },

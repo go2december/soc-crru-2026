@@ -60,6 +60,7 @@ export default function EditNewsPage() {
     try {
       const res = await fetch(`${apiUrl}/api/news/${id}`, {
         method: 'PATCH',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
         },

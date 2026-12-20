@@ -210,12 +210,21 @@ export default function AdminJournalEditorialPage() {
 
       const method = editingMember ? 'PUT' : 'POST';
 
+      const payload = {
+        ...formData,
+        email: formData.email.trim() || undefined,
+        academicTitle: formData.academicTitle.trim() || undefined,
+        position: formData.position.trim() || undefined,
+        expertise: formData.expertise.trim() || undefined,
+      };
+
       const res = await fetch(url, {
         method,
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payload),
       });
 
       if (!res.ok) {

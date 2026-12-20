@@ -49,6 +49,12 @@ export default function ChiangRaiAdminLayout({ children }: { children: ReactNode
     const [loading, setLoading] = useState(true);
     const [sidebarOpen, setSidebarOpen] = useState(true);
 
+    useEffect(() => {
+        if (typeof window !== 'undefined' && window.innerWidth < 768) {
+            setSidebarOpen(false);
+        }
+    }, []);
+
     const isLoginPage = pathname === '/chiang-rai-studies/admin/login';
     const isCallbackPage = pathname === '/chiang-rai-studies/admin/callback';
     const isPublicPage = isLoginPage || isCallbackPage;

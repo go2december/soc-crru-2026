@@ -81,6 +81,7 @@ export default function ManagePositionsPage() {
             };
             const res = await fetch(url, {
                 method: isEditing ? 'PATCH' : 'POST',
+                credentials: 'include',
                 headers: {
                     'Content-Type': 'application/json',
                 },
