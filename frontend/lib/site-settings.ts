@@ -60,6 +60,36 @@ export interface StrategicPlanItem {
   kpis?: string[];
 }
 
+export interface StudentClubLeaderItem {
+  id: string;
+  name: string;
+  position: string;
+  department?: string;
+  duty: string;
+  photoUrl?: string | null;
+  order?: number;
+}
+
+export interface StudentClubData {
+  academicYear: string;
+  clubNameTh: string;
+  clubNameEn?: string;
+  slogan?: string;
+  vision?: string;
+  mission?: string;
+  heroImageUrl?: string | null;
+  appointmentDocTitle?: string;
+  appointmentDocUrl?: string | null;
+  workPlanDocTitle?: string;
+  workPlanDocUrl?: string | null;
+  officeLocation?: string;
+  contactEmail?: string;
+  facebookUrl?: string;
+  instagramUrl?: string;
+  lineUrl?: string;
+  leaders: StudentClubLeaderItem[];
+}
+
 export interface SiteSettings {
   id: number;
   announcementText: string;
@@ -82,6 +112,7 @@ export interface SiteSettings {
   structureOfficeUnits: DeanOfficeUnitItem[];
   structureSections: StructureSection[];
   strategicPlans: StrategicPlanItem[];
+  studentClubData?: StudentClubData;
 
   computedMetrics?: {
     programsCount: number;
@@ -415,6 +446,56 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     },
   ],
 
+  studentClubData: {
+    academicYear: '2569',
+    clubNameTh: 'สโมสรนักศึกษาคณะสังคมศาสตร์',
+    clubNameEn: 'Student Club, Faculty of Social Sciences',
+    slogan: 'สร้างสรรค์กิจกรรม พัฒนาทักษะผู้นำ เพื่อสังคมและชุมชนอย่างยั่งยืน',
+    vision:
+      'เป็นศูนย์กลางการพัฒนานักศึกษาคณะสังคมศาสตร์สู่การเป็นพลเมืองที่มีจิตสาธารณะ ทักษะผู้นำ และความรับผิดชอบต่อสังคม',
+    mission:
+      'ขับเคลื่อนกิจกรรมพัฒนานักศึกษาที่สอดคล้องกับอัตลักษณ์บัณฑิต ส่งเสริมทักษะวิชาการ ศิลปวัฒนธรรม กีฬา และจิตอาสา พร้อมเป็นตัวแทนรับฟังและประสานเสียงของนักศึกษาในคณะ',
+    heroImageUrl: null,
+    appointmentDocTitle: 'คำสั่งแต่งตั้งคณะกรรมการสโมสรนักศึกษา ประจำปีการศึกษา 2569',
+    appointmentDocUrl: null,
+    workPlanDocTitle: 'แผนปฏิบัติการและระเบียบสโมสรนักศึกษาคณะสังคมศาสตร์',
+    workPlanDocUrl: null,
+    officeLocation: 'ห้องสโมสรนักศึกษา อาคารคณะสังคมศาสตร์ มหาวิทยาลัยราชภัฏเชียงราย',
+    contactEmail: 'smo.soc@crru.ac.th',
+    facebookUrl: '',
+    instagramUrl: '',
+    lineUrl: '',
+    leaders: [
+      {
+        id: 'leader-1',
+        name: 'นายกสโมสรนักศึกษา (รออัปเดตรายชื่อ)',
+        position: 'นายกสโมสรนักศึกษา',
+        department: 'คณะสังคมศาสตร์',
+        duty: 'กำกับดูแลนโยบายภาพรวมของสโมสรนักศึกษา เป็นผู้แทนนักศึกษาในการประสานงานกับผู้บริหารคณะและองค์กรนักศึกษามหาวิทยาลัย',
+        photoUrl: null,
+        order: 1,
+      },
+      {
+        id: 'leader-2',
+        name: 'อุปนายกสโมสรนักศึกษา (รออัปเดตรายชื่อ)',
+        position: 'อุปนายกสโมสรนักศึกษา',
+        department: 'คณะสังคมศาสตร์',
+        duty: 'ช่วยเหลือนายกสโมสรฯ ในการบริหารงานภายใน กำกับติดตามการดำเนินโครงการของฝ่ายต่าง ๆ ให้บรรลุตามแผนปฏิบัติการ',
+        photoUrl: null,
+        order: 2,
+      },
+      {
+        id: 'leader-3',
+        name: 'เลขานุการสโมสรนักศึกษา (รออัปเดตรายชื่อ)',
+        position: 'เลขานุการ',
+        department: 'คณะสังคมศาสตร์',
+        duty: 'จัดทำหนังสือราชการ บันทึกการประชุม รวบรวมเอกสารโครงการ และจัดเก็บหลักฐานประกอบการประกันคุณภาพการศึกษา',
+        photoUrl: null,
+        order: 3,
+      },
+    ],
+  },
+
   computedMetrics: {
     programsCount: 7,
   },
@@ -438,6 +519,14 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     return {
       ...DEFAULT_SITE_SETTINGS,
       ...data,
+      studentClubData: {
+        ...DEFAULT_SITE_SETTINGS.studentClubData,
+        ...(data.studentClubData || {}),
+        leaders:
+          Array.isArray(data.studentClubData?.leaders) && data.studentClubData.leaders.length > 0
+            ? data.studentClubData.leaders
+            : DEFAULT_SITE_SETTINGS.studentClubData?.leaders || [],
+      },
       computedMetrics: {
         ...DEFAULT_SITE_SETTINGS.computedMetrics,
         ...(data.computedMetrics || {}),

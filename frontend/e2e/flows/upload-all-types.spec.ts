@@ -125,6 +125,7 @@ test.describe('Comprehensive Media & Document Uploads @persona @admin @upload @s
       { post: '/api/upload/chiang-rai', del: '/api/upload/chiang-rai' },
       { post: '/api/upload/research', del: '/api/upload/research' },
       { post: '/api/upload/banner', del: '/api/upload/banner' },
+      { post: '/api/upload/site-settings', del: '/api/upload/site-settings' },
       { post: '/api/upload/staff', del: null },
       { post: '/api/upload/course', del: null },
     ];

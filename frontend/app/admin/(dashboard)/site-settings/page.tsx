@@ -19,6 +19,11 @@ import {
   Award,
   Image as ImageIcon,
   Upload,
+  Users,
+  FileText,
+  ArrowUp,
+  ArrowDown,
+  Loader2,
 } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -35,6 +40,8 @@ import {
   StructureSection,
   StructureSectionItem,
   StrategicPlanItem,
+  StudentClubData,
+  StudentClubLeaderItem,
 } from '@/lib/site-settings';
 import { AVAILABLE_ICON_NAMES, LucideIcon } from '@/components/LucideIcon';
 import { getAssetUrl } from '@/lib/api-config';
@@ -44,6 +51,7 @@ export default function AdminFacultySettingsPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingAboutImage, setUploadingAboutImage] = useState(false);
+  const [uploadingClubAsset, setUploadingClubAsset] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
   const fetchSettings = async () => {
@@ -59,6 +67,14 @@ export default function AdminFacultySettingsPage() {
           missions: data.missions || DEFAULT_SITE_SETTINGS.missions,
           structureSections: data.structureSections || DEFAULT_SITE_SETTINGS.structureSections,
           strategicPlans: data.strategicPlans || DEFAULT_SITE_SETTINGS.strategicPlans,
+          studentClubData: {
+            ...DEFAULT_SITE_SETTINGS.studentClubData!,
+            ...(data.studentClubData || {}),
+            leaders:
+              data.studentClubData?.leaders ||
+              DEFAULT_SITE_SETTINGS.studentClubData?.leaders ||
+              [],
+          },
         });
       }
     } catch (err) {
@@ -93,6 +109,7 @@ export default function AdminFacultySettingsPage() {
         missions: settings.missions,
         structureSections: settings.structureSections,
         strategicPlans: settings.strategicPlans,
+        studentClubData: settings.studentClubData,
       };
 
       const res = await fetch('/api/site-settings', {
@@ -117,7 +134,7 @@ export default function AdminFacultySettingsPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          paths: ['/', '/about', '/about/structure', '/about/strategy'],
+          paths: ['/', '/about', '/about/structure', '/about/strategy', '/about/student-club'],
         }),
       }).catch((e) => console.warn('Revalidate trigger failed:', e));
 
@@ -256,6 +273,9 @@ export default function AdminFacultySettingsPage() {
           </TabsTrigger>
           <TabsTrigger value="strategy" className="rounded-lg px-4 py-2 font-medium text-xs sm:text-sm">
             🎯 แผนยุทธศาสตร์ (เพิ่ม/ลดได้)
+          </TabsTrigger>
+          <TabsTrigger value="student-club" className="rounded-lg px-4 py-2 font-medium text-xs sm:text-sm">
+            🎓 สโมสรนักศึกษา (QA & แกนนำ)
           </TabsTrigger>
         </TabsList>
 
@@ -1107,6 +1127,587 @@ export default function AdminFacultySettingsPage() {
               </Card>
             ))}
           </div>
+        </TabsContent>
+
+        {/* ======================================================== */}
+        {/* TAB 5: STUDENT CLUB (QA & LEADERS) */}
+        {/* ======================================================== */}
+        <TabsContent value="student-club" className="space-y-6">
+          {(() => {
+            const club: StudentClubData = settings.studentClubData || DEFAULT_SITE_SETTINGS.studentClubData!;
+            const updateClub = (patch: Partial<StudentClubData>) => {
+              setSettings((prev) => ({
+                ...prev,
+                studentClubData: {
+                  ...(prev.studentClubData || DEFAULT_SITE_SETTINGS.studentClubData!),
+                  ...patch,
+                },
+              }));
+            };
+
+            const handleClubImageUpload = async (
+              file: File,
+              targetKey: string,
+              onUploaded: (url: string) => void,
+            ) => {
+              try {
+                setUploadingClubAsset(targetKey);
+                setStatusMessage(null);
+                const formData = new FormData();
+                formData.append('file', file);
+                const res = await fetch('/api/upload/site-settings', {
+                  method: 'POST',
+                  credentials: 'include',
+                  body: formData,
+                });
+                if (!res.ok) {
+                  const err = await res.json().catch(() => ({}));
+                  throw new Error(err.message || 'อัปโหลดรูปภาพไม่สำเร็จ');
+                }
+                const data = await res.json();
+                onUploaded(data.url);
+                setStatusMessage({
+                  type: 'success',
+                  text: 'อัปโหลดรูปภาพเรียบร้อยแล้ว (อย่าลืมกด "บันทึกการตั้งค่าทั้งหมด")',
+                });
+              } catch (err: any) {
+                setStatusMessage({
+                  type: 'error',
+                  text: err.message || 'เกิดข้อผิดพลาดในการอัปโหลดรูปภาพ',
+                });
+              } finally {
+                setUploadingClubAsset(null);
+              }
+            };
+
+            const handleClubDocUpload = async (
+              file: File,
+              targetKey: string,
+              onUploaded: (url: string) => void,
+            ) => {
+              try {
+                setUploadingClubAsset(targetKey);
+                setStatusMessage(null);
+                const formData = new FormData();
+                formData.append('file', file);
+                const res = await fetch('/api/upload/site-settings/attachment', {
+                  method: 'POST',
+                  credentials: 'include',
+                  body: formData,
+                });
+                if (!res.ok) {
+                  const err = await res.json().catch(() => ({}));
+                  throw new Error(err.message || 'อัปโหลดเอกสารไม่สำเร็จ');
+                }
+                const data = await res.json();
+                onUploaded(data.fileUrl);
+                setStatusMessage({
+                  type: 'success',
+                  text: 'อัปโหลดเอกสารเรียบร้อยแล้ว (อย่าลืมกด "บันทึกการตั้งค่าทั้งหมด")',
+                });
+              } catch (err: any) {
+                setStatusMessage({
+                  type: 'error',
+                  text: err.message || 'เกิดข้อผิดพลาดในการอัปโหลดเอกสาร',
+                });
+              } finally {
+                setUploadingClubAsset(null);
+              }
+            };
+
+            const leaders = club.leaders || [];
+
+            return (
+              <>
+                <Card className="border-slate-200 shadow-xs">
+                  <CardHeader>
+                    <CardTitle className="text-base font-bold text-slate-900 flex items-center gap-2">
+                      <Users className="size-5 text-[#C2410C]" />
+                      ข้อมูลทั่วไปของสโมสรนักศึกษา (แสดงผลที่ /about/student-club)
+                    </CardTitle>
+                    <CardDescription>
+                      กำหนดข้อมูลประจำปีการศึกษา คำขวัญ วิสัยทัศน์ และภาพปกสำหรับใช้แสดงผลและอ้างอิงในระบบประกันคุณภาพการศึกษา (QA)
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+                      <div className="md:col-span-3 space-y-1.5">
+                        <Label className="text-xs font-semibold text-slate-700">ปีการศึกษา</Label>
+                        <Input
+                          className="rounded-sm"
+                          value={club.academicYear || ''}
+                          onChange={(e) => updateClub({ academicYear: e.target.value })}
+                          placeholder="เช่น 2569"
+                        />
+                      </div>
+                      <div className="md:col-span-5 space-y-1.5">
+                        <Label className="text-xs font-semibold text-slate-700">ชื่อสโมสร (ภาษาไทย)</Label>
+                        <Input
+                          className="rounded-sm"
+                          value={club.clubNameTh || ''}
+                          onChange={(e) => updateClub({ clubNameTh: e.target.value })}
+                        />
+                      </div>
+                      <div className="md:col-span-4 space-y-1.5">
+                        <Label className="text-xs font-semibold text-slate-700">ชื่อสโมสร (ภาษาอังกฤษ)</Label>
+                        <Input
+                          className="rounded-sm"
+                          value={club.clubNameEn || ''}
+                          onChange={(e) => updateClub({ clubNameEn: e.target.value })}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold text-slate-700">คำขวัญ / แนวคิดหลัก (Slogan)</Label>
+                      <Input
+                        className="rounded-sm"
+                        value={club.slogan || ''}
+                        onChange={(e) => updateClub({ slogan: e.target.value })}
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-semibold text-slate-700">วิสัยทัศน์ (Vision)</Label>
+                        <Textarea
+                          className="rounded-sm"
+                          rows={3}
+                          value={club.vision || ''}
+                          onChange={(e) => updateClub({ vision: e.target.value })}
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label className="text-xs font-semibold text-slate-700">พันธกิจ / บทบาทหน้าที่ (Mission)</Label>
+                        <Textarea
+                          className="rounded-sm"
+                          rows={3}
+                          value={club.mission || ''}
+                          onChange={(e) => updateClub({ mission: e.target.value })}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Hero / Group Photo */}
+                    <div className="pt-2 space-y-2">
+                      <Label className="text-xs font-semibold text-slate-700">ภาพหมู่คณะกรรมการ / ภาพปกสโมสรนักศึกษา</Label>
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 p-4 rounded-sm border border-dashed border-slate-300 bg-slate-50/70">
+                        {club.heroImageUrl ? (
+                          <img
+                            src={getAssetUrl(club.heroImageUrl)}
+                            alt="Student Club Cover"
+                            className="w-40 h-24 object-cover rounded-sm border border-slate-200"
+                          />
+                        ) : (
+                          <div className="w-40 h-24 rounded-sm border border-slate-200 bg-white flex items-center justify-center text-slate-400 text-xs">
+                            ยังไม่มีภาพปก
+                          </div>
+                        )}
+                        <div className="flex flex-wrap items-center gap-2">
+                          <label className="inline-flex items-center gap-2 px-3 py-2 rounded-sm bg-[#0B132B] hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+                            {uploadingClubAsset === 'hero' ? (
+                              <Loader2 className="size-3.5 animate-spin" />
+                            ) : (
+                              <Upload className="size-3.5" />
+                            )}
+                            <span>{club.heroImageUrl ? 'เปลี่ยนภาพปก' : 'อัปโหลดภาพปก'}</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              disabled={uploadingClubAsset === 'hero'}
+                              onChange={(e) => {
+                                const f = e.target.files?.[0];
+                                if (f) {
+                                  handleClubImageUpload(f, 'hero', (url) =>
+                                    updateClub({ heroImageUrl: url }),
+                                  );
+                                }
+                                e.target.value = '';
+                              }}
+                            />
+                          </label>
+                          {club.heroImageUrl && (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="rounded-sm text-red-600 border-red-200 hover:bg-red-50"
+                              onClick={() => updateClub({ heroImageUrl: null })}
+                            >
+                              ลบรูปภาพ
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* QA Documents */}
+                <Card className="border-slate-200 shadow-xs">
+                  <CardHeader>
+                    <CardTitle className="text-base font-bold text-slate-900 flex items-center gap-2">
+                      <FileText className="size-5 text-[#C2410C]" />
+                      เอกสารหลักฐานสำหรับระบบประกันคุณภาพการศึกษา (QA Documents)
+                    </CardTitle>
+                    <CardDescription>
+                      อัปโหลดไฟล์ PDF หรือวางลิงก์เอกสารคำสั่งแต่งตั้งและแผนปฏิบัติการ เพื่อให้ผู้ประเมินดาวน์โหลดได้โดยตรง
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-3 p-4 rounded-sm border border-slate-200 bg-slate-50/50">
+                      <Label className="text-xs font-bold text-slate-800">1. คำสั่งแต่งตั้งคณะกรรมการสโมสรฯ</Label>
+                      <Input
+                        className="rounded-sm bg-white"
+                        value={club.appointmentDocTitle || ''}
+                        onChange={(e) => updateClub({ appointmentDocTitle: e.target.value })}
+                        placeholder="ชื่อเอกสารคำสั่งแต่งตั้ง..."
+                      />
+                      <div className="flex gap-2">
+                        <Input
+                          className="rounded-sm bg-white text-xs"
+                          value={club.appointmentDocUrl || ''}
+                          onChange={(e) => updateClub({ appointmentDocUrl: e.target.value })}
+                          placeholder="URL ไฟล์ PDF หรืออัปโหลด..."
+                        />
+                        <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-sm bg-slate-900 text-white text-xs font-medium cursor-pointer shrink-0 hover:bg-slate-800">
+                          {uploadingClubAsset === 'doc-appointment' ? (
+                            <Loader2 className="size-3.5 animate-spin" />
+                          ) : (
+                            <Upload className="size-3.5" />
+                          )}
+                          <span>อัปโหลด PDF</span>
+                          <input
+                            type="file"
+                            accept=".pdf,.doc,.docx"
+                            className="hidden"
+                            onChange={(e) => {
+                              const f = e.target.files?.[0];
+                              if (f) {
+                                handleClubDocUpload(f, 'doc-appointment', (url) =>
+                                  updateClub({ appointmentDocUrl: url }),
+                                );
+                              }
+                              e.target.value = '';
+                            }}
+                          />
+                        </label>
+                      </div>
+                    </div>
+
+                    <div className="space-y-3 p-4 rounded-sm border border-slate-200 bg-slate-50/50">
+                      <Label className="text-xs font-bold text-slate-800">2. แผนปฏิบัติการ / ระเบียบสโมสรนักศึกษา</Label>
+                      <Input
+                        className="rounded-sm bg-white"
+                        value={club.workPlanDocTitle || ''}
+                        onChange={(e) => updateClub({ workPlanDocTitle: e.target.value })}
+                        placeholder="ชื่อเอกสารแผนปฏิบัติการ/ระเบียบ..."
+                      />
+                      <div className="flex gap-2">
+                        <Input
+                          className="rounded-sm bg-white text-xs"
+                          value={club.workPlanDocUrl || ''}
+                          onChange={(e) => updateClub({ workPlanDocUrl: e.target.value })}
+                          placeholder="URL ไฟล์ PDF หรืออัปโหลด..."
+                        />
+                        <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-sm bg-slate-900 text-white text-xs font-medium cursor-pointer shrink-0 hover:bg-slate-800">
+                          {uploadingClubAsset === 'doc-workplan' ? (
+                            <Loader2 className="size-3.5 animate-spin" />
+                          ) : (
+                            <Upload className="size-3.5" />
+                          )}
+                          <span>อัปโหลด PDF</span>
+                          <input
+                            type="file"
+                            accept=".pdf,.doc,.docx"
+                            className="hidden"
+                            onChange={(e) => {
+                              const f = e.target.files?.[0];
+                              if (f) {
+                                handleClubDocUpload(f, 'doc-workplan', (url) =>
+                                  updateClub({ workPlanDocUrl: url }),
+                                );
+                              }
+                              e.target.value = '';
+                            }}
+                          />
+                        </label>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Key Student Leaders (Photo, Position, Duty) */}
+                <Card className="border-slate-200 shadow-xs">
+                  <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <CardTitle className="text-base font-bold text-slate-900">
+                        รายชื่อแกนนำหลักสโมสรนักศึกษา ({leaders.length} คน)
+                      </CardTitle>
+                      <CardDescription>
+                        เพิ่มรูปภาพแกนนำ ระบุชื่อ-นามสกุล ตำแหน่ง สาขาวิชา และหน้าที่ความรับผิดชอบของแต่ละคน
+                      </CardDescription>
+                    </div>
+                    <Button
+                      type="button"
+                      className="rounded-sm bg-[#C2410C] hover:bg-[#9A3412] text-white shrink-0"
+                      onClick={() => {
+                        const newLeader: StudentClubLeaderItem = {
+                          id: `leader-${Date.now()}`,
+                          name: '',
+                          position: '',
+                          department: '',
+                          duty: '',
+                          photoUrl: null,
+                          order: leaders.length + 1,
+                        };
+                        updateClub({ leaders: [...leaders, newLeader] });
+                      }}
+                    >
+                      <Plus className="size-4 mr-1.5" />
+                      เพิ่มแกนนำ
+                    </Button>
+                  </CardHeader>
+
+                  <CardContent className="space-y-4">
+                    {leaders.length === 0 ? (
+                      <div className="p-8 text-center border border-dashed border-slate-300 rounded-sm text-sm text-slate-500">
+                        ยังไม่มีรายชื่อแกนนำ กดปุ่ม &ldquo;+ เพิ่มแกนนำ&rdquo; เพื่อเริ่มต้น
+                      </div>
+                    ) : (
+                      leaders.map((leader, idx) => {
+                        const updateLeader = (patch: Partial<StudentClubLeaderItem>) => {
+                          const next = [...leaders];
+                          next[idx] = { ...next[idx], ...patch };
+                          updateClub({ leaders: next });
+                        };
+
+                        const moveLeader = (dir: -1 | 1) => {
+                          const target = idx + dir;
+                          if (target < 0 || target >= leaders.length) return;
+                          const next = [...leaders];
+                          [next[idx], next[target]] = [next[target], next[idx]];
+                          updateClub({
+                            leaders: next.map((item, i) => ({ ...item, order: i + 1 })),
+                          });
+                        };
+
+                        return (
+                          <div
+                            key={leader.id || idx}
+                            className="p-4 rounded-sm border border-slate-200 bg-slate-50/40 space-y-4"
+                          >
+                            <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-200">
+                              <div className="flex items-center gap-2">
+                                <Badge className="rounded-sm bg-[#0B132B] text-amber-400 font-bold">
+                                  ลำดับที่ {idx + 1}
+                                </Badge>
+                                <span className="text-sm font-semibold text-slate-800">
+                                  {leader.position || 'ระบุตำแหน่งแกนนำ'}
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="icon"
+                                  className="size-8 rounded-sm"
+                                  disabled={idx === 0}
+                                  onClick={() => moveLeader(-1)}
+                                  title="เลื่อนขึ้น"
+                                >
+                                  <ArrowUp className="size-3.5" />
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="icon"
+                                  className="size-8 rounded-sm"
+                                  disabled={idx === leaders.length - 1}
+                                  onClick={() => moveLeader(1)}
+                                  title="เลื่อนลง"
+                                >
+                                  <ArrowDown className="size-3.5" />
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  className="rounded-sm text-red-600 hover:text-red-700 hover:bg-red-50"
+                                  onClick={() => {
+                                    const next = leaders
+                                      .filter((_, i) => i !== idx)
+                                      .map((item, i) => ({ ...item, order: i + 1 }));
+                                    updateClub({ leaders: next });
+                                  }}
+                                >
+                                  <Trash2 className="size-4" />
+                                </Button>
+                              </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+                              {/* Leader Photo */}
+                              <div className="md:col-span-3 flex flex-col items-center gap-2.5 p-3 rounded-sm bg-white border border-slate-200">
+                                {leader.photoUrl ? (
+                                  <img
+                                    src={getAssetUrl(leader.photoUrl)}
+                                    alt={leader.name || 'Leader'}
+                                    className="w-28 h-32 object-cover rounded-sm border border-slate-200"
+                                  />
+                                ) : (
+                                  <div className="w-28 h-32 rounded-sm bg-slate-100 border border-dashed border-slate-300 flex flex-col items-center justify-center text-slate-400 text-[11px] text-center p-2">
+                                    <ImageIcon className="size-6 mb-1 opacity-60" />
+                                    <span>รูปภาพแกนนำ</span>
+                                  </div>
+                                )}
+                                <div className="flex flex-wrap justify-center gap-1.5">
+                                  <label className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-sm bg-[#0B132B] hover:bg-slate-800 text-white text-[11px] font-medium cursor-pointer">
+                                    {uploadingClubAsset === `leader-${leader.id}` ? (
+                                      <Loader2 className="size-3 animate-spin" />
+                                    ) : (
+                                      <Upload className="size-3" />
+                                    )}
+                                    <span>{leader.photoUrl ? 'เปลี่ยนรูป' : 'อัปโหลดรูป'}</span>
+                                    <input
+                                      type="file"
+                                      accept="image/*"
+                                      className="hidden"
+                                      onChange={(e) => {
+                                        const f = e.target.files?.[0];
+                                        if (f) {
+                                          handleClubImageUpload(
+                                            f,
+                                            `leader-${leader.id}`,
+                                            (url) => updateLeader({ photoUrl: url }),
+                                          );
+                                        }
+                                        e.target.value = '';
+                                      }}
+                                    />
+                                  </label>
+                                  {leader.photoUrl && (
+                                    <Button
+                                      type="button"
+                                      variant="outline"
+                                      size="sm"
+                                      className="h-7 px-2 text-[11px] rounded-sm text-red-600 border-red-200"
+                                      onClick={() => updateLeader({ photoUrl: null })}
+                                    >
+                                      ลบ
+                                    </Button>
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* Leader Info Fields */}
+                              <div className="md:col-span-9 space-y-3">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                  <div className="space-y-1">
+                                    <Label className="text-xs font-semibold text-slate-700">
+                                      ชื่อ-นามสกุล *
+                                    </Label>
+                                    <Input
+                                      className="rounded-sm bg-white"
+                                      value={leader.name}
+                                      onChange={(e) => updateLeader({ name: e.target.value })}
+                                      placeholder="เช่น นายสมชาย ใจดี"
+                                    />
+                                  </div>
+                                  <div className="space-y-1">
+                                    <Label className="text-xs font-semibold text-slate-700">
+                                      ตำแหน่งในสโมสรฯ *
+                                    </Label>
+                                    <Input
+                                      className="rounded-sm bg-white"
+                                      value={leader.position}
+                                      onChange={(e) => updateLeader({ position: e.target.value })}
+                                      placeholder="เช่น นายกสโมสรนักศึกษา"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="space-y-1">
+                                  <Label className="text-xs font-semibold text-slate-700">
+                                    สาขาวิชา / ชั้นปี
+                                  </Label>
+                                  <Input
+                                    className="rounded-sm bg-white"
+                                    value={leader.department || ''}
+                                    onChange={(e) => updateLeader({ department: e.target.value })}
+                                    placeholder="เช่น สาขาวิชานวัตกรรมการพัฒนาสังคม ชั้นปีที่ 3"
+                                  />
+                                </div>
+
+                                <div className="space-y-1">
+                                  <Label className="text-xs font-semibold text-slate-700">
+                                    หน้าที่และความรับผิดชอบ *
+                                  </Label>
+                                  <Textarea
+                                    className="rounded-sm bg-white"
+                                    rows={2}
+                                    value={leader.duty}
+                                    onChange={(e) => updateLeader({ duty: e.target.value })}
+                                    placeholder="ระบุบทบาทหน้าที่ความรับผิดชอบของตำแหน่งนี้..."
+                                  />
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Contact & Student Engagement */}
+                <Card className="border-slate-200 shadow-xs">
+                  <CardHeader>
+                    <CardTitle className="text-base font-bold text-slate-900">
+                      ช่องทางติดต่อและรับฟังเสียงนักศึกษา (Student Engagement)
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold text-slate-700">ที่ตั้งห้องสโมสรนักศึกษา</Label>
+                      <Input
+                        className="rounded-sm"
+                        value={club.officeLocation || ''}
+                        onChange={(e) => updateClub({ officeLocation: e.target.value })}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold text-slate-700">อีเมลสโมสรฯ</Label>
+                      <Input
+                        className="rounded-sm"
+                        value={club.contactEmail || ''}
+                        onChange={(e) => updateClub({ contactEmail: e.target.value })}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold text-slate-700">Facebook Page URL</Label>
+                      <Input
+                        className="rounded-sm"
+                        value={club.facebookUrl || ''}
+                        onChange={(e) => updateClub({ facebookUrl: e.target.value })}
+                        placeholder="https://www.facebook.com/..."
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label className="text-xs font-semibold text-slate-700">Instagram / Line OA URL</Label>
+                      <Input
+                        className="rounded-sm"
+                        value={club.instagramUrl || ''}
+                        onChange={(e) => updateClub({ instagramUrl: e.target.value })}
+                        placeholder="https://www.instagram.com/..."
+                      />
+                    </div>
+                  </CardContent>
+                </Card>
+              </>
+            );
+          })()}
         </TabsContent>
       </Tabs>
     </div>

@@ -1428,6 +1428,36 @@ export interface StrategicPlanItem {
   kpis?: string[];
 }
 
+export interface StudentClubLeaderItem {
+  id: string;
+  name: string;
+  position: string;
+  department?: string;
+  duty: string;
+  photoUrl?: string | null;
+  order?: number;
+}
+
+export interface StudentClubData {
+  academicYear: string;
+  clubNameTh: string;
+  clubNameEn?: string;
+  slogan?: string;
+  vision?: string;
+  mission?: string;
+  heroImageUrl?: string | null;
+  appointmentDocTitle?: string;
+  appointmentDocUrl?: string | null;
+  workPlanDocTitle?: string;
+  workPlanDocUrl?: string | null;
+  officeLocation?: string;
+  contactEmail?: string;
+  facebookUrl?: string;
+  instagramUrl?: string;
+  lineUrl?: string;
+  leaders: StudentClubLeaderItem[];
+}
+
 export interface StructureSectionItem {
   id: string;
   title: string;
@@ -1482,6 +1512,7 @@ export const siteSettings = pgTable('site_settings', {
   >(),
   structureSections: jsonb('structure_sections').$type<StructureSection[]>(),
   strategicPlans: jsonb('strategic_plans').$type<StrategicPlanItem[]>(),
+  studentClubData: jsonb('student_club_data').$type<StudentClubData>(),
 
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });

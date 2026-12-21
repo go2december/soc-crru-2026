@@ -35,6 +35,7 @@ async function main() {
       );
       ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS structure_sections JSONB;
       ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS about_image_url VARCHAR(500);
+      ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS student_club_data JSONB;
     `);
 
     // Default Seed Data from existing hardcoded values

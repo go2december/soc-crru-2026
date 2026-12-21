@@ -152,4 +152,28 @@ export class UploadController {
     const deleted = await this.uploadService.deleteAwardFile(url);
     return { deleted };
   }
+
+  @Post('site-settings')
+  @RequirePermission('site_settings', ['CREATE', 'UPDATE'])
+  @UseInterceptors(FileInterceptor('file', { limits: IMAGE_UPLOAD_LIMITS }))
+  async uploadSiteSettingsImage(@UploadedFile() file: Express.Multer.File) {
+    const imageUrl = await this.uploadService.saveSiteSettingsImage(file);
+    return { url: imageUrl };
+  }
+
+  @Post('site-settings/attachment')
+  @RequirePermission('site_settings', ['CREATE', 'UPDATE'])
+  @UseInterceptors(FileInterceptor('file', { limits: DOC_UPLOAD_LIMITS }))
+  async uploadSiteSettingsAttachment(
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    return this.uploadService.saveSiteSettingsAttachment(file);
+  }
+
+  @Delete('site-settings')
+  @RequirePermission('site_settings', ['UPDATE', 'DELETE'])
+  async deleteSiteSettingsFile(@Body('url') url: string) {
+    const deleted = await this.uploadService.deleteSiteSettingsFile(url);
+    return { deleted };
+  }
 }

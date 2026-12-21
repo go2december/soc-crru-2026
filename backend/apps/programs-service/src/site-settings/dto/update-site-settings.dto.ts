@@ -4,6 +4,7 @@ import {
   IsBoolean,
   IsInt,
   IsArray,
+  IsObject,
 } from 'class-validator';
 import type {
   CoreValueItem,
@@ -12,6 +13,7 @@ import type {
   DeanOfficeUnitItem,
   StructureSection,
   StrategicPlanItem,
+  StudentClubData,
 } from 'db/database';
 
 export class UpdateSiteSettingsDto {
@@ -82,4 +84,8 @@ export class UpdateSiteSettingsDto {
   @IsOptional()
   @IsArray()
   strategicPlans?: StrategicPlanItem[];
+
+  @IsOptional()
+  @IsObject()
+  studentClubData?: StudentClubData;
 }

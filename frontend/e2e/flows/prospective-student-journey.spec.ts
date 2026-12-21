@@ -14,7 +14,7 @@ test.describe('Level 2 — Prospective Student Journey @persona @journey', () =>
 
   test('can explore faculty governance, executive, and strategy pages', async ({ page }) => {
     test.setTimeout(60_000);
-    for (const route of ['/about/executive', '/about/structure', '/about/strategy']) {
+    for (const route of ['/about/executive', '/about/structure', '/about/strategy', '/about/student-club']) {
       await test.step(`Visit ${route}`, async () => {
         await expectHealthyPage(page, route);
       });

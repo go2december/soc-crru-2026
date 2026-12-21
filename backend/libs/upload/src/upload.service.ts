@@ -17,6 +17,9 @@ export class UploadService {
   private readonly bannersUploadDir = './uploads/banners';
   private readonly awardsUploadDir = './uploads/awards';
   private readonly awardsAttachmentUploadDir = './uploads/awards/attachments';
+  private readonly siteSettingsUploadDir = './uploads/site-settings';
+  private readonly siteSettingsAttachmentUploadDir =
+    './uploads/site-settings/attachments';
 
   constructor() {
     // Ensure upload directories exist
@@ -52,6 +55,12 @@ export class UploadService {
     }
     if (!fs.existsSync(this.awardsAttachmentUploadDir)) {
       fs.mkdirSync(this.awardsAttachmentUploadDir, { recursive: true });
+    }
+    if (!fs.existsSync(this.siteSettingsUploadDir)) {
+      fs.mkdirSync(this.siteSettingsUploadDir, { recursive: true });
+    }
+    if (!fs.existsSync(this.siteSettingsAttachmentUploadDir)) {
+      fs.mkdirSync(this.siteSettingsAttachmentUploadDir, { recursive: true });
     }
   }
 
@@ -683,6 +692,99 @@ export class UploadService {
       this.awardsUploadDir,
       fileUrl,
       '/uploads/awards/',
+    );
+  }
+
+  async saveSiteSettingsImage(file: Express.Multer.File): Promise<string> {
+    if (!file) {
+      throw new BadRequestException('No file uploaded');
+    }
+
+    if (
+      !file.mimetype.match(/\/(jpg|jpeg|png|gif|webp)$/) ||
+      !this.validateMagicBytes(file.buffer, ['image'])
+    ) {
+      throw new BadRequestException('Unsupported or invalid image file');
+    }
+
+    const filename = `${uuidv4()}.webp`;
+    const filepath = path.join(this.siteSettingsUploadDir, filename);
+
+    try {
+      await sharp(file.buffer)
+        .resize(1600, null, {
+          fit: 'inside',
+          withoutEnlargement: true,
+        })
+        .webp({ quality: 85 })
+        .toFile(filepath);
+
+      return `/uploads/site-settings/${filename}`;
+    } catch (error) {
+      console.error('Site settings image processing error:', error);
+      throw new BadRequestException('Failed to process site settings image');
+    }
+  }
+
+  async saveSiteSettingsAttachment(file: Express.Multer.File): Promise<{
+    originalName: string;
+    fileUrl: string;
+    mimeType: string;
+    size: number;
+  }> {
+    if (!file) {
+      throw new BadRequestException('No file uploaded');
+    }
+
+    const isSafeAttachment = this.validateMagicBytes(file.buffer, [
+      'pdf',
+      'office',
+      'archive',
+      'image',
+    ]);
+    if (!isSafeAttachment) {
+      throw new BadRequestException(
+        'Invalid or disallowed file content format. Allowed: PDF, Office Docs, Safe Images.',
+      );
+    }
+
+    const utf8OriginalName = Buffer.from(file.originalname, 'latin1').toString(
+      'utf8',
+    );
+    const sanitizedOriginalName = utf8OriginalName.replace(
+      /[^a-zA-Z0-9ก-๙._-]/g,
+      '_',
+    );
+    const filename = `${uuidv4()}-${sanitizedOriginalName}`;
+    const filepath = path.join(this.siteSettingsAttachmentUploadDir, filename);
+
+    try {
+      await fs.promises.writeFile(filepath, file.buffer);
+      return {
+        originalName: utf8OriginalName,
+        fileUrl: `/uploads/site-settings/attachments/${filename}`,
+        mimeType: file.mimetype,
+        size: file.size,
+      };
+    } catch (error) {
+      console.error('Site settings attachment save error:', error);
+      throw new BadRequestException('Failed to save site settings attachment');
+    }
+  }
+
+  async deleteSiteSettingsFile(fileUrl: string): Promise<boolean> {
+    if (!fileUrl) return false;
+    if (fileUrl.startsWith('/uploads/site-settings/attachments/')) {
+      return this.safeUnlinkInDir(
+        this.siteSettingsAttachmentUploadDir,
+        fileUrl,
+        '/uploads/site-settings/attachments/',
+      );
+    }
+    return this.safeUnlinkInDir(
+      this.siteSettingsUploadDir,
+      fileUrl,
+      '/uploads/site-settings/',
     );
   }
 }
