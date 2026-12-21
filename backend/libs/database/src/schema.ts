@@ -1517,3 +1517,87 @@ export const journalEditorialBoard = pgTable('journal_editorial_board', {
 export type JournalEditorialBoardMember = typeof journalEditorialBoard.$inferSelect;
 export type NewJournalEditorialBoardMember = typeof journalEditorialBoard.$inferInsert;
 
+// ==========================================
+// 11. Awards & Honors (ผลงานดีเด่น บุคลากรดีเด่น นักศึกษาดีเด่น)
+// ==========================================
+
+export const awardCategoryEnum = pgEnum('award_category', [
+  'WORK', // ผลงานดีเด่น
+  'STAFF', // บุคลากรดีเด่น
+  'STUDENT', // นักศึกษาดีเด่น
+]);
+
+export const awardLevelEnum = pgEnum('award_level', [
+  'INTERNATIONAL', // ระดับนานาชาติ
+  'NATIONAL', // ระดับชาติ
+  'REGIONAL', // ระดับภูมิภาค
+  'UNIVERSITY', // ระดับมหาวิทยาลัย
+  'FACULTY', // ระดับคณะ / อื่นๆ
+]);
+
+export const awardRecipientTypeEnum = pgEnum('award_recipient_type', [
+  'RECIPIENT', // ผู้ได้รับรางวัล / เจ้าของผลงาน / สมาชิกทีม
+  'ADVISOR', // อาจารย์ที่ปรึกษา / อาจารย์ผู้คุมทีม
+]);
+
+export const awards = pgTable(
+  'awards',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    title: varchar('title', { length: 500 }).notNull(),
+    category: awardCategoryEnum('category').notNull(),
+    awardYear: integer('award_year').notNull(),
+    awardLevel: awardLevelEnum('award_level').default('NATIONAL').notNull(),
+    issuingOrganization: varchar('issuing_organization', { length: 255 }),
+    awardDate: timestamp('award_date'),
+    departmentId: integer('department_id').references(() => departments.id, {
+      onDelete: 'set null',
+    }),
+    description: text('description'),
+    coverImage: text('cover_image'),
+    galleryImages: jsonb('gallery_images').$type<string[]>().default([]),
+    attachmentUrl: text('attachment_url'),
+    externalUrl: text('external_url'),
+    isFeatured: boolean('is_featured').default(false).notNull(),
+    isPublished: boolean('is_published').default(true).notNull(),
+    displayOrder: integer('display_order').default(0).notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (table) => ({
+    categoryIdx: index('awards_category_idx').on(table.category),
+    yearIdx: index('awards_year_idx').on(table.awardYear),
+    levelIdx: index('awards_level_idx').on(table.awardLevel),
+    publishedIdx: index('awards_is_published_idx').on(table.isPublished),
+    featuredIdx: index('awards_is_featured_idx').on(table.isFeatured),
+  }),
+);
+
+export const awardRecipients = pgTable(
+  'award_recipients',
+  {
+    id: serial('id').primaryKey(),
+    awardId: uuid('award_id')
+      .notNull()
+      .references(() => awards.id, { onDelete: 'cascade' }),
+    recipientType: awardRecipientTypeEnum('recipient_type')
+      .default('RECIPIENT')
+      .notNull(),
+    staffId: uuid('staff_id').references(() => staffProfiles.id, {
+      onDelete: 'set null',
+    }),
+    recipientName: varchar('recipient_name', { length: 255 }),
+    role: varchar('role', { length: 150 }),
+    sortOrder: integer('sort_order').default(0).notNull(),
+  },
+  (table) => ({
+    awardIdx: index('award_recipients_award_id_idx').on(table.awardId),
+    staffIdx: index('award_recipients_staff_id_idx').on(table.staffId),
+  }),
+);
+
+export type AwardRecord = typeof awards.$inferSelect;
+export type NewAwardRecord = typeof awards.$inferInsert;
+export type AwardRecipientRecord = typeof awardRecipients.$inferSelect;
+export type NewAwardRecipientRecord = typeof awardRecipients.$inferInsert;
+

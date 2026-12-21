@@ -211,6 +211,8 @@ export default function Navbar() {
               <div className="my-1 border-t border-white/10" />
               <NavItem href="/about/executive" title="คณะผู้บริหาร (Executive Board)" onClose={closeDropdown} />
               <NavItem href="/about/staff" title="ทำเนียบบุคลากร (Staff)" onClose={closeDropdown} />
+              <div className="my-1 border-t border-white/10" />
+              <NavItem href="/about/awards" title="เชิดชูเกียรติ & ผลงานดีเด่น" onClose={closeDropdown} />
             </DropdownMenu>
 
             {/* 2. การจัดการศึกษา (Academics) */}
@@ -365,6 +367,7 @@ export default function Navbar() {
                   <Link href="/about/strategy" onClick={closeMobileMenu} className="block py-1.5 text-sm text-slate-200 hover:text-white">แผนยุทธศาสตร์</Link>
                   <Link href="/about/structure" onClick={closeMobileMenu} className="block py-1.5 text-sm text-slate-200 hover:text-white">โครงสร้างการบริหาร</Link>
                   <Link href="/about/staff" onClick={closeMobileMenu} className="block py-1.5 text-sm text-slate-200 hover:text-white">ทำเนียบบุคลากร</Link>
+                  <Link href="/about/awards" onClick={closeMobileMenu} className="block py-1.5 text-sm text-amber-300 hover:text-white">เชิดชูเกียรติ & ผลงานดีเด่น</Link>
                 </div>
               </div>
 

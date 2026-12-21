@@ -38,6 +38,11 @@ import {
   LinkedResearchProject,
 } from '@/lib/staff';
 import { getAssetUrl } from '@/lib/api-config';
+import {
+  AWARD_CATEGORY_LABELS,
+  AWARD_LEVEL_LABELS,
+  AwardItem,
+} from '@/lib/awards';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || '';
 
@@ -71,6 +76,7 @@ export default function StaffProfilePage() {
   const id = params.id as string;
 
   const [staff, setStaff] = useState<Staff | null>(null);
+  const [staffAwards, setStaffAwards] = useState<AwardItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -100,13 +106,20 @@ export default function StaffProfilePage() {
     const fetchStaffProfile = async () => {
       try {
         setLoading(true);
-        const res = await fetch(`${API_URL}/api/staff/${id}`);
+        const [res, awardsRes] = await Promise.all([
+          fetch(`${API_URL}/api/staff/${id}`),
+          fetch(`${API_URL}/api/awards/staff/${id}`),
+        ]);
         if (!res.ok) {
           if (res.status === 404) throw new Error('ไม่พบข้อมูลบุคลากร');
           throw new Error(`HTTP error! status: ${res.status}`);
         }
         const data: Staff = await res.json();
         setStaff(data);
+        if (awardsRes.ok) {
+          const awardsData = await awardsRes.json();
+          setStaffAwards(Array.isArray(awardsData) ? awardsData : []);
+        }
       } catch (err: any) {
         console.error('Error fetching staff profile:', err);
         setError(err.message || 'ไม่สามารถโหลดข้อมูลได้');
@@ -577,6 +590,81 @@ export default function StaffProfilePage() {
                         </div>
                       </div>
                     )}
+                  </div>
+                </div>
+              )}
+
+              {/* Linked Awards & Honors */}
+              {staffAwards.length > 0 && (
+                <div>
+                  <div className="flex items-center justify-between mb-4 pb-2.5 border-b border-border">
+                    <div className="flex items-center gap-2.5">
+                      <h3 className="text-sm sm:text-base font-bold text-foreground flex items-center gap-2">
+                        <Award className="size-4 text-primary" />
+                        รางวัลและผลงานดีเด่น
+                      </h3>
+                      <span className="text-[11px] font-semibold text-muted-foreground tabular-nums">
+                        ({staffAwards.length} รายการ)
+                      </span>
+                    </div>
+                    <Link
+                      href="/about/awards"
+                      className="text-xs text-primary hover:underline font-semibold inline-flex items-center gap-1"
+                    >
+                      ดูทำเนียบเกียรติยศ <ArrowRight className="size-3" />
+                    </Link>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3">
+                    {staffAwards.map((aw) => {
+                      const isAdvisorOnly =
+                        aw.staffEntries?.every(
+                          (e) => e.recipientType === 'ADVISOR',
+                        ) ?? false;
+                      const roleLabel = aw.staffEntries
+                        ?.map((e) => e.role)
+                        .filter(Boolean)
+                        .join(', ');
+
+                      return (
+                        <Link
+                          key={aw.id}
+                          href={`/about/awards/${aw.id}`}
+                          className="group p-4 rounded-sm border border-border bg-muted/20 hover:border-primary/60 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        >
+                          <div className="space-y-1 min-w-0">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="px-2 py-0.5 text-[11px] font-semibold rounded-sm bg-primary/10 text-primary border border-primary/20">
+                                {AWARD_CATEGORY_LABELS[aw.category]}
+                              </span>
+                              <span className="px-2 py-0.5 text-[11px] font-medium rounded-sm bg-muted text-foreground border border-border">
+                                {AWARD_LEVEL_LABELS[aw.awardLevel]} • พ.ศ. {aw.awardYear}
+                              </span>
+                              {isAdvisorOnly ? (
+                                <span className="px-2 py-0.5 text-[11px] font-semibold rounded-sm bg-purple-50 text-purple-800 border border-purple-200">
+                                  อาจารย์ที่ปรึกษา / ผู้คุมทีม
+                                </span>
+                              ) : (
+                                roleLabel && (
+                                  <span className="px-2 py-0.5 text-[11px] font-medium rounded-sm bg-amber-50 text-amber-900 border border-amber-200">
+                                    {roleLabel}
+                                  </span>
+                                )
+                              )}
+                            </div>
+                            <h4 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors line-clamp-2">
+                              {aw.title}
+                            </h4>
+                            {aw.issuingOrganization && (
+                              <p className="text-xs text-muted-foreground">
+                                {aw.issuingOrganization}
+                              </p>
+                            )}
+                          </div>
+                          <ArrowRight className="size-4 text-muted-foreground group-hover:text-primary shrink-0" />
+                        </Link>
+                      );
+                    })}
                   </div>
                 </div>
               )}

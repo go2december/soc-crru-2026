@@ -15,6 +15,8 @@ export class UploadService {
   private readonly procurementUploadDir = './uploads/procurement';
   private readonly coursesUploadDir = './uploads/courses';
   private readonly bannersUploadDir = './uploads/banners';
+  private readonly awardsUploadDir = './uploads/awards';
+  private readonly awardsAttachmentUploadDir = './uploads/awards/attachments';
 
   constructor() {
     // Ensure upload directories exist
@@ -44,6 +46,12 @@ export class UploadService {
     }
     if (!fs.existsSync(this.bannersUploadDir)) {
       fs.mkdirSync(this.bannersUploadDir, { recursive: true });
+    }
+    if (!fs.existsSync(this.awardsUploadDir)) {
+      fs.mkdirSync(this.awardsUploadDir, { recursive: true });
+    }
+    if (!fs.existsSync(this.awardsAttachmentUploadDir)) {
+      fs.mkdirSync(this.awardsAttachmentUploadDir, { recursive: true });
     }
   }
 
@@ -582,6 +590,99 @@ export class UploadService {
       this.bannersUploadDir,
       fileUrl,
       '/uploads/banners/',
+    );
+  }
+
+  async saveAwardImage(file: Express.Multer.File): Promise<string> {
+    if (!file) {
+      throw new BadRequestException('No file uploaded');
+    }
+
+    if (
+      !file.mimetype.match(/\/(jpg|jpeg|png|gif|webp)$/) ||
+      !this.validateMagicBytes(file.buffer, ['image'])
+    ) {
+      throw new BadRequestException('Unsupported or invalid image file');
+    }
+
+    const filename = `${uuidv4()}.webp`;
+    const filepath = path.join(this.awardsUploadDir, filename);
+
+    try {
+      await sharp(file.buffer)
+        .resize(1600, null, {
+          fit: 'inside',
+          withoutEnlargement: true,
+        })
+        .webp({ quality: 85 })
+        .toFile(filepath);
+
+      return `/uploads/awards/${filename}`;
+    } catch (error) {
+      console.error('Award image processing error:', error);
+      throw new BadRequestException('Failed to process award image');
+    }
+  }
+
+  async saveAwardAttachment(file: Express.Multer.File): Promise<{
+    originalName: string;
+    fileUrl: string;
+    mimeType: string;
+    size: number;
+  }> {
+    if (!file) {
+      throw new BadRequestException('No file uploaded');
+    }
+
+    const isSafeAttachment = this.validateMagicBytes(file.buffer, [
+      'pdf',
+      'office',
+      'archive',
+      'image',
+    ]);
+    if (!isSafeAttachment) {
+      throw new BadRequestException(
+        'Invalid or disallowed file content format. Allowed: PDF, Office Docs, Safe Images.',
+      );
+    }
+
+    const utf8OriginalName = Buffer.from(file.originalname, 'latin1').toString(
+      'utf8',
+    );
+    const sanitizedOriginalName = utf8OriginalName.replace(
+      /[^a-zA-Z0-9ก-๙._-]/g,
+      '_',
+    );
+    const filename = `${uuidv4()}-${sanitizedOriginalName}`;
+    const filepath = path.join(this.awardsAttachmentUploadDir, filename);
+
+    try {
+      await fs.promises.writeFile(filepath, file.buffer);
+      return {
+        originalName: utf8OriginalName,
+        fileUrl: `/uploads/awards/attachments/${filename}`,
+        mimeType: file.mimetype,
+        size: file.size,
+      };
+    } catch (error) {
+      console.error('Award attachment save error:', error);
+      throw new BadRequestException('Failed to save award attachment');
+    }
+  }
+
+  async deleteAwardFile(fileUrl: string): Promise<boolean> {
+    if (!fileUrl) return false;
+    if (fileUrl.startsWith('/uploads/awards/attachments/')) {
+      return this.safeUnlinkInDir(
+        this.awardsAttachmentUploadDir,
+        fileUrl,
+        '/uploads/awards/attachments/',
+      );
+    }
+    return this.safeUnlinkInDir(
+      this.awardsUploadDir,
+      fileUrl,
+      '/uploads/awards/',
     );
   }
 }

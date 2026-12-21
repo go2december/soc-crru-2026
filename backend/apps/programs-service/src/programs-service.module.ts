@@ -10,6 +10,7 @@ import { StudentServicesModule } from './student-services/student-services.modul
 import { StaffServicesModule } from './staff-services/staff-services.module';
 import { SiteSettingsModule } from './site-settings/site-settings.module';
 import { BannersModule } from './banners/banners.module';
+import { AwardsModule } from './awards/awards.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { BannersModule } from './banners/banners.module';
     StaffServicesModule,
     SiteSettingsModule,
     BannersModule,
+    AwardsModule,
   ],
   exports: [
     ProgramsModule,
@@ -34,6 +36,7 @@ import { BannersModule } from './banners/banners.module';
     StaffServicesModule,
     SiteSettingsModule,
     BannersModule,
+    AwardsModule,
   ],
 })
 export class ProgramsServiceModule {}

@@ -130,4 +130,26 @@ export class UploadController {
     const deleted = await this.uploadService.deleteProcurementFile(url);
     return { deleted };
   }
+
+  @Post('awards')
+  @RequirePermission('awards', ['CREATE', 'UPDATE'])
+  @UseInterceptors(FileInterceptor('file', { limits: IMAGE_UPLOAD_LIMITS }))
+  async uploadAwardImage(@UploadedFile() file: Express.Multer.File) {
+    const imageUrl = await this.uploadService.saveAwardImage(file);
+    return { url: imageUrl };
+  }
+
+  @Post('awards/attachment')
+  @RequirePermission('awards', ['CREATE', 'UPDATE'])
+  @UseInterceptors(FileInterceptor('file', { limits: DOC_UPLOAD_LIMITS }))
+  async uploadAwardAttachment(@UploadedFile() file: Express.Multer.File) {
+    return this.uploadService.saveAwardAttachment(file);
+  }
+
+  @Delete('awards')
+  @RequirePermission('awards', ['UPDATE', 'DELETE'])
+  async deleteAwardFile(@Body('url') url: string) {
+    const deleted = await this.uploadService.deleteAwardFile(url);
+    return { deleted };
+  }
 }

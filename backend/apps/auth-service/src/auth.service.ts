@@ -309,6 +309,16 @@ export class AuthService implements OnModuleInit {
         editor: editorCrud,
         staff: readOnly,
       },
+      {
+        key: 'awards',
+        nameTh: 'เชิดชูเกียรติและผลงานดีเด่น',
+        description: 'จัดการข้อมูลผลงานดีเด่น บุคลากรดีเด่น และนักศึกษาดีเด่น',
+        category: 'Content',
+        routePath: '/admin/awards',
+        isWorkflowRequired: false,
+        editor: editorCrud,
+        staff: editorCrud,
+      },
     ];
 
     for (const mod of coreModules) {

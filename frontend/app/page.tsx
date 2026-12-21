@@ -1,6 +1,7 @@
 import Hero from "@/components/Hero";
 import CurriculumDeck from "@/components/CurriculumDeck";
 import NewsSection from "@/components/NewsSection";
+import AwardsHighlightSection from "@/components/awards/AwardsHighlightSection";
 import AdmissionsBanner from "@/components/AdmissionsBanner";
 import { getSiteSettings } from "@/lib/site-settings";
 import { getActiveBanners } from "@/lib/banners";
@@ -18,6 +19,7 @@ export default async function Home() {
       <Hero settings={settings} banners={banners} />
       <CurriculumDeck apiPrograms={programs} />
       <NewsSection />
+      <AwardsHighlightSection />
       <AdmissionsBanner />
     </div>
   );

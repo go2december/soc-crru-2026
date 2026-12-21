@@ -199,6 +199,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             items: [
                 { href: '/admin/banners', label: 'แบนเนอร์สไลด์หน้าแรก', icon: Images, minLevel: 2, moduleKey: 'banners' },
                 { href: '/admin/news', label: 'ข่าวสาร', icon: Newspaper, minLevel: 2, moduleKey: 'news', badgeKey: 'news' as const },
+                { href: '/admin/awards', label: 'เชิดชูเกียรติ & ผลงานดีเด่น', icon: Award, minLevel: 2, moduleKey: 'awards' },
                 { href: '/admin/procurement', label: 'จัดซื้อจัดจ้าง', icon: ClipboardList, minLevel: 2, moduleKey: 'procurement', badgeKey: 'procurement' as const },
                 { href: '/admin/research', label: 'งานวิจัย', icon: FlaskConical, minLevel: 2, moduleKey: 'research' },
                 { href: '/admin/academic-services', label: 'บริการวิชาการ', icon: BookOpen, minLevel: 2, moduleKey: 'academic_services' },
