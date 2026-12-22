@@ -27,6 +27,8 @@ import {
   formatRecipientsSummary,
 } from '@/lib/awards';
 import { MotionHero, MotionSection } from '@/components/MotionReveal';
+import { StudentClubLeaderCard } from '@/components/StudentClubLeaderCard';
+import { getTopExecutiveLeaders, sortLeaders } from '@/lib/student-club';
 
 export const revalidate = 60;
 
@@ -81,9 +83,12 @@ export default async function StudentClubPage() {
 
   const club =
     settings.studentClubData || DEFAULT_SITE_SETTINGS.studentClubData!;
-  const leaders = [...(club.leaders || [])].sort(
-    (a, b) => (a.order ?? 999) - (b.order ?? 999),
-  );
+  const leaders = sortLeaders(club.leaders || []);
+  const { presidents, vicePresidents } = getTopExecutiveLeaders(leaders);
+  const fallbackTop =
+    presidents.length === 0 && vicePresidents.length === 0
+      ? leaders.slice(0, 2)
+      : [];
 
   const newsItems: FacultyNewsItem[] =
     newsResult.status === 'fulfilled' && newsResult.value
@@ -248,75 +253,83 @@ export default async function StudentClubPage() {
         )}
 
         {/* =================================================================== */}
-        {/* 3. KEY STUDENT LEADERS (PHOTO + POSITION + DUTY)                    */}
+        {/* 3. TOP EXECUTIVE LEADERS (MINIMAL HIERARCHY -> SUBPAGE)             */}
         {/* =================================================================== */}
         <section id="leaders" className="scroll-mt-20">
         <MotionSection className="space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-4">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-slate-200 pb-4">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-[#C2410C]">
-                Executive Committee • ปีการศึกษา {club.academicYear}
+                Executive Leadership • ปีการศึกษา {club.academicYear}
               </span>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
-                คณะกรรมการและแกนนำสโมสรนักศึกษา
+                ผู้บริหารสโมสรนักศึกษา
               </h2>
             </div>
-            <p className="text-sm text-slate-600">
-              แสดงตำแหน่ง รูปภาพ และหน้าที่ความรับผิดชอบของแกนนำแต่ละฝ่าย
-            </p>
+            <Link
+              href="/about/student-club/leaders"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#C2410C] hover:underline shrink-0"
+            >
+              <span>ดูคณะกรรมการทั้งหมด ({leaders.length})</span>
+              <ArrowUpRight className="size-4" />
+            </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {leaders.map((leader) => (
-              <article
-                key={leader.id}
-                className="bg-white border border-slate-200 rounded-sm overflow-hidden shadow-xs hover:border-[#C2410C]/60 transition-colors flex flex-col"
+          <div className="space-y-4">
+            {/* Tier 1: President */}
+            {presidents.length > 0 && (
+              <div className="max-w-md mx-auto w-full space-y-3">
+                {presidents.map((leader) => (
+                  <StudentClubLeaderCard
+                    key={leader.id}
+                    leader={leader}
+                    featured
+                    variant="minimal"
+                  />
+                ))}
+              </div>
+            )}
+
+            {/* Minimal vertical connector */}
+            {presidents.length > 0 && vicePresidents.length > 0 && (
+              <div className="hidden sm:flex justify-center" aria-hidden="true">
+                <div className="w-px h-5 bg-slate-200" />
+              </div>
+            )}
+
+            {/* Tier 2: Vice Presidents */}
+            {vicePresidents.length > 0 && (
+              <div
+                className={`grid gap-4 mx-auto w-full ${
+                  vicePresidents.length === 1
+                    ? 'grid-cols-1 max-w-md'
+                    : vicePresidents.length === 2
+                      ? 'grid-cols-1 sm:grid-cols-2 max-w-3xl'
+                      : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 max-w-5xl'
+                }`}
               >
-                <div className="aspect-[4/3] bg-slate-100 border-b border-slate-200 overflow-hidden relative">
-                  {leader.photoUrl ? (
-                    <img
-                      src={getAssetUrl(leader.photoUrl)}
-                      alt={leader.name}
-                      className="w-full h-full object-cover object-top"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 bg-slate-100">
-                      <Users className="size-12 stroke-[1.5] mb-2 opacity-60" />
-                      <span className="text-xs font-medium">
-                        ภาพแกนนำสโมสรนักศึกษา
-                      </span>
-                    </div>
-                  )}
-                  <div className="absolute bottom-3 left-3 right-3">
-                    <span className="inline-block px-2.5 py-1 rounded-sm bg-[#0B132B]/90 text-amber-300 text-xs font-bold shadow-xs">
-                      {leader.position || 'คณะกรรมการสโมสรฯ'}
-                    </span>
-                  </div>
-                </div>
+                {vicePresidents.map((leader) => (
+                  <StudentClubLeaderCard
+                    key={leader.id}
+                    leader={leader}
+                    variant="minimal"
+                  />
+                ))}
+              </div>
+            )}
 
-                <div className="p-5 flex-1 flex flex-col space-y-2.5">
-                  <div>
-                    <h3 className="text-lg font-bold text-slate-900 leading-snug">
-                      {leader.name || 'รออัปเดตรายชื่อ'}
-                    </h3>
-                    {leader.department && (
-                      <p className="text-xs font-medium text-[#C2410C] mt-0.5">
-                        {leader.department}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="pt-2 border-t border-slate-100 flex-1">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
-                      หน้าที่ความรับผิดชอบ
-                    </div>
-                    <p className="text-sm text-slate-600 leading-relaxed">
-                      {leader.duty || 'ร่วมขับเคลื่อนกิจกรรมพัฒนานักศึกษาของคณะสังคมศาสตร์'}
-                    </p>
-                  </div>
-                </div>
-              </article>
-            ))}
+            {/* Fallback when no explicit tier 1/2 exists */}
+            {fallbackTop.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto">
+                {fallbackTop.map((leader) => (
+                  <StudentClubLeaderCard
+                    key={leader.id}
+                    leader={leader}
+                    variant="minimal"
+                  />
+                ))}
+              </div>
+            )}
           </div>
         </MotionSection>
         </section>

@@ -134,7 +134,7 @@ export default function AdminFacultySettingsPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          paths: ['/', '/about', '/about/structure', '/about/strategy', '/about/student-club'],
+          paths: ['/', '/about', '/about/structure', '/about/strategy', '/about/student-club', '/about/student-club/leaders'],
         }),
       }).catch((e) => console.warn('Revalidate trigger failed:', e));
 
@@ -1628,16 +1628,39 @@ export default function AdminFacultySettingsPage() {
                                   </div>
                                 </div>
 
-                                <div className="space-y-1">
-                                  <Label className="text-xs font-semibold text-slate-700">
-                                    สาขาวิชา / ชั้นปี
-                                  </Label>
-                                  <Input
-                                    className="rounded-sm bg-white"
-                                    value={leader.department || ''}
-                                    onChange={(e) => updateLeader({ department: e.target.value })}
-                                    placeholder="เช่น สาขาวิชานวัตกรรมการพัฒนาสังคม ชั้นปีที่ 3"
-                                  />
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                  <div className="space-y-1">
+                                    <Label className="text-xs font-semibold text-slate-700">
+                                      สาขาวิชา / ชั้นปี
+                                    </Label>
+                                    <Input
+                                      className="rounded-sm bg-white"
+                                      value={leader.department || ''}
+                                      onChange={(e) => updateLeader({ department: e.target.value })}
+                                      placeholder="เช่น สาขาวิชานวัตกรรมการพัฒนาสังคม ชั้นปีที่ 3"
+                                    />
+                                  </div>
+                                  <div className="space-y-1">
+                                    <Label className="text-xs font-semibold text-slate-700">
+                                      ระดับลำดับชั้น (Hierarchy)
+                                    </Label>
+                                    <select
+                                      className="flex h-9 w-full rounded-sm border border-input bg-white px-3 py-1 text-xs shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                      value={leader.tier ?? ''}
+                                      onChange={(e) => {
+                                        const val = e.target.value;
+                                        updateLeader({
+                                          tier: val ? (Number(val) as 1 | 2 | 3 | 4) : undefined,
+                                        });
+                                      }}
+                                    >
+                                      <option value="">อัตโนมัติ (จัดชั้นจากชื่อตำแหน่ง)</option>
+                                      <option value="1">ระดับ 1 — นายกสโมสรนักศึกษา (แสดงหน้าหลัก)</option>
+                                      <option value="2">ระดับ 2 — รองนายก / อุปนายก (แสดงหน้าหลัก)</option>
+                                      <option value="3">ระดับ 3 — คณะกรรมการบริหารกลาง</option>
+                                      <option value="4">ระดับ 4 — หัวหน้าฝ่าย / คณะกรรมการฝ่าย</option>
+                                    </select>
+                                  </div>
                                 </div>
 
                                 <div className="space-y-1">

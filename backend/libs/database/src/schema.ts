@@ -1435,6 +1435,7 @@ export interface StudentClubLeaderItem {
   department?: string;
   duty: string;
   photoUrl?: string | null;
+  tier?: 1 | 2 | 3 | 4;
   order?: number;
 }
 
