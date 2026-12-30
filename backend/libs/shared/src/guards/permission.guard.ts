@@ -31,13 +31,18 @@ export class PermissionGuard implements CanActivate {
       return true; // No specific dynamic permission required
     }
 
-    const { user } = context.switchToHttp().getRequest();
+    const request = context.switchToHttp().getRequest();
+    const { user } = request;
     if (!user || !user.roles || user.roles.length === 0) {
       throw new ForbiddenException('ไม่มีสิทธิ์เข้าถึงโมดูลนี้');
     }
 
-    // Super Admin always has full access
+    // Super Admin always has full access with GLOBAL scope
     if (user.roles.includes('ADMIN')) {
+      user.permissionScope = {
+        scopeType: 'GLOBAL',
+        departmentId: user.departmentId ?? null,
+      };
       return true;
     }
 
@@ -83,6 +88,11 @@ export class PermissionGuard implements CanActivate {
 
       if (userOverride) {
         if (requiredActions.some((act) => hasAction(userOverride, act))) {
+          user.permissionScope = {
+            scopeType:
+              userOverride.scopeType === 'DEPARTMENT' ? 'DEPARTMENT' : 'GLOBAL',
+            departmentId: user.departmentId ?? null,
+          };
           return true;
         }
         throw new ForbiddenException(
@@ -102,11 +112,18 @@ export class PermissionGuard implements CanActivate {
         ),
       );
 
-    const isAllowed = permissions.some((permission) =>
+    const matchingPermissions = permissions.filter((permission) =>
       requiredActions.some((act) => hasAction(permission, act)),
     );
 
-    if (isAllowed) {
+    if (matchingPermissions.length > 0) {
+      const hasGlobal = matchingPermissions.some(
+        (p) => p.scopeType !== 'DEPARTMENT',
+      );
+      user.permissionScope = {
+        scopeType: hasGlobal ? 'GLOBAL' : 'DEPARTMENT',
+        departmentId: user.departmentId ?? null,
+      };
       return true;
     }
 

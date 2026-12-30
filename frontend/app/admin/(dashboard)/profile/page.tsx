@@ -21,6 +21,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { StaffSelfProfileCard } from './components/StaffSelfProfileCard';
 
 interface UserProfile {
     id: string;
@@ -343,6 +344,9 @@ export default function AdminProfilePage() {
                     </CardContent>
                 </Card>
             </div>
+
+            {/* Staff Self-Service Profile */}
+            <StaffSelfProfileCard />
         </div>
     );
 }

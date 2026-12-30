@@ -27,6 +27,13 @@ export class UploadController {
     return { url: imageUrl };
   }
 
+  @Post('staff/me')
+  @UseInterceptors(FileInterceptor('file', { limits: IMAGE_UPLOAD_LIMITS }))
+  async uploadMyStaffImage(@UploadedFile() file: Express.Multer.File) {
+    const imageUrl = await this.uploadService.saveStaffImage(file);
+    return { url: imageUrl };
+  }
+
   @Post('chiang-rai')
   @RequirePermission('chiang_rai', ['CREATE', 'UPDATE'])
   @UseInterceptors(FileInterceptor('file', { limits: IMAGE_UPLOAD_LIMITS }))

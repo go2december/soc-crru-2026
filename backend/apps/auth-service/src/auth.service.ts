@@ -804,12 +804,16 @@ export class AuthService implements OnModuleInit {
     return !!blacklisted;
   }
   async validateOrCreateUser(googleUser: GoogleUser) {
+    const normalizedEmail = (googleUser.email || '').trim().toLowerCase();
     // Ensure only @crru.ac.th emails are allowed
-    if (!googleUser.email.endsWith('@crru.ac.th')) {
+    if (!normalizedEmail.endsWith('@crru.ac.th')) {
       throw new UnauthorizedException('กรุณาใช้อีเมล @crru.ac.th เท่านั้น');
     }
     // Upsert user based on Google info
-    const user = await this.upsertUserFromGoogle(googleUser);
+    const user = await this.upsertUserFromGoogle({
+      ...googleUser,
+      email: normalizedEmail,
+    });
     if (!user.isActive) {
       const isPendingApproval =
         Array.isArray(user.roles) &&
@@ -979,6 +983,20 @@ export class AuthService implements OnModuleInit {
       ...u,
       customPermissionCount: countMap.get(u.id) || 0,
     }));
+  }
+
+  async getLinkableUsers() {
+    return this.databaseService.db
+      .select({
+        id: schema.users.id,
+        email: schema.users.email,
+        name: schema.users.name,
+        roles: schema.users.roles,
+        departmentId: schema.users.departmentId,
+        isActive: schema.users.isActive,
+      })
+      .from(schema.users)
+      .orderBy(schema.users.email);
   }
 
   async getUserPermissions(userId: string) {
@@ -1348,31 +1366,85 @@ export class AuthService implements OnModuleInit {
 
   // Helper method to upsert user based on Google info
   async upsertUserFromGoogle(googleUser: GoogleUser) {
-    // Find existing user by email
+    const email = googleUser.email.trim().toLowerCase();
+
+    // Find existing user by email (case-insensitive)
     const existing = await this.databaseService.db
       .select()
       .from(schema.users)
-      .where(eq(schema.users.email, googleUser.email));
+      .where(sql`lower(${schema.users.email}) = ${email}`);
+
+    // Find matching pre-registered staff profile by contactEmail (only auto-link if unambiguous)
+    const matchedStaffRows = await this.databaseService.db
+      .select({
+        id: schema.staffProfiles.id,
+        userId: schema.staffProfiles.userId,
+        departmentId: schema.staffProfiles.departmentId,
+      })
+      .from(schema.staffProfiles)
+      .where(sql`lower(${schema.staffProfiles.contactEmail}) = ${email}`)
+      .limit(2);
+    const matchedStaff =
+      matchedStaffRows.length === 1 ? matchedStaffRows[0] : null;
 
     let user;
     if (existing.length === 0) {
-      const isInitialAdmin = this.isInitialAdminEmail(googleUser.email);
+      const isInitialAdmin = this.isInitialAdminEmail(email);
+      const canAutoActivateStaff = Boolean(
+        !isInitialAdmin && matchedStaff && !matchedStaff.userId,
+      );
+
       // New users require Admin approval (isActive: false) unless listed in INITIAL_ADMIN_EMAILS
+      // or pre-registered in staff_profiles with a matching @crru.ac.th contactEmail
       const inserted = await this.databaseService.db
         .insert(schema.users)
         .values({
-          email: googleUser.email,
+          email,
           googleId: googleUser.googleId,
           name: googleUser.name,
           avatar: googleUser.avatar,
-          roles: isInitialAdmin ? ['ADMIN', 'EDITOR', 'STAFF'] : ['GUEST'],
-          isActive: isInitialAdmin,
+          roles: isInitialAdmin
+            ? ['ADMIN', 'EDITOR', 'STAFF']
+            : canAutoActivateStaff
+              ? ['STAFF']
+              : ['GUEST'],
+          isActive: isInitialAdmin || canAutoActivateStaff,
+          departmentId: canAutoActivateStaff ? matchedStaff!.departmentId : null,
           lastLoginAt: new Date(),
         })
         .returning();
       user = inserted[0];
+
+      if (canAutoActivateStaff && user) {
+        await this.databaseService.db
+          .update(schema.staffProfiles)
+          .set({ userId: user.id })
+          .where(eq(schema.staffProfiles.id, matchedStaff!.id));
+
+        await this.logAction({
+          userId: user.id,
+          userEmail: user.email,
+          userName: user.name,
+          action: 'USER_AUTO_LINKED_STAFF',
+          targetResource: 'staff_profiles',
+          targetId: matchedStaff!.id,
+          details: { departmentId: matchedStaff!.departmentId },
+        });
+      }
     } else {
       const existingUser = existing[0];
+      const isPendingGuest =
+        !existingUser.isActive &&
+        Array.isArray(existingUser.roles) &&
+        existingUser.roles.length === 1 &&
+        existingUser.roles[0] === 'GUEST';
+      const shouldAutoActivate = Boolean(
+        isPendingGuest && matchedStaff && !matchedStaff.userId,
+      );
+      const shouldAutoLinkOnly = Boolean(
+        existingUser.isActive && matchedStaff && !matchedStaff.userId,
+      );
+
       const updated = await this.databaseService.db
         .update(schema.users)
         .set({
@@ -1380,10 +1452,40 @@ export class AuthService implements OnModuleInit {
           name: googleUser.name,
           avatar: googleUser.avatar,
           lastLoginAt: new Date(),
+          ...(shouldAutoActivate
+            ? {
+                roles: ['STAFF'],
+                isActive: true,
+                departmentId:
+                  existingUser.departmentId ?? matchedStaff!.departmentId,
+              }
+            : shouldAutoLinkOnly && !existingUser.departmentId
+              ? { departmentId: matchedStaff!.departmentId }
+              : {}),
         })
         .where(eq(schema.users.id, existingUser.id))
         .returning();
       user = updated[0];
+
+      if ((shouldAutoActivate || shouldAutoLinkOnly) && user && matchedStaff) {
+        await this.databaseService.db
+          .update(schema.staffProfiles)
+          .set({ userId: user.id })
+          .where(eq(schema.staffProfiles.id, matchedStaff.id));
+
+        await this.logAction({
+          userId: user.id,
+          userEmail: user.email,
+          userName: user.name,
+          action: 'USER_AUTO_LINKED_STAFF',
+          targetResource: 'staff_profiles',
+          targetId: matchedStaff.id,
+          details: {
+            autoActivated: shouldAutoActivate,
+            departmentId: matchedStaff.departmentId,
+          },
+        });
+      }
     }
 
     return user;

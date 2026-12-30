@@ -18,6 +18,7 @@ import {
 } from 'db/database';
 import { CreateStaffDto } from './dto/create-staff.dto';
 import { UpdateStaffDto } from './dto/update-staff.dto';
+import { UpdateSelfStaffDto } from './dto/update-self-staff.dto';
 import { CreatePositionDto, UpdatePositionDto } from './dto/position.dto';
 import {
   CreateResumeRequestDto,
@@ -26,6 +27,7 @@ import {
 import { UploadService } from 'upload/upload';
 import { StaffMailService } from './mail.service';
 import { PdfResumeService } from './pdf-resume.service';
+import { assertDepartmentScope, getScopedDepartmentId } from 'shared/shared';
 import { eq, sql, and, desc } from 'drizzle-orm';
 import * as crypto from 'crypto';
 
@@ -38,7 +40,11 @@ export class StaffService {
     private readonly pdfResumeService: PdfResumeService,
   ) {}
 
-  async create(createStaffDto: CreateStaffDto) {
+  async create(createStaffDto: CreateStaffDto, user?: any) {
+    const scopedDeptId = getScopedDepartmentId(user);
+    const targetDepartmentId = scopedDeptId ?? createStaffDto.departmentId;
+    assertDepartmentScope(user, targetDepartmentId, 'ข้อมูลบุคลากร');
+
     // Check if staff profile already exists for this user (only if userId is provided)
     if (createStaffDto.userId) {
       const existing = await this.drizzle.db
@@ -57,7 +63,7 @@ export class StaffService {
     const dept = await this.drizzle.db
       .select()
       .from(departments)
-      .where(eq(departments.id, createStaffDto.departmentId));
+      .where(eq(departments.id, targetDepartmentId));
 
     if (dept.length === 0) {
       throw new BadRequestException('Department not found');
@@ -65,7 +71,7 @@ export class StaffService {
 
     const result = await this.drizzle.db
       .insert(staffProfiles)
-      .values(createStaffDto)
+      .values({ ...createStaffDto, departmentId: targetDepartmentId })
       .returning();
     return result[0];
   }
@@ -272,8 +278,43 @@ export class StaffService {
     };
   }
 
-  async update(id: string, updateStaffDto: UpdateStaffDto) {
+  async findByUserId(userId: string) {
+    const row = await this.drizzle.db
+      .select({ id: staffProfiles.id })
+      .from(staffProfiles)
+      .where(eq(staffProfiles.userId, userId))
+      .then((r) => r[0]);
+
+    if (!row) return null;
+    return this.findOne(row.id);
+  }
+
+  async updateByUserId(userId: string, dto: UpdateSelfStaffDto) {
+    const row = await this.drizzle.db
+      .select({ id: staffProfiles.id })
+      .from(staffProfiles)
+      .where(eq(staffProfiles.userId, userId))
+      .then((r) => r[0]);
+
+    if (!row) {
+      throw new NotFoundException('ไม่พบข้อมูลบุคลากรที่เชื่อมโยงกับบัญชีนี้');
+    }
+
+    return this.update(row.id, dto);
+  }
+
+  async update(id: string, updateStaffDto: UpdateStaffDto, user?: any) {
     const oldStaff = await this.findOne(id);
+    if (user) {
+      assertDepartmentScope(user, oldStaff.departmentId, 'ข้อมูลบุคลากร');
+      if (updateStaffDto.departmentId !== undefined) {
+        assertDepartmentScope(
+          user,
+          updateStaffDto.departmentId,
+          'ข้อมูลบุคลากร',
+        );
+      }
+    }
 
     const result = await this.drizzle.db
       .update(staffProfiles)
@@ -297,7 +338,12 @@ export class StaffService {
     return result[0];
   }
 
-  async remove(id: string) {
+  async remove(id: string, user?: any) {
+    const oldStaff = await this.findOne(id);
+    if (user) {
+      assertDepartmentScope(user, oldStaff.departmentId, 'ข้อมูลบุคลากร');
+    }
+
     const result = await this.drizzle.db
       .delete(staffProfiles)
       .where(eq(staffProfiles.id, id))

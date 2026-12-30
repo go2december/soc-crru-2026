@@ -81,7 +81,7 @@ export function useStaffData() {
             const [staffRes, deptRes, usersRes, academicRes, adminRes] = await Promise.all([
                 fetch(`${apiUrl}/api/staff?page=${page}&limit=${ITEMS_PER_PAGE}`),
                 fetch(`${apiUrl}/api/departments`),
-                fetch(`${apiUrl}/api/auth/users`, {
+                fetch(`${apiUrl}/api/auth/users/linkable`, {
                     credentials: 'include'
                 }),
                 fetch(`${apiUrl}/api/staff/academic-positions`),

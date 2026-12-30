@@ -15,7 +15,12 @@ import {
 import { ResearchService } from './research.service';
 import { CreateResearchProjectDto } from './dto/create-research-project.dto';
 import { UpdateResearchProjectDto } from './dto/update-research-project.dto';
-import { JwtAuthGuard, PermissionGuard, RequirePermission } from 'shared/shared';
+import {
+  JwtAuthGuard,
+  PermissionGuard,
+  RequirePermission,
+  getScopedDepartmentId,
+} from 'shared/shared';
 
 @Controller('research')
 export class ResearchController {
@@ -82,15 +87,8 @@ export class ResearchController {
     @Query('limit') limit: string = '10',
     @Req() req?: any,
   ) {
-    // If editor, force their department
-    let deptId = departmentId ? Number(departmentId) : undefined;
-    if (
-      req?.user &&
-      !req.user.roles?.includes('ADMIN') &&
-      req.user.roles?.includes('EDITOR')
-    ) {
-      deptId = req.user.departmentId;
-    }
+    const scopedDeptId = getScopedDepartmentId(req?.user);
+    const deptId = scopedDeptId ?? (departmentId ? Number(departmentId) : undefined);
 
     return this.researchService.findAllAdmin({
       q,

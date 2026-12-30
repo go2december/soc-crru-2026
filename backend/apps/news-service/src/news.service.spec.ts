@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { DatabaseService } from 'db/database';
 import { UploadService } from 'upload/upload';
@@ -63,9 +63,13 @@ describe('NewsService', () => {
       service.update(
         'n-1',
         { title: 'Updated' } as any,
-        { roles: ['EDITOR'], departmentId: 1 },
+        {
+          roles: ['EDITOR'],
+          departmentId: 1,
+          permissionScope: { scopeType: 'DEPARTMENT', departmentId: 1 },
+        },
       ),
-    ).rejects.toThrow(NotFoundException);
+    ).rejects.toThrow(ForbiddenException);
   });
 
   it('downgrades non-ADMIN editor PUBLISHED attempt to PENDING_REVIEW and cleans removed files', async () => {

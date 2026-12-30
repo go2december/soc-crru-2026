@@ -1,8 +1,8 @@
 import {
   Injectable,
   NotFoundException,
-  ForbiddenException,
 } from '@nestjs/common';
+import { assertDepartmentScope, getScopedDepartmentId } from 'shared/shared';
 import {
   DatabaseService,
   academicServices,
@@ -61,31 +61,14 @@ export class AcademicServicesService {
   }
 
   private checkScope(user: any, targetDepartmentId?: number | null) {
-    if (!user) return;
-    const roles: string[] = user.roles || [];
-    if (roles.includes('ADMIN')) return;
-
-    if (roles.includes('EDITOR')) {
-      const userDept = user.departmentId;
-      if (!userDept || userDept !== targetDepartmentId) {
-        throw new ForbiddenException(
-          'คุณไม่มีสิทธิ์จัดการบริการวิชาการนอกสังกัดสาขาวิชาของคุณ',
-        );
-      }
-    }
+    assertDepartmentScope(user, targetDepartmentId, 'บริการวิชาการ');
   }
 
   async create(createDto: CreateAcademicServiceDto, user?: any) {
     const { members, ...data } = createDto;
 
-    let targetDeptId = data.department_id;
-    if (
-      user &&
-      !user.roles?.includes('ADMIN') &&
-      user.roles?.includes('EDITOR')
-    ) {
-      targetDeptId = user.departmentId;
-    }
+    const scopedDeptId = getScopedDepartmentId(user);
+    const targetDeptId = scopedDeptId ?? data.department_id;
 
     const [newService] = await this.drizzleService.db
       .insert(academicServices)

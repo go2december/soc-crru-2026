@@ -3,8 +3,8 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
-  ForbiddenException,
 } from '@nestjs/common';
+import { assertDepartmentScope, getScopedDepartmentId } from 'shared/shared';
 import {
   DatabaseService,
   projectLocations,
@@ -68,18 +68,7 @@ export class ResearchService {
   ) {}
 
   private checkScope(user: any, targetDepartmentId?: number | null) {
-    if (!user) return;
-    const roles: string[] = user.roles || [];
-    if (roles.includes('ADMIN')) return;
-
-    if (roles.includes('EDITOR')) {
-      const userDept = user.departmentId;
-      if (!userDept || userDept !== targetDepartmentId) {
-        throw new ForbiddenException(
-          'คุณไม่มีสิทธิ์จัดการงานวิจัยนอกสังกัดสาขาวิชาของคุณ',
-        );
-      }
-    }
+    assertDepartmentScope(user, targetDepartmentId, 'งานวิจัย');
   }
 
   private generateSlug(title: string): string {
@@ -830,14 +819,8 @@ export class ResearchService {
     this.ensureProjectMembers(dto.members);
     await this.ensureStaffProfilesExist(dto.members);
 
-    let targetDeptId = dto.department_id;
-    if (
-      user &&
-      !user.roles?.includes('ADMIN') &&
-      user.roles?.includes('EDITOR')
-    ) {
-      targetDeptId = user.departmentId;
-    }
+    const scopedDeptId = getScopedDepartmentId(user);
+    const targetDeptId = scopedDeptId ?? dto.department_id;
 
     const slug = this.generateSlug(dto.titleTh);
     const projectInsert = await this.drizzle.db

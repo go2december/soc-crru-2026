@@ -5,6 +5,7 @@ import { UpdateNewsDto } from './dto/update-news.dto';
 import { eq, desc, and, sql } from 'drizzle-orm';
 import slugify from 'slugify';
 import { UploadService } from 'upload/upload';
+import { assertDepartmentScope, getScopedDepartmentId } from 'shared/shared';
 
 @Injectable()
 export class NewsService {
@@ -54,12 +55,19 @@ export class NewsService {
     );
   }
 
-  async create(createNewsDto: CreateNewsDto) {
+  async create(createNewsDto: CreateNewsDto, user?: any) {
+    const scopedDeptId = getScopedDepartmentId(user);
+    const departmentId = scopedDeptId ?? createNewsDto.departmentId;
+    if (scopedDeptId !== null) {
+      assertDepartmentScope(user, departmentId, 'ข่าวสาร');
+    }
+
     const slug = this.generateSlug(createNewsDto.title);
     const result = await this.databaseService.db
       .insert(schema.news)
       .values({
         ...createNewsDto,
+        departmentId,
         slug,
         mediaUrls: createNewsDto.mediaUrls || [],
         attachments: createNewsDto.attachments || [],
@@ -106,15 +114,23 @@ export class NewsService {
     };
   }
 
-  async findAllAdmin(page: number = 1, limit: number = 10) {
+  async findAllAdmin(page: number = 1, limit: number = 10, user?: any) {
+    const scopedDeptId = getScopedDepartmentId(user);
+    const whereClause =
+      scopedDeptId !== null
+        ? eq(schema.news.departmentId, scopedDeptId)
+        : undefined;
+
     const totalRecordsResult = await this.databaseService.db
       .select({ count: sql<number>`count(*)` })
-      .from(schema.news);
+      .from(schema.news)
+      .where(whereClause);
     const total = Number(totalRecordsResult[0].count);
 
     const items = await this.databaseService.db
       .select()
       .from(schema.news)
+      .where(whereClause)
       .orderBy(desc(schema.news.publishedAt), desc(schema.news.createdAt))
       .limit(limit)
       .offset((page - 1) * limit);
@@ -154,16 +170,7 @@ export class NewsService {
 
   async update(id: string, updateNewsDto: UpdateNewsDto, user?: any) {
     const existing = await this.findOne(id);
-
-    // If user is EDITOR (not ADMIN), check department scope if existing has departmentId
-    if (user && !user.roles?.includes('ADMIN') && user.departmentId) {
-      if (
-        existing.departmentId &&
-        existing.departmentId !== user.departmentId
-      ) {
-        throw new NotFoundException('คุณไม่มีสิทธิ์แก้ไขข่าวของหน่วยงานอื่น');
-      }
-    }
+    assertDepartmentScope(user, existing.departmentId, 'ข่าวสาร');
 
     const nextItem = {
       thumbnailUrl: updateNewsDto.thumbnailUrl ?? existing.thumbnailUrl,
@@ -252,15 +259,7 @@ export class NewsService {
 
   async remove(id: string, user?: any) {
     const existing = await this.findOne(id);
-
-    if (user && !user.roles?.includes('ADMIN') && user.departmentId) {
-      if (
-        existing.departmentId &&
-        existing.departmentId !== user.departmentId
-      ) {
-        throw new NotFoundException('คุณไม่มีสิทธิ์ลบข่าวของหน่วยงานอื่น');
-      }
-    }
+    assertDepartmentScope(user, existing.departmentId, 'ข่าวสาร');
 
     await Promise.all(
       this.collectManagedUrls(existing).map((url) =>

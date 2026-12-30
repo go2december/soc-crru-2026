@@ -1,8 +1,8 @@
 import {
   Injectable,
   NotFoundException,
-  ForbiddenException,
 } from '@nestjs/common';
+import { assertDepartmentScope, getScopedDepartmentId } from 'shared/shared';
 import { eq, sql, and, asc } from 'drizzle-orm';
 import {
   DatabaseService,
@@ -62,33 +62,15 @@ export class ProgramsService {
    * Helper to check department scope for non-admins
    */
   private checkScope(user: any, targetDepartmentId?: number | null) {
-    if (!user) return;
-    const roles: string[] = user.roles || [];
-    if (roles.includes('ADMIN')) return; // Super admin bypass
-
-    if (roles.includes('EDITOR') || roles.includes('STAFF')) {
-      const userDept = user.departmentId;
-      if (!userDept || userDept !== targetDepartmentId) {
-        throw new ForbiddenException(
-          'คุณไม่มีสิทธิ์จัดการหลักสูตรนอกสังกัดสาขาวิชาของคุณ',
-        );
-      }
-    }
+    assertDepartmentScope(user, targetDepartmentId, 'หลักสูตร');
   }
 
   /**
    * Create a new program
    */
   async create(createProgramDto: CreateProgramDto, user?: any) {
-    // If editor, enforce user's department
-    let targetDeptId = createProgramDto.department_id;
-    if (
-      user &&
-      !user.roles?.includes('ADMIN') &&
-      user.roles?.includes('EDITOR')
-    ) {
-      targetDeptId = user.departmentId;
-    }
+    const scopedDeptId = getScopedDepartmentId(user);
+    const targetDeptId = scopedDeptId ?? createProgramDto.department_id;
 
     const result = await this.drizzle.db
       .insert(programs)

@@ -15,12 +15,18 @@ import { StaffService } from './staff.service';
 import { OpenAlexService } from './openalex.service';
 import { CreateStaffDto } from './dto/create-staff.dto';
 import { UpdateStaffDto } from './dto/update-staff.dto';
+import { UpdateSelfStaffDto } from './dto/update-self-staff.dto';
 import { CreatePositionDto, UpdatePositionDto } from './dto/position.dto';
 import {
   CreateResumeRequestDto,
   ApproveResumeRequestDto,
 } from './dto/create-resume-request.dto';
-import { JwtAuthGuard, PermissionGuard, RequirePermission } from 'shared/shared';
+import {
+  JwtAuthGuard,
+  PermissionGuard,
+  RequirePermission,
+  assertDepartmentScope,
+} from 'shared/shared';
 
 @Controller('staff')
 export class StaffController {
@@ -32,8 +38,30 @@ export class StaffController {
   @Post()
   @UseGuards(JwtAuthGuard, PermissionGuard)
   @RequirePermission('staff', 'CREATE')
-  create(@Body() createStaffDto: CreateStaffDto) {
-    return this.staffService.create(createStaffDto);
+  create(@Body() createStaffDto: CreateStaffDto, @Req() req: any) {
+    return this.staffService.create(createStaffDto, req.user);
+  }
+
+  @Get('me')
+  @UseGuards(JwtAuthGuard)
+  getMyProfile(@Req() req: any) {
+    return this.staffService.findByUserId(req.user.id);
+  }
+
+  @Patch('me')
+  @UseGuards(JwtAuthGuard)
+  updateMyProfile(@Req() req: any, @Body() dto: UpdateSelfStaffDto) {
+    return this.staffService.updateByUserId(req.user.id, dto);
+  }
+
+  @Post('me/sync-openalex')
+  @UseGuards(JwtAuthGuard)
+  async syncMyOpenAlex(@Req() req: any) {
+    const profile = await this.staffService.findByUserId(req.user.id);
+    if (!profile) {
+      return { synced: 0, message: 'ยังไม่ได้เชื่อมโยงโปรไฟล์บุคลากร' };
+    }
+    return this.openAlexService.syncStaffById(profile.id);
   }
 
   @Get()
@@ -215,7 +243,9 @@ export class StaffController {
   @Post(':id/sync-openalex')
   @UseGuards(JwtAuthGuard, PermissionGuard)
   @RequirePermission('staff', 'UPDATE')
-  syncOpenAlexOne(@Param('id') id: string) {
+  async syncOpenAlexOne(@Param('id') id: string, @Req() req: any) {
+    const staff = await this.staffService.findOne(id);
+    assertDepartmentScope(req.user, staff.departmentId, 'ข้อมูลบุคลากร');
     return this.openAlexService.syncStaffById(id);
   }
 
@@ -227,14 +257,18 @@ export class StaffController {
   @Patch(':id')
   @UseGuards(JwtAuthGuard, PermissionGuard)
   @RequirePermission('staff', 'UPDATE')
-  update(@Param('id') id: string, @Body() updateStaffDto: UpdateStaffDto) {
-    return this.staffService.update(id, updateStaffDto);
+  update(
+    @Param('id') id: string,
+    @Body() updateStaffDto: UpdateStaffDto,
+    @Req() req: any,
+  ) {
+    return this.staffService.update(id, updateStaffDto, req.user);
   }
 
   @Delete(':id')
   @UseGuards(JwtAuthGuard, PermissionGuard)
   @RequirePermission('staff', 'DELETE')
-  remove(@Param('id') id: string) {
-    return this.staffService.remove(id);
+  remove(@Param('id') id: string, @Req() req: any) {
+    return this.staffService.remove(id, req.user);
   }
 }

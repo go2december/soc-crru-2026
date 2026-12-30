@@ -14,7 +14,12 @@ import { AcademicServicesService } from './academic-services.service';
 import { CreateAcademicServiceDto } from './dto/create-academic-service.dto';
 import { UpdateAcademicServiceDto } from './dto/update-academic-service.dto';
 import { UpdateAcademicServiceConfigDto } from './dto/update-academic-service-config.dto';
-import { JwtAuthGuard, PermissionGuard, RequirePermission } from 'shared/shared';
+import {
+  JwtAuthGuard,
+  PermissionGuard,
+  RequirePermission,
+  getScopedDepartmentId,
+} from 'shared/shared';
 
 @Controller('academic-services')
 export class AcademicServicesController {
@@ -43,14 +48,8 @@ export class AcademicServicesController {
   @UseGuards(JwtAuthGuard, PermissionGuard)
   @RequirePermission('academic_services', 'READ')
   findAllAdmin(@Query('departmentId') departmentId?: string, @Req() req?: any) {
-    let deptId = departmentId ? Number(departmentId) : undefined;
-    if (
-      req?.user &&
-      !req.user.roles?.includes('ADMIN') &&
-      req.user.roles?.includes('EDITOR')
-    ) {
-      deptId = req.user.departmentId;
-    }
+    const scopedDeptId = getScopedDepartmentId(req?.user);
+    const deptId = scopedDeptId ?? (departmentId ? Number(departmentId) : undefined);
     return this.academicServicesService.findAllAdmin(deptId);
   }
 

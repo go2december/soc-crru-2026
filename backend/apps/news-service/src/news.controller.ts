@@ -28,7 +28,7 @@ export class NewsController {
     if (!createNewsDto.authorId) {
       createNewsDto.authorId = req.user.id;
     }
-    return this.newsService.create(createNewsDto);
+    return this.newsService.create(createNewsDto, req.user);
   }
 
   // Public: Get List
@@ -47,10 +47,14 @@ export class NewsController {
   @Get('admin/all')
   @UseGuards(JwtAuthGuard, PermissionGuard)
   @RequirePermission('news', 'READ')
-  findAllAdmin(@Query('page') page?: string, @Query('limit') limit?: string) {
+  findAllAdmin(
+    @Req() req: any,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
     const pageNum = page ? parseInt(page, 10) : 1;
     const limitNum = limit ? Math.min(parseInt(limit, 10), 100) : 10;
-    return this.newsService.findAllAdmin(pageNum, limitNum);
+    return this.newsService.findAllAdmin(pageNum, limitNum, req.user);
   }
 
   // Public: Get by Slug

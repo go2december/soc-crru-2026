@@ -44,7 +44,11 @@ describe('ResearchService', () => {
     } as any);
 
     await expect(
-      service.remove('proj-1', { roles: ['EDITOR'], departmentId: 1 }),
+      service.remove('proj-1', {
+        roles: ['EDITOR'],
+        departmentId: 1,
+        permissionScope: { scopeType: 'DEPARTMENT', departmentId: 1 },
+      }),
     ).rejects.toThrow(ForbiddenException);
   });
 

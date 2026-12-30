@@ -19,7 +19,13 @@ import {
   GoogleAuthGuard,
   GoogleAuthExceptionFilter,
 } from './guards/google-auth.guard';
-import { JwtAuthGuard, RolesGuard, Roles } from 'shared/shared';
+import {
+  JwtAuthGuard,
+  RolesGuard,
+  Roles,
+  PermissionGuard,
+  RequirePermission,
+} from 'shared/shared';
 import { extractTokenFromCookie } from 'shared/shared/strategies/jwt.strategy';
 import type { Request, Response } from 'express';
 
@@ -174,6 +180,14 @@ export class AuthController {
   @Roles(RolesEnum.ADMIN)
   async getAllUsers() {
     return this.authService.getAllUsers();
+  }
+
+  // ดึงรายชื่อ Users แบบย่อสำหรับผูกบัญชีในโมดูลบุคลากร (ADMIN หรือ EDITOR ที่มีสิทธิ์ staff)
+  @Get('users/linkable')
+  @UseGuards(JwtAuthGuard, PermissionGuard)
+  @RequirePermission('staff', ['CREATE', 'UPDATE'])
+  async getLinkableUsers() {
+    return this.authService.getLinkableUsers();
   }
 
   // ดึงรายการ Audit Logs (Admin เท่านั้น)

@@ -15,15 +15,30 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
     });
   }
 
+  authorizationParams(): Record<string, string> {
+    return {
+      hd: 'crru.ac.th',
+      prompt: 'select_account',
+    };
+  }
+
   async validate(
     accessToken: string,
     refreshToken: string,
     profile: Profile,
   ): Promise<any> {
-    const email = profile.emails?.[0]?.value;
+    const rawEmail = profile.emails?.[0]?.value || '';
+    const email = rawEmail.trim().toLowerCase();
+    const hostedDomain = (profile as any)?._json?.hd
+      ? String((profile as any)._json.hd).trim().toLowerCase()
+      : undefined;
 
-    // ตรวจสอบว่าเป็น email @crru.ac.th เท่านั้น
-    if (!email || !email.endsWith('@crru.ac.th')) {
+    // ตรวจสอบว่าเป็น email @crru.ac.th ของ Google Workspace มร.ชร. เท่านั้น
+    if (
+      !email ||
+      !email.endsWith('@crru.ac.th') ||
+      (hostedDomain && hostedDomain !== 'crru.ac.th')
+    ) {
       throw new Error(
         'กรุณาใช้อีเมล @crru.ac.th ของมหาวิทยาลัยราชภัฏเชียงรายเท่านั้น',
       );
